@@ -1,3 +1,0 @@
-functions
-	f: nat -> nat
-	f(a) == if a = 1 then 1 else a * f(a-1);
