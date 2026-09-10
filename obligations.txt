@@ -1,4 +1,4 @@
-Proof obligations: 14
+Proof obligations: 20
 
 =========================================================
 PO #1   TOTAL_FUNCTION   Account
@@ -41,7 +41,7 @@ TCForAllExpression :: (forall amount:real, months:nat & (pre_Instalment(amount, 
 
 =========================================================
 PO #5   TOTAL_FUNCTION   BalanceOf; pre_BalanceOf
-module Bank, line 36   checkable=true   status=Unproved
+module Bank, line 35   checkable=true   status=Unproved
 --- source ---
 (forall ledger:Ledger, id:AccountId &
   is_(pre_BalanceOf(ledger, id), bool))
@@ -51,7 +51,7 @@ TCForAllExpression :: (forall ledger:Ledger, id:AccountId & is_(pre_BalanceOf(le
 
 =========================================================
 PO #6   MAP_APPLY   BalanceOf
-module Bank, line 35   checkable=true   status=Unproved
+module Bank, line 34   checkable=true   status=Unproved
 --- source ---
 (forall ledger:Ledger, id:AccountId & pre_BalanceOf(ledger, id) =>
   id in set dom ledger)
@@ -71,7 +71,7 @@ TCForAllExpression :: (forall a:Account, amount:real & is_(pre_Debit(a, amount),
 
 =========================================================
 PO #8   SUB_TYPE   Debit
-module Bank, line 41   checkable=true   status=Unproved
+module Bank, line 40   checkable=true   status=Unproved
 --- source ---
 (forall a:Account, amount:real & pre_Debit(a, amount) =>
   inv_Account(mk_Account((a.fullName), ((a.balance) - amount), (a.cards))))
@@ -80,8 +80,48 @@ module Bank, line 41   checkable=true   status=Unproved
 TCForAllExpression :: (forall a:Account, amount:real & (pre_Debit(a, amount) => inv_Account(mk_Account((a.fullName), ((a.balance) - amount), (a.cards)))))
 
 =========================================================
-PO #9   TOTAL_FUNCTION   TotalBalance; measure_TotalBalance
-module Bank, line 50   checkable=true   status=Unproved
+PO #9   TOTAL_FUNCTION   Deposit; pre_Deposit
+module Bank, line 47   checkable=true   status=Unproved
+--- source ---
+(forall a:Account, amount:real &
+  is_(pre_Deposit(a, amount), bool))
+
+--- checked expression ---
+TCForAllExpression :: (forall a:Account, amount:real & is_(pre_Deposit(a, amount), bool))
+
+=========================================================
+PO #10   FUNC_POST_CONDITION   Deposit; post_Deposit
+module Bank, line 44   checkable=true   status=Unproved
+--- source ---
+(forall a:Account, amount:real &
+  pre_Deposit(a, amount) => post_Deposit(a, amount, mk_Account((a.fullName), ((a.balance) + amount), (a.cards))))
+
+--- checked expression ---
+TCForAllExpression :: (forall a:Account, amount:real & (pre_Deposit(a, amount) => post_Deposit(a, amount, mk_Account((a.fullName), ((a.balance) + amount), (a.cards)))))
+
+=========================================================
+PO #11   TOTAL_FUNCTION   Deposit; post_Deposit
+module Bank, line 48   checkable=true   status=Unproved
+--- source ---
+(forall a:Account, amount:real, RESULT:Account &
+  is_(post_Deposit(a, amount, RESULT), bool))
+
+--- checked expression ---
+TCForAllExpression :: (forall a:Account, amount:real, RESULT:Account & is_(post_Deposit(a, amount, RESULT), bool))
+
+=========================================================
+PO #12   SUB_TYPE   Deposit
+module Bank, line 46   checkable=true   status=Unproved
+--- source ---
+(forall a:Account, amount:real & pre_Deposit(a, amount) =>
+  inv_Account(mk_Account((a.fullName), ((a.balance) + amount), (a.cards))))
+
+--- checked expression ---
+TCForAllExpression :: (forall a:Account, amount:real & (pre_Deposit(a, amount) => inv_Account(mk_Account((a.fullName), ((a.balance) + amount), (a.cards)))))
+
+=========================================================
+PO #13   TOTAL_FUNCTION   TotalBalance; measure_TotalBalance
+module Bank, line 55   checkable=true   status=Unproved
 --- source ---
 (forall accounts:seq of Account &
   is_(measure_TotalBalance(accounts), nat))
@@ -90,8 +130,8 @@ module Bank, line 50   checkable=true   status=Unproved
 TCForAllExpression :: (forall accounts:seq of (Account) & is_(measure_TotalBalance(accounts), nat))
 
 =========================================================
-PO #10   NON_EMPTY_SEQ   TotalBalance
-module Bank, line 49   checkable=true   status=Unproved
+PO #14   NON_EMPTY_SEQ   TotalBalance
+module Bank, line 54   checkable=true   status=Unproved
 --- source ---
 (forall accounts:seq of Account &
   (not (accounts = []) =>
@@ -101,8 +141,8 @@ module Bank, line 49   checkable=true   status=Unproved
 TCForAllExpression :: (forall accounts:seq of (Account) & ((not (accounts = [])) => (accounts <> [])))
 
 =========================================================
-PO #11   FUNC_RECURSIVE   TotalBalance
-module Bank, line 49   checkable=true   status=Unproved
+PO #15   FUNC_RECURSIVE   TotalBalance
+module Bank, line 54   checkable=true   status=Unproved
 --- source ---
 (forall accounts:seq of Account &
   (not (accounts = []) =>
@@ -112,8 +152,8 @@ module Bank, line 49   checkable=true   status=Unproved
 TCForAllExpression :: (forall accounts:seq of (Account) & ((not (accounts = [])) => (measure_TotalBalance(accounts) > measure_TotalBalance((tl accounts)))))
 
 =========================================================
-PO #12   NON_EMPTY_SEQ   TotalBalance
-module Bank, line 49   checkable=true   status=Unproved
+PO #16   NON_EMPTY_SEQ   TotalBalance
+module Bank, line 54   checkable=true   status=Unproved
 --- source ---
 (forall accounts:seq of Account &
   (not (accounts = []) =>
@@ -123,8 +163,8 @@ module Bank, line 49   checkable=true   status=Unproved
 TCForAllExpression :: (forall accounts:seq of (Account) & ((not (accounts = [])) => (accounts <> [])))
 
 =========================================================
-PO #13   MAP_APPLY   Overdrawn
-module Bank, line 55   checkable=true   status=Unproved
+PO #17   MAP_APPLY   Overdrawn
+module Bank, line 59   checkable=true   status=Unproved
 --- source ---
 (forall ledger:Ledger &
   (forall id in set (dom ledger) &
@@ -134,8 +174,8 @@ module Bank, line 55   checkable=true   status=Unproved
 TCForAllExpression :: (forall ledger:Ledger & (forall id in set (dom ledger) & (id in set (dom ledger))))
 
 =========================================================
-PO #14   MAP_APPLY   ValidCard
-module Bank, line 61   checkable=true   status=Unproved
+PO #18   MAP_APPLY   ValidCard
+module Bank, line 64   checkable=true   status=Unproved
 --- source ---
 (forall c:Card, ledger:Ledger &
   (((c.ownerId) in set (dom ledger)) =>
@@ -143,3 +183,25 @@ module Bank, line 61   checkable=true   status=Unproved
 
 --- checked expression ---
 TCForAllExpression :: (forall c:Card, ledger:Ledger & (((c.ownerId) in set (dom ledger)) => ((c.ownerId) in set (dom ledger))))
+
+=========================================================
+PO #19   CASES_EXHAUSTIVE   Fee
+module Bank, line 68   checkable=true   status=Unproved
+--- source ---
+(forall s:CardStatus &
+  s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)
+
+--- checked expression ---
+TCForAllExpression :: (forall s:CardStatus & ((s = <ACTIVE>) or ((s = <BLOCKED>) or (s = <EXPIRED>))))
+
+=========================================================
+PO #20   SUB_TYPE   LimitOf
+module Bank, line 74   checkable=true   status=Unproved
+--- source ---
+(forall o:Overdraft &
+  is_real((if (o = nil) then 0 else o)))
+
+--- checked expression ---
+TCForAllExpression :: (forall o:Overdraft & is_((if (o = nil)
+then 0
+else o), real))
