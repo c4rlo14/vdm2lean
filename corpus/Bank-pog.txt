@@ -1,0 +1,107 @@
+> Generated 20 proof obligations:
+
+Proof Obligation 1: (Unproved)
+Account: total function obligation in 'Bank' (Bank5.vdmsl) at line 21:9
+(forall a:Account! &
+  is_(inv_Account(a), bool))
+
+Proof Obligation 2: (Unproved)
+Account: invariant satisfiability obligation in 'Bank' (Bank5.vdmsl) at line 21:9
+exists a : Account & ((a.balance) >= -1000)
+
+Proof Obligation 3: (Unproved)
+Instalment; pre_Instalment: total function obligation in 'Bank' (Bank5.vdmsl) at line 35:20
+(forall amount:real, months:nat &
+  is_(pre_Instalment(amount, months), bool))
+
+Proof Obligation 4: (Unproved)
+Instalment: non-zero obligation in 'Bank' (Bank5.vdmsl) at line 34:16
+(forall amount:real, months:nat & pre_Instalment(amount, months) =>
+  months <> 0)
+
+Proof Obligation 5: (Unproved)
+BalanceOf; pre_BalanceOf: total function obligation in 'Bank' (Bank5.vdmsl) at line 40:12
+(forall ledger:Ledger, id:AccountId &
+  is_(pre_BalanceOf(ledger, id), bool))
+
+Proof Obligation 6: (Unproved)
+BalanceOf: map apply obligation in 'Bank' (Bank5.vdmsl) at line 39:9
+(forall ledger:Ledger, id:AccountId & pre_BalanceOf(ledger, id) =>
+  id in set dom ledger)
+
+Proof Obligation 7: (Unproved)
+Debit; pre_Debit: total function obligation in 'Bank' (Bank5.vdmsl) at line 47:20
+(forall a:Account, amount:real &
+  is_(pre_Debit(a, amount), bool))
+
+Proof Obligation 8: (Unproved)
+Debit: subtype obligation in 'Bank' (Bank5.vdmsl) at line 45:9
+(forall a:Account, amount:real & pre_Debit(a, amount) =>
+  inv_Account(mk_Account((a.fullName), ((a.balance) - amount), (a.cards))))
+
+Proof Obligation 9: (Unproved)
+Deposit; pre_Deposit: total function obligation in 'Bank' (Bank5.vdmsl) at line 53:16
+(forall a:Account, amount:real &
+  is_(pre_Deposit(a, amount), bool))
+
+Proof Obligation 10: (Unproved)
+Deposit; post_Deposit: postcondition obligation in 'Bank' (Bank5.vdmsl) at line 50:5
+(forall a:Account, amount:real &
+  pre_Deposit(a, amount) => post_Deposit(a, amount, mk_Account((a.fullName), ((a.balance) + amount), (a.cards))))
+
+Proof Obligation 11: (Unproved)
+Deposit; post_Deposit: total function obligation in 'Bank' (Bank5.vdmsl) at line 54:25
+(forall a:Account, amount:real, RESULT:Account &
+  is_(post_Deposit(a, amount, RESULT), bool))
+
+Proof Obligation 12: (Unproved)
+Deposit: subtype obligation in 'Bank' (Bank5.vdmsl) at line 52:9
+(forall a:Account, amount:real & pre_Deposit(a, amount) =>
+  inv_Account(mk_Account((a.fullName), ((a.balance) + amount), (a.cards))))
+
+Proof Obligation 13: (Unproved)
+TotalBalance; measure_TotalBalance: total function obligation in 'Bank' (Bank5.vdmsl) at line 61:13
+(forall accounts:seq of Account &
+  is_(measure_TotalBalance(accounts), nat))
+
+Proof Obligation 14: (Unproved)
+TotalBalance: non-empty sequence obligation in 'Bank' (Bank5.vdmsl) at line 60:18
+(forall accounts:seq of Account &
+  (not (accounts = []) =>
+    accounts <> []))
+
+Proof Obligation 15: (Unproved)
+TotalBalance: recursive function obligation in 'Bank' (Bank5.vdmsl) at line 60:38
+(forall accounts:seq of Account &
+  (not (accounts = []) =>
+    measure_TotalBalance(accounts) > measure_TotalBalance(tl accounts)))
+
+Proof Obligation 16: (Unproved)
+TotalBalance: non-empty sequence obligation in 'Bank' (Bank5.vdmsl) at line 60:54
+(forall accounts:seq of Account &
+  (not (accounts = []) =>
+    accounts <> []))
+
+Proof Obligation 17: (Unproved)
+Overdrawn: map apply obligation in 'Bank' (Bank5.vdmsl) at line 65:39
+(forall ledger:Ledger &
+  (forall id in set (dom ledger) &
+    id in set dom ledger))
+
+Proof Obligation 18: (Unproved)
+ValidCard: map apply obligation in 'Bank' (Bank5.vdmsl) at line 70:25
+(forall c:Card, ledger:Ledger &
+  (((c.ownerId) in set (dom ledger)) =>
+    (c.ownerId) in set dom ledger))
+
+Proof Obligation 19: (Unproved)
+Fee: cases exhaustive obligation in 'Bank' (Bank5.vdmsl) at line 75:9
+(forall s:CardStatus &
+  s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)
+
+Proof Obligation 20: (Unproved)
+LimitOf: subtype obligation in 'Bank' (Bank5.vdmsl) at line 82:5
+(forall o:Overdraft &
+  is_real((if (o = nil) then 0 else o)))
+
+> Bye

@@ -1,0 +1,81 @@
+module Bank
+
+definitions
+
+types
+
+    AccountId  = seq1 of char;
+    CardNumber = seq1 of char;
+    CardStatus = <ACTIVE> | <BLOCKED> | <EXPIRED>;
+    Overdraft  = [real];
+
+    Account ::
+        fullName : seq1 of char
+        balance  : real
+        cards    : set of CardNumber
+    inv a == a.balance >= -1000;
+
+    Card ::
+        number  : CardNumber
+        ownerId : AccountId
+        status  : CardStatus;
+
+    Ledger = map AccountId to Account;
+
+functions
+
+    Instalment: real * nat -> real
+    Instalment(amount, months) ==
+        amount / months
+    pre amount > 0 and months > 0;
+
+    BalanceOf: Ledger * AccountId -> real
+    BalanceOf(ledger, id) ==
+        ledger(id).balance
+    pre id in set dom ledger;
+
+    -- record construction against an invariant: this obligation (commented pre) is FALSE on purpose
+    Debit: Account * real -> Account
+    Debit(a, amount) ==
+        mk_Account(a.fullName, a.balance - amount, a.cards)
+    -- pre amount > 0
+    pre amount > 0 and a.balance - amount >= -1000;
+
+    Deposit: Account * real -> Account
+    Deposit(a, amount) ==
+        mk_Account(a.fullName, a.balance + amount, a.cards)
+    pre amount > 0
+    post RESULT.balance > a.balance;
+
+    TotalBalance: seq of Account -> real
+    TotalBalance(accounts) ==
+        if accounts = []
+        then 0
+        else (hd accounts).balance + TotalBalance(tl accounts)
+    measure len accounts;
+
+    Overdrawn: Ledger -> set of AccountId
+    Overdrawn(ledger) ==
+        { id | id in set dom ledger & ledger(id).balance < 0 };
+
+    ValidCard: Card * Ledger -> bool
+    ValidCard(c, ledger) ==
+        c.ownerId in set dom ledger and
+        c.number in set ledger(c.ownerId).cards;
+
+    Fee: CardStatus -> real
+    Fee(s) ==
+        cases s:
+            <ACTIVE>  -> 2,
+            <BLOCKED> -> 0,
+            <EXPIRED> -> 0
+        end;
+
+    LimitOf: Overdraft -> real
+    LimitOf(o) ==
+        if o = nil then 0 else o;
+
+    NameLength: Account -> nat1
+    NameLength(a) == len a.fullName;
+
+end Bank

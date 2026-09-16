@@ -1,0 +1,13 @@
+name = "vdm2lean"
+version = "0.1.0"
+defaultTargets = ["Vdm", "Corpus"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "Vdm"
+
+[[lean_lib]]
+name = "Corpus"
