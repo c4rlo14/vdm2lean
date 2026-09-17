@@ -1,4 +1,3 @@
-import Mathlib
 import Vdm.Prelude
 
 -- Bank.vdmsl : AccountId, CardNumber, CardStatus, Overdraft
@@ -11,8 +10,8 @@ inductive CardStatus where
 abbrev Overdraft  := Option Rat
 
 -- seq1 is a hidden invariant
-def inv_AccountId  (s : AccountId)  : Prop := s ≠ []
-def inv_CardNumber (s : CardNumber) : Prop := s ≠ []
+def inv_AccountId  (s : AccountId)  : Prop := Vdm.inv_seq1 s
+def inv_CardNumber (s : CardNumber) : Prop := Vdm.inv_seq1 s
 
 -- Bank.vdmsl : Account :: ... inv a == a.balance >= -1000
 structure Account where
@@ -21,7 +20,7 @@ structure Account where
   cards    : Finset CardNumber
 
 def inv_Account (a : Account) : Prop :=
-  a.fullName ≠ [] ∧ a.balance ≥ -1000
+  Vdm.inv_seq1 a.fullName ∧ a.balance ≥ -1000
 
 -- Bank.vdmsl : Card
 structure Card where
@@ -30,7 +29,7 @@ structure Card where
   status  : CardStatus
 
 def inv_Card (c : Card) : Prop :=
-  c.number ≠ [] ∧ c.ownerId ≠ []
+  inv_CardNumber c.number ∧ inv_AccountId c.ownerId
 
 -- Bank.vdmsl : Instalment
 def pre_Instalment (amount : Rat) (months : Nat) : Prop :=
@@ -64,7 +63,7 @@ theorem po2_Account_invSatisfiable : ∃ a : Account, inv_Account a := by
 -- Strategy B : good compromise
 def TotalBalance_B (accounts : List Account) : Rat :=
   if h : accounts = [] then 0
-  else (Vdm.hd accounts h).balance + TotalBalance_B accounts.tail
+  else (Vdm.hd accounts h).balance + TotalBalance_B (Vdm.tl accounts)
 termination_by Vdm.len accounts
 decreasing_by
   cases accounts with
@@ -76,25 +75,27 @@ def TotalBalance_C : List Account → Rat
   | [] => 0
   | a :: rest => a.balance + TotalBalance_C rest
 
+-- Bank.vdmsl : Debit (wrong version)
+def pre_Debit_v1 (_a : Account) (amount : Rat) : Prop := amount > 0
 
--- -- Bank.vdmsl : Debit (wrong version)
--- def pre_Debit_v1 (a : Account) (amount : Rat) : Prop := amount > 0
+def Debit_v1 (a : Account) (amount : Rat) : Account :=
+  ⟨a.fullName, a.balance - amount, a.cards⟩
 
--- def Debit_v1 (a : Account) (amount : Rat) : Account :=
---   ⟨a.fullName, a.balance - amount, a.cards⟩
--- -- PO 8: Debit subtype - not provable
+-- PO 8: Debit subtype - not provable
 -- theorem po8_Debit_subtype_v1 (a : Account) (amount : Rat) :
 --   inv_Account a → pre_Debit_v1 a amount → inv_Account (Debit_v1 a amount) := by
 --   intro ha hpre
 --   refine ⟨?_, ?_⟩
 --   · simpa [Debit_v1] using ha.1
 --   · sorry
--- -- PO 8 is not provable: counterexample
--- example : ¬ (∀ (a : Account) (amount : Rat),
---   inv_Account a → pre_Debit_v1 a amount → inv_Account (Debit_v1 a amount)) := by
---   intro hAll
---   have h := hAll ⟨['X'], -1000, ∅⟩ 1 (by simp [inv_Account]) (by norm_num [pre_Debit_v1])
---   simp [inv_Account, Debit_v1] at h
+
+-- PO 8 is not provable: counterexample
+example : ¬ (∀ (a : Account) (amount : Rat),
+  inv_Account a → pre_Debit_v1 a amount → inv_Account (Debit_v1 a amount)) := by
+  intro hAll
+  have h := hAll ⟨['X'], -1000, ∅⟩ 1 (by simp [inv_Account]) (by norm_num [pre_Debit_v1])
+  simp [inv_Account, Debit_v1] at h
+  norm_num at h
 
 -- Bank.vdmsl : Debit (correct version)
 def pre_Debit (a : Account) (amount : Rat) : Prop :=
@@ -110,11 +111,6 @@ theorem po8_Debit_subtype (a : Account) (amount : Rat) :
   refine ⟨?_, ?_⟩
   · simpa [Debit] using ha.1
   · simpa [Debit] using hpre.2
-
--- Map definition
--- structure VMap (K V : Type) [DecidableEq K] where
---   dom : Finset K
---   get : K → V
 
 -- Bank.vdmsl : Ledger
 abbrev Ledger := Vdm.VMap AccountId Account
@@ -189,7 +185,7 @@ theorem po10_Deposit_post (a : Account) (amount : Rat) :
   inv_Account a → pre_Deposit a amount → post_Deposit a amount (Deposit a amount) := by
   intro _ hpre
   have h : amount > 0 := hpre
-  simp [post_Deposit, Deposit]
+  simp only [post_Deposit, Deposit]
   linarith
 
 -- PO 12 : Deposit subtype
@@ -200,7 +196,7 @@ theorem po12_Deposit_subtype (a : Account) (amount : Rat) :
   have hb := ha.2
   refine ⟨?_, ?_⟩
   · simpa [Deposit] using ha.1
-  · simp [Deposit]; linarith
+  · simp only [Deposit]; linarith
 
 -- PO 19 : Absorbed
 theorem po19_Fee_casesExhaustive (s : CardStatus) :
