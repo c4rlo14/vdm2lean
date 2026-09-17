@@ -1,4 +1,5 @@
 import Mathlib
+import Vdm.Attr
 
 /-!
 # `Vdm.Prelude` - the VDM-SL vocabulary in Lean 4
@@ -80,6 +81,8 @@ abbrev len {α : Type} (s : List α) : Nat := s.length
 can appear in a set (see the note on `Finset` in `SUBSET.md`). -/
 abbrev elems {α : Type} [DecidableEq α] (s : List α) : Finset α := s.toFinset
 
+example : elems ['a', 'b', 'a'] = {'a', 'b'} := by decide
+
 /-- VDM `tl`. An alias, it inherits a junk value: `List.tail []` is `[]` where VDM's
 `tl []` is undefined. Safe only because the `NON_EMPTY_SEQ` obligation excludes the case.
 This is F13. -/
@@ -90,6 +93,8 @@ def hd {α : Type} (s : List α) (h : s ≠ []) : α := s.head h
 
 /-- VDM `inds`: the index set, `{1, …, len s}`. One-based. -/
 def inds {α : Type} (s : List α) : Finset Nat := Finset.Icc 1 s.length
+
+example : inds [10, 20, 30] = {1, 2, 3} := by decide
 
 /-- VDM sequence application `s(i)`, one-based, with membership carried as a proof (D6a).
 
@@ -114,6 +119,8 @@ Only the distributed union needs a name.
 /-- VDM `dunion`: the union of a set of sets. -/
 abbrev dunion {α : Type} [DecidableEq α] (S : Finset (Finset α)) : Finset α :=
   S.biUnion id
+
+example : dunion {{1, 2}, {2, 3}} = {1, 2, 3} := by decide
 
 /-! ## Maps
 
@@ -144,14 +151,3 @@ def rng [DecidableEq V] (m : VMap K V) : Finset V :=
 end VMap
 
 end Vdm
-
-/-!
-# `Vdm.Attr` — the `vdm` simp set
-
-Definitions in the prelude are tagged `@[vdm]`, and the proofs the translator emits unfold
-them with `simp [vdm]`. When a generated proof fails, the fix is a lemma tagged here rather
-than a change to the code generator (D9: prefer name-free tactics, so that generated proofs
-do not age with Mathlib).
--/
-
-register_simp_attr vdm
