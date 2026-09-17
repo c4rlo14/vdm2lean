@@ -1,4 +1,5 @@
 import Mathlib
+import Vdm.Prelude
 
 -- Bank.vdmsl : AccountId, CardNumber, CardStatus, Overdraft
 abbrev AccountId  := List Char
@@ -53,18 +54,18 @@ theorem po2_Account_invSatisfiable : ∃ a : Account, inv_Account a := by
 -- 3 different strategies
 
 -- Strategy A
-deriving instance Inhabited for Account
-def TotalBalance_A (accounts : List Account) : Rat :=
-  if accounts = [] then 0
-  else (accounts.head!).balance + TotalBalance_A accounts.tail
-termination_by accounts.length
-decreasing_by sorry
+-- deriving instance Inhabited for Account
+-- def TotalBalance_A (accounts : List Account) : Rat :=
+--   if accounts = [] then 0
+--   else (Vdm.hd accounts).balance + TotalBalance_A accounts.tail
+-- termination_by accounts.length
+-- decreasing_by sorry
 
 -- Strategy B : good compromise
 def TotalBalance_B (accounts : List Account) : Rat :=
   if h : accounts = [] then 0
-  else (accounts.head h).balance + TotalBalance_B accounts.tail
-termination_by accounts.length
+  else (Vdm.hd accounts h).balance + TotalBalance_B accounts.tail
+termination_by Vdm.len accounts
 decreasing_by
   cases accounts with
   | nil => simp at h
@@ -111,12 +112,12 @@ theorem po8_Debit_subtype (a : Account) (amount : Rat) :
   · simpa [Debit] using hpre.2
 
 -- Map definition
-structure VMap (K V : Type) [DecidableEq K] where
-  dom : Finset K
-  get : K → V
+-- structure VMap (K V : Type) [DecidableEq K] where
+--   dom : Finset K
+--   get : K → V
 
 -- Bank.vdmsl : Ledger
-abbrev Ledger := VMap AccountId Account
+abbrev Ledger := Vdm.VMap AccountId Account
 
 -- Bank.vdmsl : BalanceOf
 def pre_BalanceOf (l : Ledger) (id : AccountId) : Prop :=
@@ -176,7 +177,7 @@ def LimitOf (o : Overdraft) : Rat :=
 
 -- Bank.vdmsl : NameLength
 def NameLength (a : Account) : Nat :=
-  a.fullName.length
+  Vdm.len a.fullName
 
 -- No PO reference: VDMJ resolves this in the TC, since len of seq1 is a nat1
 theorem nameLength_pos (a : Account) : inv_Account a → 0 < NameLength a := by
