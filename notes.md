@@ -240,7 +240,7 @@ almost always a quantifier over the free variables of the definition it came fro
 **1–10 September 2026.** Goal: translate a VDM-SL specification and all of its proof obligations
 into Lean 4 **by hand**, to settle the encoding decisions before writing any code generator.
 
-Corpus: `Bank.vdmsl` (95 lines) and `Bank/Basic.lean`, from a single coherent domain rather than
+Corpus: `corpus/Bank.vdmsl` (95 lines) and `lean/Corpus/Bank.lean`, from a single coherent domain rather than
 several disjoint items. The first version covered five characteristics — record with invariant,
 precondition with a division, set and sequence operations, map lookup, recursion with a measure —
 and generated 14 obligations over 7 kinds. A review on 10 September showed it exercised **none** of
@@ -257,7 +257,7 @@ The first real data of the project. Every obligation, and what became of it:
 | PO | kind | outcome | how |
 |---|---|---|---|
 | 1 | `TOTAL_FUNCTION` (`inv_Account`) | **inexpressible** | see F12 |
-| 2 | `INV_SATISFIABILITY` | proved | witness + `simp [inv_Account]` |
+| 2 | `INV_SATISFIABILITY` | proved | witness + `simp [vdm]` |
 | 3 | `TOTAL_FUNCTION` (`pre_Instalment`) | **inexpressible** | |
 | 4 | `NON_ZERO` | proved | `intro` / `obtain` / `omega` |
 | 5 | `TOTAL_FUNCTION` (`pre_BalanceOf`) | **inexpressible** | |
@@ -265,9 +265,9 @@ The first real data of the project. Every obligation, and what became of it:
 | 7 | `TOTAL_FUNCTION` (`pre_Debit`) | **inexpressible** | |
 | 8 | `SUB_TYPE` (Debit) | **refuted**, then proved | see below |
 | 9 | `TOTAL_FUNCTION` (`pre_Deposit`) | **inexpressible** | |
-| 10 | `FUNC_POST_CONDITION` (Deposit) | proved | `simp` + `linarith` |
+| 10 | `FUNC_POST_CONDITION` (Deposit) | proved | `simp only [vdm]` + `linarith` |
 | 11 | `TOTAL_FUNCTION` (`post_Deposit`) | **inexpressible** | |
-| 12 | `SUB_TYPE` (Deposit) | proved | `simp` + `linarith` |
+| 12 | `SUB_TYPE` (Deposit) | proved | `simp only [vdm]` + `linarith` |
 | 13 | `TOTAL_FUNCTION` (`measure_TotalBalance`) | **inexpressible** | |
 | 14 | `NON_EMPTY_SEQ` | absorbed | dependent `if h :`, proof argument to `List.head` |
 | 15 | `FUNC_RECURSIVE` | absorbed | `termination_by` + `decreasing_by` |
@@ -349,10 +349,10 @@ merely uglier without the dependent form: it is not definable.
 **F12 — An obligation can disappear for two opposite reasons, and conflating them would invalidate
 the evaluation.**
 
-- *Absorbed*: Lean's own checker demands the same property. PO 11 (`FUNC_RECURSIVE`) becomes the
-  `decreasing_by` goal; POs 10 and 12 (`NON_EMPTY_SEQ`) become the proof argument to `List.head`.
+- *Absorbed*: Lean's own checker demands the same property. PO 15 (`FUNC_RECURSIVE`) becomes the
+  `decreasing_by` goal; POs 14 and 16 (`NON_EMPTY_SEQ`) become the proof argument to `List.head`.
   The obligation is discharged, just somewhere else. Note that "absorbed" is not free: the
-  `decreasing_by` for PO 11 still needed a hand-written case analysis.
+  `decreasing_by` for PO 15 still needed a hand-written case analysis.
 - *Inexpressible*: the question cannot be asked. `TOTAL_FUNCTION` obligations ask whether an
   invariant or precondition is *defined everywhere*. Every Lean function is total by construction,
   so the statement degenerates to `True` but nothing has been verified. Where VDM says
@@ -499,4 +499,110 @@ override and union enter the subset. *Decide by Phase 3.*
 ## Appendix C — `Bank.vdmsl` obligations
 
 Generated with the plugin and cross-checked against VDMJ's built-in `pog`. Full text in
-`project/P1/Bank-pog.txt`; the corpus itself is `project/P1/lean/Bank/Bank/Basic.lean`.
+`corpus/Bank-pog.txt`; the corpus itself is `lean/Corpus/Bank.lean`.
+
+---
+
+## Phase 2 — The Lean support library
+
+**11–19 September 2026.** Goal: move the VDM vocabulary out of the hand-translated corpus into a module the generator can emit calls into, and settle how generated proofs will unfold what the generator writes. No code generation yet.
+
+Milestone M2 reached 19 September: `lake build` green with `defaultTargets = ["Vdm", "Corpus"]`, `Corpus/Bank.lean` importing `Vdm.Prelude` and calling into it.
+
+### What the library is
+
+`lean/Vdm/Prelude.lean` holds 15 declarations: 6 `abbrev`, 7 `def`, one `structure` (`VMap`) and
+one lemma (`mem_inds`). `lean/Vdm/Attr.lean` is a 12-line leaf module whose only job is `register_simp_attr vdm`; it has to be a separate module, see F18's neighbour below.
+
+The split between `abbrev` and `def` is not stylistic, it is the whole design of the module:
+
+| entries | form | reason |
+|---|---|---|
+| `inv_nat1`, `inv_seq1` | `abbrev` | a predicate spelled out; no semantics of its own |
+| `len`, `elems`, `tl`, `dunion` | `abbrev` | pure renaming of `List.length` / `List.toFinset` / `List.tail` / `Finset.biUnion id` |
+| `div`, `rem`, `mod` | `def` | semantics genuinely different from Lean's `/` and `%` (F16) |
+| `hd`, `index` | `def` | carry a proof argument the Lean original does not have (D6a) |
+| `inds` | `def` | one-based where Lean is zero-based |
+| `VMap.rng` | `def` | defined over a structure of our own (D7) |
+
+Everything else (`∪`, `∩`, `\`, `⊆`, `∈`, `≠`, `++`, `|·|`, `Finset.card`, `Finset.filter`, ordinary arithmetic) is emitted as Lean notation with no wrapper at all (D11).
+
+### Results
+
+**The migration cost nothing.** Rewriting the corpus to call into the prelude broke **zero** proofs.
+The prediction before starting was one or two, because the `abbrev` entries are reducible and therefore invisible to `simp` and to unification, while the `def` entries are opaque, and of the opaque ones the corpus uses only `hd` and `VMap`. Both turned out to be safe for these reasons: `hd` takes its non-emptiness proof as an explicit argument, so the call site changes name but not shape; and `VMap` was already structurally identical to the local definition it replaced. Centralising the vocabulary is cheaper than it looks.
+
+**The corpus exercises less than a third of the library.** Of the 13 vocabulary entries, the Bank corpus uses **4**: `inv_seq1`, `len`, `tl`, `hd`, and `VMap`. The other **9** (`inv_nat1`, `elems`, `dunion`, `div`, `rem`, `mod`, `inds`, `index`, `VMap.rng`) have no use anywhere in the corpus, so nothing in the project would notice if they were wrong. Their only verification is 6 `#guard`s and 5 `example`s written directly in the prelude. That is a real limitation of the evidence, and it is the direct consequence of F16: obligations guard partiality, not semantic fidelity, so no proof obligation will ever catch a mistranslated operator.
+
+**One uniform tactic works for every proof in the corpus.** 19 definitions tagged `@[vdm]`, 3 excluded by D16, 6 proofs rewritten to drop their per-proof lemma lists in favour of `simp [vdm]` or `simp only [vdm]`: **6 of 6 still close**, and the build time does not change.
+
+The claim being tested was not "the simp set helps" but the stronger and more useful one: *an indiscriminately populated simp set does not damage proofs that do not need it.* When `po8` closes with `simpa [vdm]`, that set also contains `Fee`, `Overdrawn`, `pre_Deposit` and `inv_Card`, none of which have anything to do with `Debit`. This is the property Phase 3 depends on, because the generator will tag everything it emits without knowing which obligation will need what (D15).
+
+**Negative control.** Removing `@[vdm]` from `Debit` alone makes `po8` fail, and restoring it makes it pass. The set is genuinely consulted; the result above is not an artefact of the proofs closing for some unrelated reason.
+
+**Support lemmas demanded by a proof: zero.** Applying the discipline rule honestly, a lemma enters the simp set only when a corpus proof demands one. The set contains no lemmas at all, only definition tags. One lemma was added anyway, `mem_inds`, and it was demanded by the architecture rather than by a proof (F18). The two categories should stay separate in the statistics.
+
+**Four of the eight proved obligations never touch the simp set.** POs 6, 17 and 18 close with `exact h` and PO 4 with `obtain` plus `omega`. None contains a `simp`: Lean unfolds the definitions itself during unification, because the obligation is definitionally its own hypothesis (F19). For those the generator needs no tactic machinery.
+
+**Net size.** The corpus and the prelude together came out **8 lines shorter** after centralising the vocabulary and unifying the tactics. Line counts are weak evidence and should be quoted as such, but the sign is the interesting part: the abstraction did not cost lines.
+
+### Findings
+
+**F16 — VDM's `div`, `rem` and `mod` are none of them Lean's `/` or `%`, and no obligation will ever catch the difference.** Lean's `Int./` floors, so `-14 / 3 = -5`, where VDM truncates towards zero and `-14 div 3 = -4`. Lean's `Int.%` is the Euclidean modulus, always in `[0, |y|)`, so it agrees with VDM's `mod` only when the divisor is positive and with VDM's `rem` only when the dividend is. The three VDM operators map to `Int.tdiv`, `Int.tmod` and `Int.fmod`, verified against the VDM-10 manual's own worked examples by the six `#guard`s in the prelude.
+
+*Why it matters:* this is the first mistranslation found in the project that **generates no proof obligation at all**. `div` is total on the integers, so VDMJ has nothing to say about it, and a generator that emitted `/` would produce Lean that compiles, proves every obligation, and computes the wrong number. Proof obligations guard *partiality*; they do not guard *semantic fidelity*. The two are independent, and only the first is covered by the machinery this project is built on.
+Everything in the prelude that is not exercised by the corpus sits in this blind spot, which is why the `#guard`s and `example`s are part of the deliverable.
+
+**F17 — The `abbrev` forced by F9 also happens to reproduce VDM's structural type equivalence.** `AccountId` and `CardNumber` are both `abbrev … := List Char`, so to Lean they are *the same type*: `Card.number` and `Card.ownerId` are interchangeable and a generator that swapped them would not be caught. That looks like a defect of the encoding until one checks VDM-SL, which is **structurally** typed: there too the two names denote one type and the swap is equally legal. The translation is faithful.
+
+*Why it matters:* `abbrev` was forced on us for a purely mechanical reason (F9: typeclass resolution does not unfold a plain `def`, so `DecidableEq CardNumber` fails to synthesise). It turns out to be
+the semantically correct choice as well: a `def` would have given opaque, distinct types, i.e. *nominal* equivalence, which is the wrong type system for VDM-SL. A constraint from Lean's elaborator and a fact about VDM's semantics happened to point the same way.
+
+**F18 — `simp only [vdm]` does not see `@[simp]` lemmas, so every prelude lemma needs both tags.** `simp only` never includes the default simp set; it uses exactly what is listed. A lemma tagged only `@[simp]` is therefore invisible to every generated proof, since those will use `simp only [vdm]` (D14, D15). `mem_inds` was written `@[simp]` and had to become `@[simp, vdm]`.
+
+*Why it matters:* nothing in the corpus reveals this, because no obligation in it touches a sequence index. It would have surfaced in Phase 3 as an incomprehensible failure inside a machine-generated proof. It is a structural trap of the architecture rather than a local slip: the generator cannot detect it, and the rule ("a support lemma carries `@[simp, vdm]`, never `@[simp]` alone") has to be written down and followed by hand.
+
+**F19 — Tautological obligations close by definitional unfolding and need no tactic support atall.** POs 6, 17 and 18 are `MAP_APPLY` obligations whose precondition literally states domain membership; `exact h` closes them, because Lean unfolds `pre_BalanceOf` during unification without being asked. PO 4 is the same story with `obtain` and `omega`. None of the four contains a `simp`, and adding 19 entries to the simp set changed nothing about them.
+
+*Why it matters:* it splits the generator's job in two. For obligations that are definitionally their own hypothesis, emitting `exact h` is correct and needs no analysis. The simp set only earns its keep on the remaining ones. It also sharpens the tautology warning already recorded in Phase 1: those three obligations are not merely easy, they are discharged by the type checker doing substitution, which is not "Lean proving something".
+
+### Decisions
+
+**D11 — The prelude wraps an operator only when the operator's semantics differ from Lean's, or when Lean has no standard notation for it.** `abbrev` for anything that is a pure renaming, `def` for
+anything with semantics of its own; the table above is the full classification. Rejected: wrapping the whole VDM operator vocabulary uniformly, which would have given `Vdm.union`, `Vdm.card`,
+`Vdm.plus` and so on.
+
+The rejected option is the tempting one, because uniformity in the generator is worth something. It loses on two points. Readability of the generated Lean, and `s ∪ t` reads better than `Vdm.union s t` to anyone who knows Lean. And every wrapper is a new opaque constant that `simp` cannot see through unless something unfolds it, so uniform wrapping would have *created* the need for the support lemmas that the honest discipline rule then found to be unnecessary (zero, see Results). The wrappers would have paid for themselves and nothing else.
+
+**D12 — A `Prop`-valued field makes a structure's `DecidableEq` noncomputable.** Under D8, VDM `bool` becomes `Prop`, so a record with a boolean field gets a `DecidableEq` instance that Lean *will* derive but only via Mathlib's classical `«Prop».linearOrder`, i.e. noncomputably. Nothing breaks in proof, but `decide`, `#guard` and `native_decide` stop working on such a type.
+
+*Recorded because the first version of this note said the instance was not derivable at all, which is false.* The real consequence is narrower and worth stating precisely: the corpus's tests use `decide` and `#guard`, so any future type with a `Prop` field loses that form of checking and must fall back on `simp` or `rfl`.
+
+**D13 — Generated Lean uses fully qualified `Vdm.*` names and never `open Vdm`.** Rejected: opening the namespace at the top of each generated file, which would make the output shorter. `Vdm.len`,
+`Vdm.tl` and `Vdm.hd` collide by name with `List.length`, `List.tail` and `List.head`, and under an `open` a reader cannot tell from the call site whether the VDM semantics or Lean's are in play, which is exactly the distinction F16 shows to be invisible and dangerous. The qualified name is the only marker that the VDM-specific version is meant.
+
+**D14 — Generated proofs use `simp only`, never a non-terminal `simp`.** A `simp` followed by another tactic is the most fragile construction available: if a later Mathlib version teaches `simp` one more step, the goal closes early and the following tactic fails with *no goals*, in a proof nobody touched. `simp only [vdm]` uses the project's own set and stops there. This is D9 applied to a specific shape: `simp only [vdm]` then `linarith` is name-free *and* version-stable, where `simp [post_Deposit, Deposit]` then `linarith` is neither.
+
+**D15 — The generator tags every definition it emits with `@[vdm]`, and emits one uniform tactic instead of per-obligation lemma lists.** Rejected: computing, for each obligation, which definitions its statement depends on, and emitting `simp [inv_Account, Debit]` and so forth. That is a dependency analysis over the obligation's expression tree: feasible, but real work, and it breaks whenever the analysis and the proof disagree.
+
+Under D15 the generator needs no such analysis: it tags what it writes, and every proof reads `simp only [vdm]`. Justified by the measurement above: 6 of 6 proofs survive a simp set containing 19 entries, most of them irrelevant to any given proof, and by the negative control, which confirms the tags are what makes those proofs close.
+
+**D16 — Recursive definitions and definitions with a dependent `if` are not tagged.** A recursive definition's equation rewrites a term into one containing itself, so as a simp lemma it does not terminate; a dependent `if` carries its hypothesis into the equation, which behaves unpredictably in a general set. In the corpus this excludes `TotalBalance_B`, `TotalBalance_C` and `LimitOf`.
+
+*Why it matters:* D15 says "tag everything", and this is the exception that makes it implementable. Both conditions are decidable from the tree the generator already has: it knows whether it emitted `termination_by`, and it knows whether it emitted `if h :`. So the rule costs the generator nothing. Recording it as a decision rather than a footnote because forgetting it produces a non-terminating `simp` in generated output, which is the hardest kind of failure to attribute.
+
+### Open questions
+
+**Q5 — Should `set1 of` and `dinter` enter the subset?** Both were noticed while writing the prelude and deliberately left out: `inv_set1` is trivial to add (`S ≠ ∅`), and `dinter` needs a non-emptiness proof argument in the style of `hd`, since the intersection of an empty family is not a `Finset`. Neither appears in `Bank.vdmsl`, so adding them would mean extending the corpus too.
+
+**Q6 — Does the uniform simp set scale past the corpus?** The D15 measurement is 19 tagged definitions against 20 obligations, all from one 95-line specification. A larger corpus will have hundreds of tags, and `simp only [vdm]` has to try each one. Watch for two failure modes:
+proof time growing super-linearly, and two definitions from unrelated modules whose equations interact. If either appears, the fallback is per-module simp sets rather than one global `vdm`.
+*Re-measure later.*
+
+### Log
+
+- **11–14 Sep** — Wrote `Vdm/Prelude.lean`. Classified the VDM operator vocabulary into "same semantics as Lean" and "different", which became D11. F16 found here, while checking `div` against the VDM-10 manual instead of assuming it matched `/`.
+- **15 Sep** — Closed `index` with the one-based conversion and `mem_inds`. D12 recorded after the `DecidableEq` claim in the previous draft turned out to be wrong.
+- **17 Sep** — Migrated `Corpus/Bank.lean` onto the prelude. Zero proofs broke against a prediction of one or two. F17 noticed while checking why `AccountId` and `CardNumber` never conflict.
+- **18 Sep** — `register_simp_attr` moved into its own module after an "unexpected identifier" that turned out to be a missing `import Lean`, not the `initialize` restriction. F18 found while working out why the module had to be separate at all.
+- **19 Sep** — Tagged 19 definitions, converted 6 proofs to the uniform tactic, all still close. Negative control confirms the set is consulted. F19, D13–D16. **M2 reached.**
