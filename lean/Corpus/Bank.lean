@@ -10,7 +10,10 @@ inductive CardStatus where
 abbrev Overdraft  := Option Rat
 
 -- seq1 is a hidden invariant
+@[vdm]
 def inv_AccountId  (s : AccountId)  : Prop := Vdm.inv_seq1 s
+
+@[vdm]
 def inv_CardNumber (s : CardNumber) : Prop := Vdm.inv_seq1 s
 
 -- Bank.vdmsl : Account :: ... inv a == a.balance >= -1000
@@ -19,6 +22,7 @@ structure Account where
   balance  : Rat
   cards    : Finset CardNumber
 
+@[vdm]
 def inv_Account (a : Account) : Prop :=
   Vdm.inv_seq1 a.fullName ∧ a.balance ≥ -1000
 
@@ -28,13 +32,16 @@ structure Card where
   ownerId : AccountId
   status  : CardStatus
 
+@[vdm]
 def inv_Card (c : Card) : Prop :=
   inv_CardNumber c.number ∧ inv_AccountId c.ownerId
 
 -- Bank.vdmsl : Instalment
+@[vdm]
 def pre_Instalment (amount : Rat) (months : Nat) : Prop :=
   amount > 0 ∧ months > 0
 
+@[vdm]
 def Instalment (amount : Rat) (months : Nat) : Rat :=
   amount / (months : Rat)
 
@@ -47,7 +54,7 @@ theorem po4_Instalment_nonZero (amount : Rat) (months : Nat) :
 
 -- PO 2: Account invariant satisfiability
 theorem po2_Account_invSatisfiable : ∃ a : Account, inv_Account a := by
-  exact ⟨⟨['X'], 0, ∅⟩, by simp[inv_Account]⟩
+  exact ⟨⟨['X'], 0, ∅⟩, by simp[vdm]⟩
 
 -- Bank.vdmsl : TotalBalance
 -- 3 different strategies
@@ -76,8 +83,10 @@ def TotalBalance_C : List Account → Rat
   | a :: rest => a.balance + TotalBalance_C rest
 
 -- Bank.vdmsl : Debit (wrong version)
+@[vdm]
 def pre_Debit_v1 (_a : Account) (amount : Rat) : Prop := amount > 0
 
+@[vdm]
 def Debit_v1 (a : Account) (amount : Rat) : Account :=
   ⟨a.fullName, a.balance - amount, a.cards⟩
 
@@ -93,14 +102,16 @@ def Debit_v1 (a : Account) (amount : Rat) : Account :=
 example : ¬ (∀ (a : Account) (amount : Rat),
   inv_Account a → pre_Debit_v1 a amount → inv_Account (Debit_v1 a amount)) := by
   intro hAll
-  have h := hAll ⟨['X'], -1000, ∅⟩ 1 (by simp [inv_Account]) (by norm_num [pre_Debit_v1])
-  simp [inv_Account, Debit_v1] at h
+  have h := hAll ⟨['X'], -1000, ∅⟩ 1 (by simp [vdm]) (by norm_num [vdm])
+  simp [vdm] at h
   norm_num at h
 
 -- Bank.vdmsl : Debit (correct version)
+@[vdm]
 def pre_Debit (a : Account) (amount : Rat) : Prop :=
   amount > 0 ∧ a.balance - amount ≥ -1000
 
+@[vdm]
 def Debit (a : Account) (amount : Rat) : Account :=
   ⟨a.fullName, a.balance - amount, a.cards⟩
 
@@ -109,16 +120,18 @@ theorem po8_Debit_subtype (a : Account) (amount : Rat) :
   inv_Account a → pre_Debit a amount → inv_Account (Debit a amount) := by
   intro ha hpre
   refine ⟨?_, ?_⟩
-  · simpa [Debit] using ha.1
-  · simpa [Debit] using hpre.2
+  · simpa [vdm] using ha.1
+  · simpa [vdm] using hpre.2
 
 -- Bank.vdmsl : Ledger
 abbrev Ledger := Vdm.VMap AccountId Account
 
 -- Bank.vdmsl : BalanceOf
+@[vdm]
 def pre_BalanceOf (l : Ledger) (id : AccountId) : Prop :=
   id ∈ l.dom
 
+@[vdm]
 def BalanceOf (l : Ledger) (id : AccountId) : Rat :=
   (l.get id).balance
 
@@ -129,6 +142,7 @@ theorem po6_BalanceOf_mapApply (l : Ledger) (id : AccountId) :
   exact h
 
 -- Bank.vdmsl : Overdrawn
+@[vdm]
 def Overdrawn (l : Ledger) : Finset AccountId :=
   l.dom.filter (fun id => (l.get id).balance < 0)
 
@@ -139,6 +153,7 @@ theorem po17_Overdrawn_mapApply (l : Ledger) :
   exact h
 
 -- Bank.vdmsl : ValidCard
+@[vdm]
 def ValidCard (c : Card) (l : Ledger) : Prop :=
   c.ownerId ∈ l.dom ∧ c.number ∈ (l.get c.ownerId).cards
 
@@ -149,16 +164,20 @@ theorem po18_ValidCard_mapApply (c : Card) (l : Ledger) :
   exact h
 
 -- Bank.vdmsl : Deposit
+@[vdm]
 def pre_Deposit (_acc : Account) (am : Rat) : Prop :=
   am > 0
 
+@[vdm]
 def Deposit (acc : Account) (am : Rat) : Account :=
   ⟨acc.fullName, acc.balance + am, acc.cards⟩
 
+@[vdm]
 def post_Deposit (acc : Account) (_am : Rat) (RESULT : Account) : Prop :=
   RESULT.balance > acc.balance
 
 -- Bank.vdmsl : Fee
+@[vdm]
 def Fee : CardStatus -> Rat
   | .ACTIVE  => 2
   | .BLOCKED => 0
@@ -172,20 +191,21 @@ def LimitOf (o : Overdraft) : Rat :=
     | some v  => rfl)
 
 -- Bank.vdmsl : NameLength
+@[vdm]
 def NameLength (a : Account) : Nat :=
   Vdm.len a.fullName
 
 -- No PO reference: VDMJ resolves this in the TC, since len of seq1 is a nat1
 theorem nameLength_pos (a : Account) : inv_Account a → 0 < NameLength a := by
   intro ha
-  simpa [NameLength, List.length_pos_iff] using ha.1
+  simpa [vdm, List.length_pos_iff] using ha.1
 
 -- PO 10 : Deposit postcondition
 theorem po10_Deposit_post (a : Account) (amount : Rat) :
   inv_Account a → pre_Deposit a amount → post_Deposit a amount (Deposit a amount) := by
   intro _ hpre
   have h : amount > 0 := hpre
-  simp only [post_Deposit, Deposit]
+  simp only [vdm]
   linarith
 
 -- PO 12 : Deposit subtype
@@ -195,8 +215,8 @@ theorem po12_Deposit_subtype (a : Account) (amount : Rat) :
   have h : amount > 0 := hpre
   have hb := ha.2
   refine ⟨?_, ?_⟩
-  · simpa [Deposit] using ha.1
-  · simp only [Deposit]; linarith
+  · simpa [vdm] using ha.1
+  · simp only [vdm]; linarith
 
 -- PO 19 : Absorbed
 theorem po19_Fee_casesExhaustive (s : CardStatus) :

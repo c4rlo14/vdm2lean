@@ -104,7 +104,7 @@ def index {α : Type} (s : List α) (i : Nat) (h : i ∈ inds s) : α :=
   have h' : 1 ≤ i ∧ i ≤ s.length := Finset.mem_Icc.mp h
   s[i - 1]'(by omega)
 
-@[simp] theorem mem_inds {α : Type} (s : List α) (i : Nat) :
+@[simp, vdm] theorem mem_inds {α : Type} (s : List α) (i : Nat) :
   i ∈ inds s ↔ 1 ≤ i ∧ i ≤ len s := Finset.mem_Icc
 
 example : index [10, 20, 30] 1 (by simp) = 10 := rfl
