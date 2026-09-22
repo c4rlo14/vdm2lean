@@ -1,25 +1,25 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCLambdaExpression;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.definitions.TRMultiBindListDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRMultipleBindList;
-import vdm2isa.tr.patterns.TRMultipleTypeBind;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternList;
-import vdm2isa.tr.patterns.TRTypeBindList;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.definitions.TRMultiBindListDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRMultipleBindList;
+import vdm2lean.tr.patterns.TRMultipleTypeBind;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternList;
+import vdm2lean.tr.patterns.TRTypeBindList;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TRType;
 
 /**
  * VDM Lambda expressions are complex to translate because of the need for local invariant checks and the need
@@ -88,7 +88,7 @@ public class TRLambdaExpression extends TRVDMLocalDefinitionListExpression {
             FcnType    = VDMNat\<Rightarrow>VDMNat \<Rightarrow> VDMNat
             ParamPttrs = var,var2
             ParamDefs  = (var::VDMNat)(var2::VDMNat)
-            Def        = vdm2isa.tr.definitions.TRMultiBindListDefinition@5f3b9c57
+            Def        = vdm2lean.tr.definitions.TRMultiBindListDefinition@5f3b9c57
                 MultiBindListDef
                     bindings: (var::VDMNat) (var2::VDMNat)
                     defs    : (var::VDMNat)(var2::VDMNat)

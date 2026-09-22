@@ -1,21 +1,21 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCMkTypeExpression;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRField;
-import vdm2isa.tr.types.TRFieldList;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeComparator;
-import vdm2isa.tr.types.TRTypeSet;
-import vdm2isa.tr.types.TRUnionType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRField;
+import vdm2lean.tr.types.TRFieldList;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeComparator;
+import vdm2lean.tr.types.TRTypeSet;
+import vdm2lean.tr.types.TRUnionType;
 
 public class TRMkTypeExpression extends TRExpression {
     private static final long serialVersionUID = 1L;

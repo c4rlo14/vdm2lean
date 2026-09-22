@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import java.util.Set;
 import java.util.TreeSet;
@@ -10,18 +10,18 @@ import java.util.TreeSet;
 import com.fujitsu.vdmj.tc.types.TCFunctionType;
 import com.fujitsu.vdmj.tc.types.TCType;
 
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.TRBasicPattern;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternList;
-import vdm2isa.tr.patterns.TRPatternListList;
-import vdm2isa.tr.types.visitors.TRParametricTypeFinder;
-import vdm2isa.tr.types.visitors.TRTypeVisitor;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.TRBasicPattern;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternList;
+import vdm2lean.tr.patterns.TRPatternListList;
+import vdm2lean.tr.types.visitors.TRParametricTypeFinder;
+import vdm2lean.tr.types.visitors.TRTypeVisitor;
 
 public class TRFunctionType extends TRAbstractInnerTypedType
 {

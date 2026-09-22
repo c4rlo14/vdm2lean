@@ -1,20 +1,20 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.definitions.TCEqualsDefinition;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRMultipleTypeBind;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRMultipleTypeBind;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.types.TRType;
 
 public class TREqualsDefinition extends TRValueDefinition {
     private static final long serialVersionUID = 1L;

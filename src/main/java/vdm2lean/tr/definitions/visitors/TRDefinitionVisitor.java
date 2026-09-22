@@ -2,25 +2,25 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.definitions.visitors;
+package vdm2lean.tr.definitions.visitors;
 
-import vdm2isa.tr.definitions.TRBasicProofScriptStepDefinition;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.TREqualsDefinition;
-import vdm2isa.tr.definitions.TRExplicitFunctionDefinition;
-import vdm2isa.tr.definitions.TRImplicitFunctionDefinition;
-import vdm2isa.tr.definitions.TRImportedDefinition;
-import vdm2isa.tr.definitions.TRLocalDefinition;
-import vdm2isa.tr.definitions.TRProofObligationDefinition;
-import vdm2isa.tr.definitions.TRProofScriptDefinition;
-import vdm2isa.tr.definitions.TRProofScriptStepDefinition;
-import vdm2isa.tr.definitions.TRQualifiedDefinition;
-import vdm2isa.tr.definitions.TRRenamedDefinition;
-import vdm2isa.tr.definitions.TRStateDefinition;
-import vdm2isa.tr.definitions.TRTypeDefinition;
-import vdm2isa.tr.definitions.TRValueDefinition;
-import vdm2isa.tr.definitions.TRExplicitOperationDefinition;
-import vdm2isa.tr.definitions.TRImplicitOperationDefinition;
+import vdm2lean.tr.definitions.TRBasicProofScriptStepDefinition;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.TREqualsDefinition;
+import vdm2lean.tr.definitions.TRExplicitFunctionDefinition;
+import vdm2lean.tr.definitions.TRImplicitFunctionDefinition;
+import vdm2lean.tr.definitions.TRImportedDefinition;
+import vdm2lean.tr.definitions.TRLocalDefinition;
+import vdm2lean.tr.definitions.TRProofObligationDefinition;
+import vdm2lean.tr.definitions.TRProofScriptDefinition;
+import vdm2lean.tr.definitions.TRProofScriptStepDefinition;
+import vdm2lean.tr.definitions.TRQualifiedDefinition;
+import vdm2lean.tr.definitions.TRRenamedDefinition;
+import vdm2lean.tr.definitions.TRStateDefinition;
+import vdm2lean.tr.definitions.TRTypeDefinition;
+import vdm2lean.tr.definitions.TRValueDefinition;
+import vdm2lean.tr.definitions.TRExplicitOperationDefinition;
+import vdm2lean.tr.definitions.TRImplicitOperationDefinition;
 
 /**
  * The base type for all TRDefinition visitors. All methods, by default, call

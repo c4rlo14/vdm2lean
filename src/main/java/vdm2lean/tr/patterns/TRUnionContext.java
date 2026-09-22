@@ -1,7 +1,7 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
-import vdm2isa.tr.MappableNode;
-import vdm2isa.tr.expressions.TRExpression;
+import vdm2lean.tr.MappableNode;
+import vdm2lean.tr.expressions.TRExpression;
 
 /**
  * Interface for union typed pattern context creation awareness across the AST. Various patterns, binds and lists

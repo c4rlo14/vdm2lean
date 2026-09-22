@@ -1,10 +1,10 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.patterns.TRPattern;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.patterns.TRPattern;
 
 public class TRPatternTypePair extends TRNode 
 {

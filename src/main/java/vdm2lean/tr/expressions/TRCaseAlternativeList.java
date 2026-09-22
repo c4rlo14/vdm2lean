@@ -1,14 +1,14 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import java.util.Arrays;
 
 import com.fujitsu.vdmj.tc.expressions.TCCaseAlternative;
 import com.fujitsu.vdmj.tc.expressions.TCCaseAlternativeList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.types.TRTypeSet;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.types.TRTypeSet;
 
 public class TRCaseAlternativeList extends TRMappedList<TCCaseAlternative, TRCaseAlternative> {
 	private static final long serialVersionUID = 1L;

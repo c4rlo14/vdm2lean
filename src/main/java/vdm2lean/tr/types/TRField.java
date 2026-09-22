@@ -1,12 +1,12 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.types.visitors.TRTypeVisitor;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.types.visitors.TRTypeVisitor;
 
 /**
  * TRField has to inherit from TRType instead of TRNode (as per TCField hierarchy). That's because

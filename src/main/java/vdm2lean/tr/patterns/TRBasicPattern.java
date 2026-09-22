@@ -1,4 +1,4 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -18,10 +18,10 @@ import com.fujitsu.vdmj.tc.patterns.TCRealPattern;
 import com.fujitsu.vdmj.tc.patterns.TCStringPattern;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.patterns.visitors.TRPatternVisitor;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.patterns.visitors.TRPatternVisitor;
 
 public class TRBasicPattern extends TRPattern {
     

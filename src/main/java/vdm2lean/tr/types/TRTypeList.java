@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import java.util.Arrays;
 import java.util.List;
@@ -14,12 +14,12 @@ import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.TCTypeList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.TRExpressionList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.TRExpressionList;
 
 public class TRTypeList extends TRMappedList<TCType, TRType>
 {

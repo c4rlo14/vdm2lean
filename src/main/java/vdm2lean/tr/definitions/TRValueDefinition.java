@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 
 import com.fujitsu.vdmj.lex.LexLocation;
@@ -13,30 +13,30 @@ import com.fujitsu.vdmj.tc.lex.TCNameSet;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.TRMkBasicExpression;
-import vdm2isa.tr.expressions.TRNilExpression;
-import vdm2isa.tr.patterns.TRAbstractContextualPattern;
-import vdm2isa.tr.patterns.TRBasicPattern;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternBind;
-import vdm2isa.tr.patterns.TRRecordPattern;
-import vdm2isa.tr.patterns.TRStructuredPattern;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRProductType;
-import vdm2isa.tr.types.TRTokenType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.TRMkBasicExpression;
+import vdm2lean.tr.expressions.TRNilExpression;
+import vdm2lean.tr.patterns.TRAbstractContextualPattern;
+import vdm2lean.tr.patterns.TRBasicPattern;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternBind;
+import vdm2lean.tr.patterns.TRRecordPattern;
+import vdm2lean.tr.patterns.TRStructuredPattern;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRProductType;
+import vdm2lean.tr.types.TRTokenType;
+import vdm2lean.tr.types.TRType;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.messages.IsaWarningMessage;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaWarningMessage;
 
 /**
  * VDM values are translated as Isabelle constants. 
@@ -294,8 +294,8 @@ public class TRValueDefinition extends TRLocalDefinition
 		}
 		// create the value definition for every local defintion to include its adequately projected expression
 		// depending on the pattern involved, be that local or global definitions! 
-		// e.g. LOCAL : let "mk_(x,y) = v" in P =vdm2isa=> let "x = fst v, y = snd v" in P 
-		// 		GLOBAL: [A,B] = [1,2] 			=vdm2isa=> abbreviation A: VDMNat = 1, abbreviation B: VDMNat = 2 
+		// e.g. LOCAL : let "mk_(x,y) = v" in P =vdm2lean=> let "x = fst v, y = snd v" in P 
+		// 		GLOBAL: [A,B] = [1,2] 			=vdm2lean=> abbreviation A: VDMNat = 1, abbreviation B: VDMNat = 2 
 		//
 		// This also caters for the "normal case", where only LocalDef exits: pick it with the expression as-is 
 		else if (result.size() == 1)

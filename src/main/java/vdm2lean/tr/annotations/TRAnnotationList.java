@@ -1,10 +1,10 @@
-package vdm2isa.tr.annotations;
+package vdm2lean.tr.annotations;
 
 import com.fujitsu.vdmj.tc.annotations.TCAnnotation;
 import com.fujitsu.vdmj.tc.annotations.TCAnnotationList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRMappedList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRMappedList;
 
 public class TRAnnotationList extends TRMappedList<TCAnnotation, TRAnnotation> {
     

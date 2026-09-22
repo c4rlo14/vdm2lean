@@ -1,12 +1,12 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
 
 public class TRProofScriptDefinition extends TRDefinition {
 

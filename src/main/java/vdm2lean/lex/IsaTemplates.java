@@ -1,4 +1,4 @@
-package vdm2isa.lex;
+package vdm2lean.lex;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -17,11 +17,11 @@ import java.util.regex.Pattern;
 import com.fujitsu.vdmj.lex.LexLocation;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
 
 /**
- * Isabelle templates for VDM translation. These are to be independent of VDMJ's TRNode AST (i.e. no imports from vdm2isa.tr). 
+ * Isabelle templates for VDM translation. These are to be independent of VDMJ's TRNode AST (i.e. no imports from vdm2lean.tr). 
  * This is important to ensure the right TRNode contains the right set of considerations, rather than
  * having them checked within templates. This is important so that as Isabelle evolves the templates
  * can evolve accordingly, where any broken dependencies will be at the appropriate site (in context)

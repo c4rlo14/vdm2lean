@@ -1,13 +1,13 @@
-package vdm2isa.tr.annotations;
+package vdm2lean.tr.annotations;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.annotations.TCAnnotatedExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRType;
 
 public class TRAnnotatedExpression extends TRExpression {
 

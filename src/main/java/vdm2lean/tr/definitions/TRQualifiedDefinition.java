@@ -1,16 +1,16 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.definitions.TCQualifiedDefinition;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.types.TRType;
 
 public class TRQualifiedDefinition extends TRDefinition {
     private static final long serialVersionUID = 1L;

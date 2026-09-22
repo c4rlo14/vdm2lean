@@ -1,4 +1,4 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import com.fujitsu.vdmj.tc.definitions.TCDefinition;
 import com.fujitsu.vdmj.tc.definitions.TCExplicitOperationDefinition;
@@ -6,21 +6,21 @@ import com.fujitsu.vdmj.tc.definitions.TCImplicitFunctionDefinition;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
-import vdm2isa.lex.IsaItem;
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.TRPatternList;
-import vdm2isa.tr.patterns.TRPatternListList;
-import vdm2isa.tr.patterns.TRRecordPattern;
-import vdm2isa.tr.statements.TRStatement;
-import vdm2isa.tr.types.TROperationType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeSet;
+import vdm2lean.lex.IsaItem;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.TRPatternList;
+import vdm2lean.tr.patterns.TRPatternListList;
+import vdm2lean.tr.patterns.TRRecordPattern;
+import vdm2lean.tr.statements.TRStatement;
+import vdm2lean.tr.types.TROperationType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeSet;
 
 
 public class TRExplicitOperationDefinition extends TRExplicitFunctionDefinition {

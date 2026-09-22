@@ -1,4 +1,4 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import java.util.TreeSet;
 import java.util.Iterator;
@@ -12,16 +12,16 @@ import com.fujitsu.vdmj.tc.types.TCTypeSet;
 import com.fujitsu.vdmj.util.Utils;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.lex.IsaSeparator;
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.MappableNode;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.TRUnionContext;
+import vdm2lean.lex.IsaSeparator;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.MappableNode;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.TRUnionContext;
 
 /**
  * This is an adjusted copy of TCTypeSet. Not sure if this is right.

@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 
 import java.util.Arrays;
@@ -11,12 +11,12 @@ import java.util.List;
 import com.fujitsu.vdmj.tc.definitions.TCDefinition;
 import com.fujitsu.vdmj.tc.definitions.TCDefinitionList;
 
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRPatternContext;
-import vdm2isa.tr.patterns.TRUnionContext;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRPatternContext;
+import vdm2lean.tr.patterns.TRUnionContext;
 
 public class TRDefinitionList extends TRMappedList<TCDefinition, TRDefinition> implements TRPatternContext, TRUnionContext
 {

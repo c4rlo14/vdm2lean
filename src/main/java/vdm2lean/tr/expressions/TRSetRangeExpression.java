@@ -1,15 +1,15 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCSetRangeExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRUnknownType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRUnknownType;
 
 public class TRSetRangeExpression extends TRExpression {
     private static final long serialVersionUID = 1L;

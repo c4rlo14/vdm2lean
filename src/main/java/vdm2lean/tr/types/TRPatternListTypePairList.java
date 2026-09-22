@@ -1,13 +1,13 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import com.fujitsu.vdmj.tc.types.TCPatternListTypePair;
 import com.fujitsu.vdmj.tc.types.TCPatternListTypePairList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.patterns.TRPatternList;
-import vdm2isa.tr.patterns.TRPatternListList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.patterns.TRPatternList;
+import vdm2lean.tr.patterns.TRPatternListList;
 
 public class TRPatternListTypePairList extends TRMappedList<TCPatternListTypePair, TRPatternListTypePair> 
 {

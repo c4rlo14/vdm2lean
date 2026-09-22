@@ -1,4 +1,4 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCExists1Expression;
@@ -6,15 +6,15 @@ import com.fujitsu.vdmj.tc.expressions.TCExistsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
 import com.fujitsu.vdmj.tc.expressions.TCForAllExpression;
 
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRMultipleBindKind;
-import vdm2isa.tr.patterns.TRMultipleBindList;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRMultipleBindKind;
+import vdm2lean.tr.patterns.TRMultipleBindList;
+import vdm2lean.tr.types.TRType;
 
 public class TRBoundedExpression extends TRExpression {
     

@@ -1,4 +1,4 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
@@ -9,15 +9,15 @@ import com.fujitsu.vdmj.tc.patterns.TCSeqBind;
 import com.fujitsu.vdmj.tc.patterns.TCSetBind;
 import com.fujitsu.vdmj.tc.patterns.TCTypeBind;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.definitions.TRDefinitionSet;
-import vdm2isa.tr.definitions.TRLocalDefinition;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.visitors.TRMultipleBindVisitor;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.definitions.TRDefinitionSet;
+import vdm2lean.tr.definitions.TRLocalDefinition;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.visitors.TRMultipleBindVisitor;
+import vdm2lean.tr.types.TRType;
 
 public abstract class TRMultipleBind extends TRNode implements TRPatternContext
 {

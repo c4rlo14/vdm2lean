@@ -1,11 +1,11 @@
-package vdm2isa.tr;
+package vdm2lean.tr;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.mapper.Mappable;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaWarningMessage;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaWarningMessage;
 
 /**
  * Interface for all mappable nodes (i.e. TRNode and its lists and lists of lists etc.)

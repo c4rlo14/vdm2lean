@@ -1,19 +1,19 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCSeqCompExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRMultipleBindKind;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRMultipleBindKind;
 
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRType;
 
 /**
  * Isabelle sequence compression is "[ expr(bind1, bind2) . bind1 <- gen1, bind2 <- gen2, filter ]".

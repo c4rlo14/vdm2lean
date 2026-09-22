@@ -1,10 +1,10 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import com.fujitsu.vdmj.typechecker.TCRecursiveCycles;
 import com.fujitsu.vdmj.tc.definitions.TCDefinitionListList;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.tr.TRMappedMap;
+import vdm2lean.tr.TRMappedMap;
 
 public class TRRecursiveMap extends TRMappedMap<TCNameToken, TCDefinitionListList, TCNameToken, TRDefinitionListList>
 {

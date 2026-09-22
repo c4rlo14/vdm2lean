@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import java.util.Set;
 import java.util.TreeSet;
@@ -16,11 +16,11 @@ import com.fujitsu.vdmj.tc.types.TCTokenType;
 import com.fujitsu.vdmj.tc.types.TCType;
 
 import plugins.IsaProperties;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.types.visitors.TRTypeVisitor;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.types.visitors.TRTypeVisitor;
 
 abstract public class TRType extends TRNode implements Comparable<TRType>
 {

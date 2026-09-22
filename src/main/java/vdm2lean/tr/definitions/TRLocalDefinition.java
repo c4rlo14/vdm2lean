@@ -1,4 +1,4 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.definitions.TCDefinition;
@@ -6,15 +6,15 @@ import com.fujitsu.vdmj.tc.definitions.TCLocalDefinition;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.TRUnionContext;
-import vdm2isa.tr.types.TRDataType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.TRUnionContext;
+import vdm2lean.tr.types.TRDataType;
+import vdm2lean.tr.types.TRType;
 
 /**
  * VDM local definitions are constructed by the type checker for certain kinds of TLDs (e.g. TRValueDefinition, some

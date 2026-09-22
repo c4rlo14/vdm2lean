@@ -1,22 +1,22 @@
-package vdm2isa.tr.types.visitors;
+package vdm2lean.tr.types.visitors;
 
 import java.util.Collection;
 
-import vdm2isa.tr.TRVisitorSet;
-import vdm2isa.tr.types.TRBracketType;
-import vdm2isa.tr.types.TRField;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TRNamedType;
-import vdm2isa.tr.types.TROperationType;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRProductType;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeSet;
-import vdm2isa.tr.types.TRUnionType;
+import vdm2lean.tr.TRVisitorSet;
+import vdm2lean.tr.types.TRBracketType;
+import vdm2lean.tr.types.TRField;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TRNamedType;
+import vdm2lean.tr.types.TROperationType;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRProductType;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeSet;
+import vdm2lean.tr.types.TRUnionType;
 
 /**
  * This TCType visitor visits all of the leaves of a type tree and calls

@@ -1,4 +1,4 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import com.fujitsu.vdmj.tc.types.TCFieldList;
 
@@ -7,9 +7,9 @@ import java.util.TreeSet;
 
 import com.fujitsu.vdmj.tc.types.TCField;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
 
 public class TRFieldList extends TRMappedList<TCField, TRField>
 {

@@ -1,15 +1,15 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCFuncInstantiationExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRExplicitFunctionDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRExplicitFunctionDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeList;
 
 public class TRFunctionInstantiationExpression extends TRExpression {
 

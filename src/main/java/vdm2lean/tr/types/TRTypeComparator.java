@@ -1,4 +1,4 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.mapper.ClassMapper;
@@ -8,9 +8,9 @@ import com.fujitsu.vdmj.tc.types.TCTypeList;
 import com.fujitsu.vdmj.typechecker.TypeComparator;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.MappableNode;
-import vdm2isa.tr.TRNode;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.MappableNode;
+import vdm2lean.tr.TRNode;
 
 public class TRTypeComparator {
     

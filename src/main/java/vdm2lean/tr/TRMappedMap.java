@@ -1,4 +1,4 @@
-package vdm2isa.tr;
+package vdm2lean.tr;
 
 import java.util.Map;
 

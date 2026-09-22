@@ -1,15 +1,15 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import java.util.Arrays;
 
 import com.fujitsu.vdmj.tc.patterns.TCTypeBind;
 import com.fujitsu.vdmj.tc.patterns.TCTypeBindList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeList;
 
 public class TRTypeBindList extends TRMappedList<TCTypeBind, TRMultipleTypeBind> {
     

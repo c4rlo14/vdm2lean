@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import java.util.Iterator;
 import java.util.List;
@@ -24,25 +24,25 @@ import com.fujitsu.vdmj.typechecker.NameScope;
 import plugins.IsaProperties;
 import plugins.VDMSpecificationKind;
 import plugins.commands.IsabelleCommand;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRApplyExpression;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.TRExpressionList;
-import vdm2isa.tr.patterns.TRBasicPattern;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternList;
-import vdm2isa.tr.patterns.TRPatternListList;
-import vdm2isa.tr.patterns.TRUnionContext;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRApplyExpression;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.TRExpressionList;
+import vdm2lean.tr.patterns.TRBasicPattern;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternList;
+import vdm2lean.tr.patterns.TRPatternListList;
+import vdm2lean.tr.patterns.TRUnionContext;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeList;
 
 public class TRExplicitFunctionDefinition extends TRAbstractFunctionDefinition
 {
@@ -442,7 +442,7 @@ public class TRExplicitFunctionDefinition extends TRAbstractFunctionDefinition
 					next = ((TRFunctionType)next).getResultType();
 				}
 
-				if (kind == VDMSpecificationKind.POST && IsaProperties.vdm2isa_linient_post)
+				if (kind == VDMSpecificationKind.POST && IsaProperties.vdm2lean_linient_post)
 				{
 					warning(IsaWarningMessage.PLUGIN_NYI_2P, "linient post condition for curried definitions", name.toString());
 				}
@@ -475,7 +475,7 @@ public class TRExplicitFunctionDefinition extends TRAbstractFunctionDefinition
 				paramsStr.append(IsaToken.THEN.toString());
 				paramsStr.append(getFormattingSeparator()+"\t");
 			}
-			else if (kind.equals(VDMSpecificationKind.POST) && IsaProperties.vdm2isa_linient_post)
+			else if (kind.equals(VDMSpecificationKind.POST) && IsaProperties.vdm2lean_linient_post)
 			{
 				// include "pre_f x =>" within post (i.e. ignore RESULT from varNames) 
 				assert name.getName().startsWith("post_");

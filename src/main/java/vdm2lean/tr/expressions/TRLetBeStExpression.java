@@ -1,18 +1,18 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.ast.lex.LexKeywordToken;
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.lex.Token;
 import com.fujitsu.vdmj.tc.expressions.TCLetBeStExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRMultiBindListDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRMultipleBindList;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRMultiBindListDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRMultipleBindList;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRType;
 
 /**
  * LetBeStExpressions are complicated. Their target mapping in Isabelle is the Epsilon/SOME operator via axiom of choice. 

@@ -1,13 +1,13 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCIsExpression;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRType;
 
 /**
  * This represents "is_T(x)" or "is_(x, T)"; both have same structure as:

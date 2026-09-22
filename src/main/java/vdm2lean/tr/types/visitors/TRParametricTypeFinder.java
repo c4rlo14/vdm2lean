@@ -1,8 +1,8 @@
-package vdm2isa.tr.types.visitors;
+package vdm2lean.tr.types.visitors;
 
-import vdm2isa.tr.types.TRParameterType;
-import vdm2isa.tr.types.TRParameterTypeSet;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.tr.types.TRParameterType;
+import vdm2lean.tr.types.TRParameterTypeSet;
+import vdm2lean.tr.types.TRType;
 
 public class TRParametricTypeFinder extends TRLeafTypeVisitor<TRType, TRParameterTypeSet, Object> 
 {

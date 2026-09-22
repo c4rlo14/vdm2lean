@@ -2,14 +2,14 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRUnionType;
-import vdm2isa.tr.types.TRTypeSet;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRUnionType;
+import vdm2lean.tr.types.TRTypeSet;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCElseIfExpressionList;

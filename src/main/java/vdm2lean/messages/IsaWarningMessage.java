@@ -1,4 +1,4 @@
-package vdm2isa.messages;
+package vdm2lean.messages;
 
 /*
  * Plugin warning messages by category. "_XP" on the name hints at the number of parameters expect.

@@ -1,4 +1,4 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -10,15 +10,15 @@ import com.fujitsu.vdmj.tc.lex.TCNameList;
 import com.fujitsu.vdmj.tc.lex.TCNameSet;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.definitions.TRValueDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRAbstractContextualPattern;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.definitions.TRValueDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRAbstractContextualPattern;
+import vdm2lean.tr.types.TRType;
 
 public class TRLetDefExpression extends TRVDMLocalDefinitionListExpression {
 

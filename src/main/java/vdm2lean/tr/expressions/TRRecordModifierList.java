@@ -2,15 +2,15 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.tc.expressions.TCRecordModifier;
 import com.fujitsu.vdmj.tc.expressions.TCRecordModifierList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRType;
 
 public class TRRecordModifierList extends TRMappedList<TCRecordModifier, TRRecordModifier>
 {

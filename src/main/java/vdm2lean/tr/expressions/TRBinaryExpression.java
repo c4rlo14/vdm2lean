@@ -2,7 +2,7 @@
  *	Copyright (c) 2021 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.ast.lex.LexKeywordToken;
 import com.fujitsu.vdmj.ast.lex.LexToken;
@@ -44,16 +44,16 @@ import com.fujitsu.vdmj.tc.expressions.TCSubtractExpression;
 import com.fujitsu.vdmj.tc.expressions.TCTimesExpression;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRBasicType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRUnknownType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRBasicType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRUnknownType;
 
 public class TRBinaryExpression extends TRExpression
 {

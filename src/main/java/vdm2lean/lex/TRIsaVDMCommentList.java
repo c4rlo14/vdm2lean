@@ -1,11 +1,11 @@
-package vdm2isa.lex;
+package vdm2lean.lex;
 
 import com.fujitsu.vdmj.ast.lex.LexComment;
 import com.fujitsu.vdmj.ast.lex.LexCommentList;
 import com.fujitsu.vdmj.lex.LexLocation;
 
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
 
 public class TRIsaVDMCommentList extends TRMappedList<LexComment, TRIsaVDMComment>{
     

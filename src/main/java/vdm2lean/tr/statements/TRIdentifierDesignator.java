@@ -1,11 +1,11 @@
-package vdm2isa.tr.statements;
+package vdm2lean.tr.statements;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.definitions.TRStateDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.definitions.TRStateDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
 
 public class TRIdentifierDesignator extends TRStateDesignator {
 

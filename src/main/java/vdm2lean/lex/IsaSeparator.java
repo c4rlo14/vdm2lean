@@ -1,4 +1,4 @@
-package vdm2isa.lex;
+package vdm2lean.lex;
 
 public enum IsaSeparator {
     SEMANTIC, FORMATING

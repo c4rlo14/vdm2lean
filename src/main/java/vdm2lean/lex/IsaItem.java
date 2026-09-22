@@ -1,4 +1,4 @@
-package vdm2isa.lex;
+package vdm2lean.lex;
 
 /**
  * Which kind of template item to use. Definition is for invariants etc. DFUNCTION is for non-recursive function definitions

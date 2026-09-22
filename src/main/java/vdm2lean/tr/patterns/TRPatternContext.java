@@ -1,6 +1,6 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
-import vdm2isa.tr.MappableNode;
+import vdm2lean.tr.MappableNode;
 
 /**
  * Interface for record pattern context creation awareness across the AST (e.g. mk_R(x,y)). Various patterns, binds and lists

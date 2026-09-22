@@ -1,4 +1,4 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import java.util.Iterator;
 
@@ -6,16 +6,16 @@ import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCFieldExpression;
 import com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
 
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRField;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRUnionType;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRField;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRUnionType;
 
 public class TRFieldExpression extends TRExpression {
     

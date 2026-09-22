@@ -1,12 +1,12 @@
-package vdm2isa.tr.statements;
+package vdm2lean.tr.statements;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.statements.TCSimpleBlockStatement;
 import com.fujitsu.vdmj.tc.statements.TCStatement;
 
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.types.TRType;
 
 public abstract class TRSimpleBlockStatement extends TRStatement {
     public TRStatementList statements;

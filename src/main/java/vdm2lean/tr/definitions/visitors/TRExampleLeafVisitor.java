@@ -2,17 +2,17 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.definitions.visitors;
+package vdm2lean.tr.definitions.visitors;
 
 import com.fujitsu.vdmj.tc.lex.TCNameSet;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.tr.TRVisitorSet;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.TRExplicitFunctionDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.visitors.TRMultipleBindVisitor;
-import vdm2isa.tr.types.visitors.TRTypeVisitor;
+import vdm2lean.tr.TRVisitorSet;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.TRExplicitFunctionDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.visitors.TRMultipleBindVisitor;
+import vdm2lean.tr.types.visitors.TRTypeVisitor;
 
 public class TRExampleLeafVisitor extends TRLeafDefinitionVisitor<TCNameToken, TCNameSet, Object>
 {

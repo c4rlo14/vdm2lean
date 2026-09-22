@@ -1,10 +1,10 @@
-package vdm2isa.lex;
+package vdm2lean.lex;
 
 import com.fujitsu.vdmj.ast.lex.LexComment;
 import com.fujitsu.vdmj.lex.LexLocation;
 
 import plugins.IsaProperties;
-import vdm2isa.tr.TRNode;
+import vdm2lean.tr.TRNode;
 
 public class TRIsaVDMComment extends TRNode {
 	private static final long serialVersionUID = 1L;
@@ -34,7 +34,7 @@ public class TRIsaVDMComment extends TRNode {
     public String translate() {
         StringBuilder sb = new StringBuilder();
         // only print comments if desired and if sensible
-        if (IsaProperties.vdm2isa_print_vdm_comments && comment.comment != null && comment.comment.length() > 0) 
+        if (IsaProperties.vdm2lean_print_vdm_comments && comment.comment != null && comment.comment.length() > 0) 
 		{
             if (comment.block)
             {

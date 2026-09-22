@@ -1,4 +1,4 @@
-package vdm2isa.tr.templates;
+package vdm2lean.tr.templates;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -12,7 +12,7 @@ import org.stringtemplate.v4.STGroupFile;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 
-import vdm2isa.tr.templates.IsaClaim.ClaimKind;
+import vdm2lean.tr.templates.IsaClaim.ClaimKind;
 
 public class IsaST {
     

@@ -2,28 +2,28 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.types.visitors;
+package vdm2lean.tr.types.visitors;
 
-import vdm2isa.tr.types.TRBasicType;
-import vdm2isa.tr.types.TRBracketType;
-import vdm2isa.tr.types.TRField;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRInvariantType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TRNamedType;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRParameterType;
-import vdm2isa.tr.types.TRProductType;
-import vdm2isa.tr.types.TRQuoteType;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRTokenType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRUnionType;
-import vdm2isa.tr.types.TRUnknownType;
-import vdm2isa.tr.types.TROperationType;
-import vdm2isa.tr.types.TRVoidType;
+import vdm2lean.tr.types.TRBasicType;
+import vdm2lean.tr.types.TRBracketType;
+import vdm2lean.tr.types.TRField;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRInvariantType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TRNamedType;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRParameterType;
+import vdm2lean.tr.types.TRProductType;
+import vdm2lean.tr.types.TRQuoteType;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRTokenType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRUnionType;
+import vdm2lean.tr.types.TRUnknownType;
+import vdm2lean.tr.types.TROperationType;
+import vdm2lean.tr.types.TRVoidType;
 
 /**
  * The base type for all TRType visitors. All methods, by default, call

@@ -1,4 +1,4 @@
-package vdm2isa.messages;
+package vdm2lean.messages;
 
 import plugins.IsaProofStrategy;
 

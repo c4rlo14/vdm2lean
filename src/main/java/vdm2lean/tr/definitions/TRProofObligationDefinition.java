@@ -1,4 +1,4 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import java.util.Arrays;
 
@@ -7,15 +7,15 @@ import com.fujitsu.vdmj.pog.POType;
 import com.fujitsu.vdmj.pog.ProofObligation;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.types.TRType;
 
 public class TRProofObligationDefinition extends TRDefinition {
     private static final long serialVersionUID = 1L;

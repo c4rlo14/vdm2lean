@@ -1,4 +1,4 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -10,11 +10,11 @@ import com.fujitsu.vdmj.tc.lex.TCNameSet;
 import com.fujitsu.vdmj.tc.patterns.TCPattern;
 import com.fujitsu.vdmj.tc.patterns.TCPatternList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
 
 public class TRPatternList extends TRMappedList<TCPattern, TRPattern> implements TRPatternContext/*, TRUnionContext*/ {
     

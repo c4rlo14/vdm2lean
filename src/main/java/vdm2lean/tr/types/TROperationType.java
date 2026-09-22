@@ -1,4 +1,4 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import com.fujitsu.vdmj.tc.definitions.TCStateDefinition;
 import com.fujitsu.vdmj.tc.types.TCFunctionType;
@@ -6,9 +6,9 @@ import com.fujitsu.vdmj.tc.types.TCOperationType;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.TCUnresolvedType;
 
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.definitions.TRStateDefinition;
-import vdm2isa.tr.types.visitors.TRTypeVisitor;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.definitions.TRStateDefinition;
+import vdm2lean.tr.types.visitors.TRTypeVisitor;
 
 public class TROperationType extends TRFunctionType {
 

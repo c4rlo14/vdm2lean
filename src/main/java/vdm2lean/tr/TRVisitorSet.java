@@ -2,20 +2,20 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr;
+package vdm2lean.tr;
 
 import java.util.Collection;
 
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.visitors.TRMultipleBindVisitor;
-import vdm2isa.tr.patterns.visitors.TRPatternVisitor;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.visitors.TRTypeVisitor;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.visitors.TRMultipleBindVisitor;
+import vdm2lean.tr.patterns.visitors.TRPatternVisitor;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.visitors.TRTypeVisitor;
 
 /**
  * A collection of visitors to pass between types of Leaf visitor as they process a tree.

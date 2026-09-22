@@ -1,4 +1,4 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -11,23 +11,23 @@ import com.fujitsu.vdmj.tc.lex.TCNameSet;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
 import plugins.Pair;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRBasicPattern;
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRMultipleBindKind;
-import vdm2isa.tr.patterns.TRMultipleBindList;
-import vdm2isa.tr.patterns.TRMultipleTypeBind;
-import vdm2isa.tr.patterns.TRPatternListList;
-import vdm2isa.tr.types.TRBasicType;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRBasicPattern;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRMultipleBindKind;
+import vdm2lean.tr.patterns.TRMultipleBindList;
+import vdm2lean.tr.patterns.TRMultipleTypeBind;
+import vdm2lean.tr.patterns.TRPatternListList;
+import vdm2lean.tr.types.TRBasicType;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TRType;
 
 /**
  * Map comprehension in Isabelle is a particular kind of lambda expression
@@ -411,7 +411,7 @@ public class TRMapCompExpression extends TRAbstractCompExpression {
                 {
                     case DOMAIN: 
                         // domid: 'a => 'b => 'a (or 'a * 'b -> 'a); 
-                        // but for our purposes inside vdm2isa, it's just () -> 'a
+                        // but for our purposes inside vdm2lean, it's just () -> 'a
                         original = IsaToken.MAPCOMP_DOMID.toString(); 
                         fcnType = TRFunctionType.newConstantFunctionType(t);
                         break; 

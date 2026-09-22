@@ -1,4 +1,4 @@
-package vdm2isa.pog;
+package vdm2lean.pog;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -7,14 +7,14 @@ import java.util.Vector;
 import com.fujitsu.vdmj.lex.LexLocation;
 
 import plugins.commands.IsapogCommand;
-import vdm2isa.tr.definitions.TRProofScriptDefinition;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.definitions.TRProofObligationDefinition;
-import vdm2isa.tr.modules.TRModuleList;
-import vdm2isa.tr.modules.TRProofObligationModule;
+import vdm2lean.tr.definitions.TRProofScriptDefinition;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.definitions.TRProofObligationDefinition;
+import vdm2lean.tr.modules.TRModuleList;
+import vdm2lean.tr.modules.TRProofObligationModule;
 
 /**
  * Class to manage a flat list of PO definitions into a TRModuleList (i.e. POs per module) 

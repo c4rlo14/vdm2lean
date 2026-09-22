@@ -1,4 +1,4 @@
-package vdm2isa.tr.templates;
+package vdm2lean.tr.templates;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,8 +9,8 @@ import java.util.TreeSet;
 import com.fujitsu.vdmj.lex.LexLocation;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
 
 public class IsaIdentifier extends IsaAbstractTemplate {
 

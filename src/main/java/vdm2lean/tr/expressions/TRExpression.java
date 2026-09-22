@@ -2,31 +2,31 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRExplicitFunctionDefinition;
-import vdm2isa.tr.expressions.visitors.TCGetFreeVariablesVisitorSet;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRMultipleBindList;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternListList;
-import vdm2isa.tr.patterns.TRPatternContext;
-import vdm2isa.tr.types.TRAbstractInnerTypedType;
-import vdm2isa.tr.types.TRInvariantType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeSet;
-import vdm2isa.tr.types.TRUnionType;
-import vdm2isa.tr.types.TRUnknownType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRExplicitFunctionDefinition;
+import vdm2lean.tr.expressions.visitors.TCGetFreeVariablesVisitorSet;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRMultipleBindList;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternListList;
+import vdm2lean.tr.patterns.TRPatternContext;
+import vdm2lean.tr.types.TRAbstractInnerTypedType;
+import vdm2lean.tr.types.TRInvariantType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeSet;
+import vdm2lean.tr.types.TRUnionType;
+import vdm2lean.tr.types.TRUnknownType;
 
 import java.util.Arrays;
 import java.util.HashSet;

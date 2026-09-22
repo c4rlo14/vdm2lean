@@ -1,13 +1,13 @@
-package vdm2isa.tr.expressions.visitors;
+package vdm2lean.tr.expressions.visitors;
 
 import com.fujitsu.vdmj.tc.lex.TCNameList;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
-import vdm2isa.tr.expressions.TRApplyExpression;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.TRFunctionInstantiationExpression;
-import vdm2isa.tr.expressions.TRVariableExpression;
-import vdm2isa.tr.types.TRMapType;
+import vdm2lean.tr.expressions.TRApplyExpression;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.TRFunctionInstantiationExpression;
+import vdm2lean.tr.expressions.TRVariableExpression;
+import vdm2lean.tr.types.TRMapType;
 
 public class TRFunctionCallFinder extends TRLeafExpressionVisitor<TCNameToken, TCNameList, Object>
 {

@@ -1,6 +1,6 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
-import vdm2isa.tr.MappableNode;
+import vdm2lean.tr.MappableNode;
 
 /**
  * Isabelle data types represent union types and optional types in VDM

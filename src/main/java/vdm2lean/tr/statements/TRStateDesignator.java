@@ -1,10 +1,10 @@
-package vdm2isa.tr.statements;
+package vdm2lean.tr.statements;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
 
 // @JK
 // This is built on a hack as it technically needs its own base since it seems to have no connection to Expression

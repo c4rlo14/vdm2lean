@@ -1,11 +1,11 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.patterns.TCPattern;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
 
 public abstract class TRAbstractContextualPattern extends TRPattern {
     private static final long serialVersionUID = 1L;

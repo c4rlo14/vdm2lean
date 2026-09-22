@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -19,13 +19,13 @@ import com.fujitsu.vdmj.tc.expressions.TCQuoteLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRealLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCStringLiteralExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRBasicType;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRQuoteType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRBasicType;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRQuoteType;
+import vdm2lean.tr.types.TRType;
 
 public class TRLiteralExpression extends TRExpression
 {

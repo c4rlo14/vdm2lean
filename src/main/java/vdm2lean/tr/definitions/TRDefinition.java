@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,16 +17,16 @@ import com.fujitsu.vdmj.typechecker.NameScope;
 
 import plugins.IsaProperties;
 import plugins.VDMSpecificationKind;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.TRUnionContext;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.TRUnionContext;
 
 /**
  * Base class for TRNode definitions. In relation to TCDefinition, we use the same
@@ -143,8 +143,8 @@ public abstract class TRDefinition extends TRNode implements TRUnionContext//, C
 	public String tldLocationTranslate()
 	{
 		StringBuilder sb = new StringBuilder();
-		sb.append(IsaProperties.vdm2isa_print_vdm_source ? IsaToken.comment(IsaInfoMessage.VDM_SOURCE_1P.format(getVDMDefinition().toString()), "\n") : "");
-		sb.append(IsaProperties.vdm2isa_print_locations ? 
+		sb.append(IsaProperties.vdm2lean_print_vdm_source ? IsaToken.comment(IsaInfoMessage.VDM_SOURCE_1P.format(getVDMDefinition().toString()), "\n") : "");
+		sb.append(IsaProperties.vdm2lean_print_locations ? 
 			(getLocation() != null && !LexLocation.ANY.equals(getLocation()) ? IsaToken.comment(String.valueOf(getLocation()), "\n") : "") : "");
 		return sb.toString();
 	}

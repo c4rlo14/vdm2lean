@@ -1,17 +1,17 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import com.fujitsu.vdmj.tc.patterns.TCMultipleSetBind;
 import com.fujitsu.vdmj.tc.patterns.TCPatternList;
 import com.fujitsu.vdmj.tc.patterns.TCSetBind;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.visitors.TRMultipleBindVisitor;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.visitors.TRMultipleBindVisitor;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRType;
 
 /**
  * VDM set binds represent "x in set S". Depending on the translation context, different outcomes are needed.

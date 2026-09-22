@@ -1,4 +1,4 @@
-package vdm2isa.tr.modules;
+package vdm2lean.tr.modules;
 
 import java.util.Arrays;
 import java.util.List;
@@ -7,11 +7,11 @@ import com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
 import com.fujitsu.vdmj.tc.modules.TCModule;
 
 import plugins.IsaProperties;
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.definitions.TRProofObligationDefinition;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.definitions.TRProofObligationDefinition;
 
 public class TRProofObligationModule extends TRModule
 {

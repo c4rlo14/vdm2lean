@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import java.util.Arrays;
 import java.util.List;
@@ -10,11 +10,11 @@ import java.util.List;
 import com.fujitsu.vdmj.tc.expressions.TCMapletExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMapletExpressionList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TRType;
 
 public class TRMapletExpressionList extends TRMappedList<TCMapletExpression, TRMapletExpression>
 {

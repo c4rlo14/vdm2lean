@@ -1,9 +1,9 @@
-package vdm2isa.tr.annotations;
+package vdm2lean.tr.annotations;
 
 import com.fujitsu.vdmj.tc.annotations.TCNoAnnotation;
 import com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
 
-import vdm2isa.tr.expressions.TRExpressionList;
+import vdm2lean.tr.expressions.TRExpressionList;
 
 public class TRNoAnnotation extends TRAnnotation {
 

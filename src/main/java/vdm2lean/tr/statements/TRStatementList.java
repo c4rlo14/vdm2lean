@@ -1,10 +1,10 @@
-package vdm2isa.tr.statements;
+package vdm2lean.tr.statements;
 
 import com.fujitsu.vdmj.tc.statements.TCStatement;
 import com.fujitsu.vdmj.tc.statements.TCStatementList;
 
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
 
 public class TRStatementList extends TRMappedList<TCStatement, TRStatement> {
     

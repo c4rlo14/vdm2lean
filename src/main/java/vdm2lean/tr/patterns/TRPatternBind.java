@@ -1,12 +1,12 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.patterns.TCPatternBind;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.patterns.visitors.TRPatternVisitor;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.patterns.visitors.TRPatternVisitor;
 
 public class TRPatternBind extends TRPattern {
     

@@ -1,4 +1,4 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import java.util.List;
 import java.util.Vector;
@@ -7,12 +7,12 @@ import com.fujitsu.vdmj.tc.definitions.TCDefinitionList;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
 import plugins.commands.IsabelleCommand;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRMappedMap;
-import vdm2isa.tr.expressions.TRApplyExpression;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.TRFunctionInstantiationExpression;
-import vdm2isa.tr.expressions.TRVariableExpression;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRMappedMap;
+import vdm2lean.tr.expressions.TRApplyExpression;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.TRFunctionInstantiationExpression;
+import vdm2lean.tr.expressions.TRVariableExpression;
 
 /**
  * Copy of TCRecursiveLoops. Not really suitable for class mapping, given the information needed gets reset early :-()

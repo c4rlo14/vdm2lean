@@ -2,13 +2,13 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.patterns.visitors;
+package vdm2lean.tr.patterns.visitors;
 
-import vdm2isa.tr.patterns.TRBasicPattern;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternBind;
-import vdm2isa.tr.patterns.TRRecordPattern;
-import vdm2isa.tr.patterns.TRStructuredPattern;
+import vdm2lean.tr.patterns.TRBasicPattern;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternBind;
+import vdm2lean.tr.patterns.TRRecordPattern;
+import vdm2lean.tr.patterns.TRStructuredPattern;
 
 /**
  * The base type for all TRPatternBind visitors. All methods, by default, call

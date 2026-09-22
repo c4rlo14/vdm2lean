@@ -1,4 +1,4 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import java.util.Map;
 
@@ -10,32 +10,32 @@ import com.fujitsu.vdmj.typechecker.NameScope;
 
 import plugins.IsaProperties;
 import plugins.VDMSpecificationKind;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.definitions.visitors.TRDefinitionVisitor;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.visitors.TRFunctionCallFinder;
-import vdm2isa.tr.patterns.TRBasicPattern;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternListList;
-import vdm2isa.tr.types.TRBasicType;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRInvariantType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TRNamedType;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRProductType;
-import vdm2isa.tr.types.TRQuoteType;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRUnionType;
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaWarningMessage;  
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.definitions.visitors.TRDefinitionVisitor;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.visitors.TRFunctionCallFinder;
+import vdm2lean.tr.patterns.TRBasicPattern;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternListList;
+import vdm2lean.tr.types.TRBasicType;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRInvariantType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TRNamedType;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRProductType;
+import vdm2lean.tr.types.TRQuoteType;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRUnionType;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaWarningMessage;  
 
 public class TRTypeDefinition extends TRAbstractTypedDefinition {
     private static final long serialVersionUID = 1L;
@@ -169,7 +169,7 @@ public class TRTypeDefinition extends TRAbstractTypedDefinition {
             }
 
             // handle min/max
-            if (IsaProperties.vdm2isa_translate_typedef_min_max)
+            if (IsaProperties.vdm2lean_translate_typedef_min_max)
             {
                 TRType ultimate = type.ultimateType();
                  if ((mindef != null || maxdef != null) && 
@@ -451,7 +451,7 @@ public class TRTypeDefinition extends TRAbstractTypedDefinition {
             sb.append(getInvariantType().translateSpecTLD());
         }
 
-        if (IsaProperties.vdm2isa_translate_typedef_min_max)
+        if (IsaProperties.vdm2lean_translate_typedef_min_max)
         {
             TRType ultimate = type.ultimateType();
             if (mindef != null && !(ultimate instanceof TRRecordType))

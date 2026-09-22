@@ -1,4 +1,4 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -14,20 +14,20 @@ import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.typechecker.NameScope;
 
 import plugins.VDMSpecificationKind;
-import vdm2isa.lex.IsaItem;
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.lex.TRIsaVDMCommentList;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaInfoMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.annotations.TRAnnotationList;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.visitors.TRFunctionCallFinder;
-import vdm2isa.tr.patterns.TRUnionContext;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeList;
+import vdm2lean.lex.IsaItem;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.lex.TRIsaVDMCommentList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaInfoMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.annotations.TRAnnotationList;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.visitors.TRFunctionCallFinder;
+import vdm2lean.tr.patterns.TRUnionContext;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeList;
 
 /**
  * Initially we thought that we would need separate hierarchy between 

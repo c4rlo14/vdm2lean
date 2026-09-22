@@ -1,4 +1,4 @@
-package vdm2isa.lex;
+package vdm2lean.lex;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -13,11 +13,11 @@ import com.fujitsu.vdmj.tc.lex.TCNameToken;
 
 import plugins.IsaProperties;
 import plugins.commands.IsabelleCommand;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.templates.IsaIdentifier;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.templates.IsaIdentifier;
 
 // to ensure IsaTemplates is loaded before IsaToken
-import static vdm2isa.lex.IsaTemplates.ALL_ISA_TOKENS;
+import static vdm2lean.lex.IsaTemplates.ALL_ISA_TOKENS;
 
 //@todo Look in CZT for the kind of info needed like parenthesis, left/right assoc, etc. ? 
 public enum IsaToken {
@@ -385,7 +385,7 @@ public enum IsaToken {
 
 	public static final String comment(String s, String formattingSeparator)
 	{
-		if (IsaProperties.vdm2isa_print_isa_comments)
+		if (IsaProperties.vdm2lean_print_isa_comments)
 			return IsaToken.COMMENT.toString() + 
 				IsaToken.bracketit(IsaToken.ISA_OPEN, s, IsaToken.ISA_CLOSE) + formattingSeparator;
 		else

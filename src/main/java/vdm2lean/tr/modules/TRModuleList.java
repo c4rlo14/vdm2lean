@@ -2,7 +2,7 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.modules;
+package vdm2lean.tr.modules;
 
 import java.util.Stack;
 
@@ -10,9 +10,9 @@ import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.modules.TCModule;
 import com.fujitsu.vdmj.tc.modules.TCModuleList;
 
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.definitions.TRDefinition;
-import vdm2isa.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.definitions.TRDefinition;
+import vdm2lean.tr.definitions.TRDefinitionList;
 
 public class TRModuleList extends TRMappedList<TCModule, TRModule>
 {

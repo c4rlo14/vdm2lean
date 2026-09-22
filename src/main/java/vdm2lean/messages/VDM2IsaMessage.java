@@ -1,4 +1,4 @@
-package vdm2isa.messages;
+package vdm2lean.messages;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.messages.VDMMessage;

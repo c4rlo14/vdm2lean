@@ -1,12 +1,12 @@
-package vdm2isa.tr.annotations;
+package vdm2lean.tr.annotations;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.annotations.TCAnnotation;
 import com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.TRExpressionList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.TRExpressionList;
 
 public abstract class TRAnnotation extends TRNode {
 

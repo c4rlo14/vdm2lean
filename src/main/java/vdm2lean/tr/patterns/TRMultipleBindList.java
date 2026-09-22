@@ -1,4 +1,4 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,22 +14,22 @@ import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleBind;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleBindList;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.messages.IsaWarningMessage;
-import vdm2isa.tr.TRMappedList;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinitionList;
-import vdm2isa.tr.definitions.TRDefinitionSet;
-import vdm2isa.tr.expressions.TRApplyExpression;
-import vdm2isa.tr.expressions.TRBinaryExpression;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.expressions.TRExpressionList;
-import vdm2isa.tr.expressions.TRLiteralExpression;
-import vdm2isa.tr.expressions.TRVariableExpression;
-import vdm2isa.tr.types.TRBasicType;
-import vdm2isa.tr.types.TRSetType;
-import vdm2isa.tr.types.TRUnknownType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.messages.IsaWarningMessage;
+import vdm2lean.tr.TRMappedList;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinitionList;
+import vdm2lean.tr.definitions.TRDefinitionSet;
+import vdm2lean.tr.expressions.TRApplyExpression;
+import vdm2lean.tr.expressions.TRBinaryExpression;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.expressions.TRExpressionList;
+import vdm2lean.tr.expressions.TRLiteralExpression;
+import vdm2lean.tr.expressions.TRVariableExpression;
+import vdm2lean.tr.types.TRBasicType;
+import vdm2lean.tr.types.TRSetType;
+import vdm2lean.tr.types.TRUnknownType;
 
 public class TRMultipleBindList extends TRMappedList<TCMultipleBind, TRMultipleBind> implements TRPatternContext
 {

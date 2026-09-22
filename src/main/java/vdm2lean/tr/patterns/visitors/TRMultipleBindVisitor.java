@@ -2,12 +2,12 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.patterns.visitors;
+package vdm2lean.tr.patterns.visitors;
 
-import vdm2isa.tr.patterns.TRMultipleBind;
-import vdm2isa.tr.patterns.TRMultipleSeqBind;
-import vdm2isa.tr.patterns.TRMultipleSetBind;
-import vdm2isa.tr.patterns.TRMultipleTypeBind;
+import vdm2lean.tr.patterns.TRMultipleBind;
+import vdm2lean.tr.patterns.TRMultipleSeqBind;
+import vdm2lean.tr.patterns.TRMultipleSetBind;
+import vdm2lean.tr.patterns.TRMultipleTypeBind;
 
 /**
  * The base type for all TRMultipleBind visitors. All methods, by default, call

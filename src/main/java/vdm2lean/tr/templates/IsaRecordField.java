@@ -1,4 +1,4 @@
-package vdm2isa.tr.templates;
+package vdm2lean.tr.templates;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 

@@ -1,4 +1,4 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
@@ -6,15 +6,15 @@ import com.fujitsu.vdmj.tc.patterns.TCRecordPattern;
 import com.fujitsu.vdmj.tc.patterns.TCPatternList;
 import com.fujitsu.vdmj.tc.patterns.TCIdentifierPattern;
 
-import vdm2isa.lex.IsaTemplates;
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.patterns.visitors.TRPatternVisitor;
-import vdm2isa.tr.types.TRField;
-import vdm2isa.tr.types.TRFieldList;
-import vdm2isa.tr.types.TRRecordType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaTemplates;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.patterns.visitors.TRPatternVisitor;
+import vdm2lean.tr.types.TRField;
+import vdm2lean.tr.types.TRFieldList;
+import vdm2lean.tr.types.TRRecordType;
+import vdm2lean.tr.types.TRType;
 
 public class TRRecordPattern extends TRAbstractContextualPattern {
     

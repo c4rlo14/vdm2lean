@@ -1,4 +1,4 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 public class TRParameterTypeSet extends TRTypeSet
 {

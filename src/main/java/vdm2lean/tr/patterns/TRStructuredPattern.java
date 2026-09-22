@@ -1,4 +1,4 @@
-package vdm2isa.tr.patterns;
+package vdm2lean.tr.patterns;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -16,12 +16,12 @@ import com.fujitsu.vdmj.tc.patterns.TCSetPattern;
 import com.fujitsu.vdmj.tc.patterns.TCTuplePattern;
 import com.fujitsu.vdmj.tc.patterns.TCUnionPattern;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.expressions.TRExpression;
-import vdm2isa.tr.patterns.visitors.TRPatternVisitor;
-import vdm2isa.tr.types.TRProductType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.expressions.TRExpression;
+import vdm2lean.tr.patterns.visitors.TRPatternVisitor;
+import vdm2lean.tr.types.TRProductType;
 
 public class TRStructuredPattern extends TRAbstractContextualPattern {
     

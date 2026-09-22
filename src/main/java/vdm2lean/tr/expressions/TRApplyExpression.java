@@ -2,23 +2,23 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCApplyExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinitionListList;
-import vdm2isa.tr.definitions.TRRecursiveLoops;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRBasicType;
-import vdm2isa.tr.types.TRFunctionType;
-import vdm2isa.tr.types.TRMapType;
-import vdm2isa.tr.types.TROptionalType;
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRType;
-import vdm2isa.tr.types.TRTypeList;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinitionListList;
+import vdm2lean.tr.definitions.TRRecursiveLoops;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRBasicType;
+import vdm2lean.tr.types.TRFunctionType;
+import vdm2lean.tr.types.TRMapType;
+import vdm2lean.tr.types.TROptionalType;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRType;
+import vdm2lean.tr.types.TRTypeList;
 
 public class TRApplyExpression extends TRExpression
 {

@@ -1,4 +1,4 @@
-package vdm2isa.tr.expressions.visitors;
+package vdm2lean.tr.expressions.visitors;
 
 import com.fujitsu.vdmj.tc.TCVisitorSet;
 import com.fujitsu.vdmj.tc.expressions.visitors.TCFreeVariableExpressionVisitor;

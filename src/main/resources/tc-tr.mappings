@@ -1,6 +1,6 @@
 
 #############################################################################
-package com.fujitsu.vdmj.tc.definitions to vdm2isa.tr.definitions;
+package com.fujitsu.vdmj.tc.definitions to vdm2lean.tr.definitions;
 #############################################################################
 
 map TCDefinition{} to TRDefinition();
@@ -27,7 +27,7 @@ map TCExplicitOperationDefinition{comments, annotations, name, nameScope, used, 
 map TCImplicitOperationDefinition{comments, annotations, name, nameScope, used, excluded, parameterPatterns, paramDefinitions, type, body, precondition, postcondition, predef, postdef, state, actualResult, possibleExceptions} to TRImplicitOperationDefinition(this, comments, annotations, name, nameScope, used, excluded, parameterPatterns, paramDefinitions, type, body, precondition, postcondition, predef, postdef, state, actualResult, possibleExceptions);
 
 #############################################################################
-package com.fujitsu.vdmj.tc.expressions to vdm2isa.tr.expressions;
+package com.fujitsu.vdmj.tc.expressions to vdm2lean.tr.expressions;
 #############################################################################
 
 map TCExpression{} to TRExpression();
@@ -163,7 +163,7 @@ map TCPreOpExpression{location, exptype, opname, expression, state} to TRPreOpEx
 map TCPostOpExpression{location, exptype, opname, preexpression, postexpression, state} to TRPostOpExpression(this, location, exptype, opname, preexpression, postexpression, state);
 
 #############################################################################
-package com.fujitsu.vdmj.tc.statements to vdm2isa.tr.statements;
+package com.fujitsu.vdmj.tc.statements to vdm2lean.tr.statements;
 #############################################################################
 
 map TCStatement{} to TRStatement();
@@ -179,7 +179,7 @@ map TCFieldDesignator{location, object, field} to TRFieldDesignator(location, ob
 map TCIdentifierDesignator{location, name} to TRIdentifierDesignator(location, name);
 
 #############################################################################
-package com.fujitsu.vdmj.ast.lex to vdm2isa.lex;
+package com.fujitsu.vdmj.ast.lex to vdm2lean.lex;
 #############################################################################
 map LexCommentList{} to TRIsaVDMCommentList(this);
 map LexComment{} to TRIsaVDMComment(this);
@@ -187,7 +187,7 @@ map LexComment{} to TRIsaVDMComment(this);
 #unmapped com.fujitsu.vdmj.ast.lex.LexCommentList;
 
 #############################################################################
-package com.fujitsu.vdmj.tc.lex to vdm2isa.tr.lex;
+package com.fujitsu.vdmj.tc.lex to vdm2lean.tr.lex;
 #package com.fujitsu.vdmj.ast.lex to vdn2isa.tr.lex;
 #############################################################################
 
@@ -203,14 +203,14 @@ unmapped com.fujitsu.vdmj.typechecker.NameScope;
 
 
 #############################################################################
-package com.fujitsu.vdmj.tc.modules to vdm2isa.tr.modules;
+package com.fujitsu.vdmj.tc.modules to vdm2lean.tr.modules;
 #############################################################################
 
 map TCModuleList{} to TRModuleList(this);
 map TCModule{comments, annotations, name, importdefs, exportdefs, defs, files} to TRModule(this, comments, annotations, name, importdefs, exportdefs, defs, files);
 
 #############################################################################
-package com.fujitsu.vdmj.tc.annotations to vdm2isa.tr.annotations;
+package com.fujitsu.vdmj.tc.annotations to vdm2lean.tr.annotations;
 #############################################################################
 
 map TCAnnotationList{} to TRAnnotationList(this);
@@ -220,12 +220,12 @@ map TCNoAnnotation{name, args} to TRNoAnnotation(this, name, args);
 map TCAnnotatedExpression{location, annotation, expression, exptype} to TRAnnotatedExpression(location, this, annotation, expression, exptype);
 
 #############################################################################
-#package annotations.tc to vdm2isa.tr.annotations;
+#package annotations.tc to vdm2lean.tr.annotations;
 #############################################################################
 
 
 #############################################################################
-package com.fujitsu.vdmj.tc.patterns to vdm2isa.tr.patterns;
+package com.fujitsu.vdmj.tc.patterns to vdm2lean.tr.patterns;
 #############################################################################
 
 map TCPattern{} to TRPattern();
@@ -266,7 +266,7 @@ map TCRecordPattern{location, typename, plist, type} to TRRecordPattern(this, lo
 map TCPatternBind{location, pattern, bind} to TRPatternBind(this, location, pattern, bind);
 
 #############################################################################
-package com.fujitsu.vdmj.tc.types to vdm2isa.tr.types;
+package com.fujitsu.vdmj.tc.types to vdm2lean.tr.types;
 #############################################################################
 map TCType{} to TRType();
 map TCInvariantType{} to TRInvariantType();
@@ -313,7 +313,7 @@ map TCVoidType{definitions} to TRVoidType(this, definitions);
 #############################################################################
 # Recursive loops
 #############################################################################
-package com.fujitsu.vdmj.tc to vdm2isa.tr.definitions;
+package com.fujitsu.vdmj.tc to vdm2lean.tr.definitions;
 map TCRecursiveCycles{} to TRRecursiveMap(this);
 map TCRecursiveLoops{recursiveLoops} to TRRecursiveLoops(recursiveLoops);
 
@@ -329,7 +329,7 @@ unmapped com.fujitsu.vdmj.mapper.FileList;
 #############################################################################
 # initializers, called by ClassMapper.init()
 #############################################################################
-init vdm2isa.lex.IsaTemplates.reset();
-init vdm2isa.tr.types.TRRecordType.reset();
-init vdm2isa.tr.types.TRQuoteType.reset();
-init vdm2isa.tr.definitions.TRRecursiveLoops.reset();
+init vdm2lean.lex.IsaTemplates.reset();
+init vdm2lean.tr.types.TRRecordType.reset();
+init vdm2lean.tr.types.TRQuoteType.reset();
+init vdm2lean.tr.definitions.TRRecursiveLoops.reset();

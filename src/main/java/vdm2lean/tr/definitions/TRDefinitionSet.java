@@ -1,7 +1,7 @@
-package vdm2isa.tr.definitions;
+package vdm2lean.tr.definitions;
 
 import java.util.HashSet;
-import vdm2isa.tr.TRNode;
+import vdm2lean.tr.TRNode;
 
 //@SuppressWarnings("serial")
 public class TRDefinitionSet extends HashSet<TRDefinition>//TreeSet<TRDefinition> 

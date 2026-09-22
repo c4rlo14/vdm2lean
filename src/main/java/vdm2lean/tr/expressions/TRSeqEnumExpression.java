@@ -1,12 +1,12 @@
-package vdm2isa.tr.expressions;
+package vdm2lean.tr.expressions;
 
 import com.fujitsu.vdmj.lex.LexLocation;
 import com.fujitsu.vdmj.tc.expressions.TCSeqEnumExpression;
 
-import vdm2isa.lex.IsaToken;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.types.TRSeqType;
-import vdm2isa.tr.types.TRType;
+import vdm2lean.lex.IsaToken;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.types.TRSeqType;
+import vdm2lean.tr.types.TRType;
 
 public class TRSeqEnumExpression extends TREnumeratedExpression 
 {

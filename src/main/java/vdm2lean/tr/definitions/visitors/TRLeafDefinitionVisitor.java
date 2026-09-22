@@ -2,21 +2,21 @@
  *	Copyright (c) 2020 Leo Freitas.
  ******************************************************************************/
 
-package vdm2isa.tr.definitions.visitors;
+package vdm2lean.tr.definitions.visitors;
 
 import java.util.Collection;
 
-import vdm2isa.tr.TRVisitorSet;
-import vdm2isa.tr.definitions.TRExplicitFunctionDefinition;
-import vdm2isa.tr.definitions.TRLocalDefinition;
-import vdm2isa.tr.definitions.TRTypeDefinition;
-import vdm2isa.tr.definitions.TRValueDefinition;
-import vdm2isa.tr.expressions.visitors.TRExpressionVisitor;
-import vdm2isa.tr.patterns.TRPattern;
-import vdm2isa.tr.patterns.TRPatternList;
-import vdm2isa.tr.patterns.TRPatternListList;
-import vdm2isa.tr.patterns.visitors.TRPatternVisitor;
-import vdm2isa.tr.types.visitors.TRTypeVisitor;
+import vdm2lean.tr.TRVisitorSet;
+import vdm2lean.tr.definitions.TRExplicitFunctionDefinition;
+import vdm2lean.tr.definitions.TRLocalDefinition;
+import vdm2lean.tr.definitions.TRTypeDefinition;
+import vdm2lean.tr.definitions.TRValueDefinition;
+import vdm2lean.tr.expressions.visitors.TRExpressionVisitor;
+import vdm2lean.tr.patterns.TRPattern;
+import vdm2lean.tr.patterns.TRPatternList;
+import vdm2lean.tr.patterns.TRPatternListList;
+import vdm2lean.tr.patterns.visitors.TRPatternVisitor;
+import vdm2lean.tr.types.visitors.TRTypeVisitor;
 
 /**
  * This TRDefinition visitor visits all of the leaves of a definition tree and calls

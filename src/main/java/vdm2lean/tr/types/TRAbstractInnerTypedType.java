@@ -1,13 +1,13 @@
-package vdm2isa.tr.types;
+package vdm2lean.tr.types;
 
 import java.util.Set;
 
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.types.TCType;
 
-import vdm2isa.messages.IsaErrorMessage;
-import vdm2isa.tr.TRNode;
-import vdm2isa.tr.definitions.TRDefinitionList;
+import vdm2lean.messages.IsaErrorMessage;
+import vdm2lean.tr.TRNode;
+import vdm2lean.tr.definitions.TRDefinitionList;
 
 /**
  * General abstract class for types with inner types (e.g. optional, set, seq, named, field, function etc).
