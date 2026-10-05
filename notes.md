@@ -606,3 +606,89 @@ proof time growing super-linearly, and two definitions from unrelated modules wh
 - **17 Sep** — Migrated `Corpus/Bank.lean` onto the prelude. Zero proofs broke against a prediction of one or two. F17 noticed while checking why `AccountId` and `CardNumber` never conflict.
 - **18 Sep** — `register_simp_attr` moved into its own module after an "unexpected identifier" that turned out to be a missing `import Lean`, not the `initialize` restriction. F18 found while working out why the module had to be separate at all.
 - **19 Sep** — Tagged 19 definitions, converted 6 proofs to the uniform tactic, all still close. Negative control confirms the set is consulted. F19, D13–D16. **M2 reached.**
+
+---
+
+## Interlude — Review, reuse, and the report (20 September – 5 October 2026)
+
+Not a phase of the plan. A review by Nick and Peter on 21 September changed two things about the project, and a decision taken in response changed a third.
+
+The **report became the primary deliverable** rather than the working notes: from M3 onwards what is shown to anyone is a draft in report form. This file keeps its role as the evidence log the report cites, and `SUBSET.md` becomes chapter 4, but neither is shown again as such.
+
+The **subset was found to have gaps** that the earlier draft did not mention — entire grammatical groups, not individual constructs. See F21.
+
+And the **translator is now built on vendored infrastructure** rather than written from scratch. See D20.
+
+### Findings
+
+**F20 — `Nat` subtraction and division truncate, and no obligation guards either.** In Lean `(2 : Nat) - 5 = 0` and `(7 : Nat) / 2 = 3`; in VDM `nat - nat` has type `int` and gives -3, and `/` on two `nat`s gives a `real`. A translator that emits the Lean operator directly produces code that compiles, discharges every obligation, and returns the wrong number.
+
+*Why it matters:* this is the same class as F16 — obligations guard *partiality*, not *semantic fidelity* — but it applies to `-` and `/`, which are far more common than `div`, `rem` and `mod`. Together F16 and F20 identify **the only known way this tool can be incorrect rather than merely incomplete**, and that is a different and worse category. The mitigation is D17, and it is non-negotiable before code freeze.
+
+**F21 — Looseness is a property of patterns, not of one construct.** `let be st` was excluded by D10 because it is non-deterministic. But `let {x} union rest = S in ...` denotes *any* element of `S`, through a construct — `let` — that the subset admits. Set-union, sequence-concatenation and map patterns are all loose in the same way.
+
+*Why it matters:* D10's exclusion was drawn in the wrong place. The boundary belongs on the **patterns**, and the subset document had no pattern section at all to draw it in. Raised by Nick, who also pointed out that the grammar has a Binds group the subset did not mention, and that `mu` — the natural translation of `Debit` and `Deposit` — was missing from the expression list. `SUBSET.md` is now organised by grammatical group for this reason.
+
+**F22 — vdm2isa reaches four of the same encoding decisions independently.** Running `T = nat inv t == t < 100` through the Isabelle translator produces: a `type_synonym` over the carrier rather than a subtype (D5); an `inv_T` conjoining the carrier's own invariant with the declared clause (F7); a support theory imported by every generated file (the counterpart of `Vdm.Prelude`); and a per-definition bundle of unfolding lemmas so that generated proofs need no per-obligation lemma list (D15). The hand translation here was complete before that output was
+examined.
+
+*Why it matters:* independent agreement is evidence that these are properties of the problem rather than preferences. It is also worth noting where the two differ: the Isabelle translator scopes its unfolding bundle **per definition** where this project uses one global simp set, which bears directly on Q6.
+
+**F23 — The carrier-invariant rule is target-relative.** F7 says `inv_T` conjoins the invariants induced by the carrier. How much that amounts to depends on the target. Isabelle's toolkit models `nat` as an invariant over the integers, so `inv_VDMNat` has real content; Lean's `Nat` is a type in its own right, so the induced invariant is vacuous and nothing is emitted. The two targets agree again on `nat1` and `seq1`, which neither has natively.
+
+*Why it matters:* the rule the generator implements is the same, but the amount of work it does varies with how much of the VDM type the target's own type system already captures. Found while writing §2.4 of the report, by writing a Lean listing that mirrored the Isabelle one too closely and noticing it asserted something meaningless.
+
+**F24 — `TOTAL_FUNCTION` obligations are not expressible in any total target.** Confirmed, not conjectured. The generated Isabelle `inv_T` is an ordinary total function, so the obligation has no more purchase there than in Lean; the SMT work reports the same difficulty; and the authors confirm that these obligations were **accepted** in vdm2isa rather than addressed.
+
+*Why it matters:* this converts the largest single entry in the *inexpressible* bucket from a weakness of this encoding into a property of translating VDM into a total logic. It is the difference between a limitations chapter that excuses and one that reports, and the report must state it in those terms — with the correspondence cited.
+
+### Decisions
+
+**D17 — Numeric coercions are driven by the type-checked type of the expression node, not by the types of its operands.** `card s - used` has VDM type `int`, so both operands are cast to `Int` even though both are `Nat` on the Lean side. Rejected: inferring the coercion from the operands, which cannot distinguish `nat - nat` (widening to `int`) from `int - int`.
+
+This is only possible because the translator works on type-checked trees (D2, F1) — the information does not exist in the obligation's textual form. Justified by F20.
+
+**D18 — The VDMJ and LSP plugins are scaffolded together over a shared translator core.** Revises D3, which deferred the LSP side. Recommended by Nick on the grounds that the scaffolding then never changes again; the argument that decided it is different and better: a translator core with no dependency on the plugin API is unit-testable without starting VDMJ, and that property is lost if the core is extracted from a command class later rather than separated from the start.
+
+**D19 — Every generated declaration carries a comment with its VDM source and location.** Taken directly from vdm2isa, which does this already. Costs nothing, and readability of the generated Lean is an explicit evaluation criterion.
+
+**D20 — The translation layer is vendored from VDM_Toolkit rather than written.** `tc-tr.mappings` (26 KB, 206 mappings, 10 package directives) and the TR class skeletons are copied under the MIT licence and stripped to the subset. Rejected: writing visitors over the TC tree and building the Lean AST directly.
+
+The reuse is a **fork, not a plug-in back end**, and the inspection that established this is worth recording because the directory layout suggests otherwise. Isabelle is woven into the TR classes: `isaToken()` is abstract on the base class, `getBestGuessType()` switches on it, validation uses `VALID_BINARY_OPS` over it, `TRTypeDefinition` reads `IsaProperties` and calls `IsaTemplates` directly, and `TRBinaryExpression` imports the Isabelle plugin's command class. `vdm2dafny` reuses essentially the same mappings file under a different package root, which is what shows the *mapping* to be target-neutral even though the classes are not.
+
+What transfers: the mappings file, the class skeletons, the ClassMapper gotchas (the two-phase `setup()` exists because the mapper demands type-specific constructors), the structured message system, the per-group coverage ledgers, and the `TestV2I*` corpus. What does not: every method body that touches `IsaToken`, `IsaTemplates`, `IsaProperties` or `IsaErrorMessage`.
+
+Provenance is recorded in `ATTRIBUTION.md` and in the vendoring commits: a verbatim copy, then a mechanical package rename, then original work. `git diff` between the second and HEAD is the boundary.
+
+**D21 — The translator builds an explicit Lean target AST; it does not render to text.** `toLean() : LeanNode` in place of vdm2isa's `translate() : String`. Rejected: following the reference implementation, which has no target tree at all.
+
+The justification is not taste. Inserting the coercions of D17 requires deciding, for a subtree, what its Lean type is and whether it must be wrapped — which is a pass over the target tree, and a string has already discarded it. Second consequence: an unsupported construct becomes a `LeanUnsupported` node rather than an exception, which is what makes the coverage ledger fall out of the design instead of being added to it.
+
+This is the architectural difference from the prior art and the report should claim it as one.
+
+### Open questions
+
+**Q9 — Does `tc-tr.mappings` apply to the VDMJ in use?** vdm2isa targets 4.4.4; this project targets 4.8 to match the jars in vdm-vscode. The mappings resolve TC fields **by name**, so a renamed, removed or added field fails at mapping time rather than at compile time. *Validate the ~20 classes of the M3 slice on day 1 of the next block; decide at the end of day 2.* If the answer is bad, the fallback is visitors over the TC tree, which Nick's recent framework changes (null-safe `apply<kind>Visitor`, leaf visitors carrying a default visitor set) have made cheaper than it was. Question put to Nick.
+
+**Q7, Q8 — unchanged.** The `undefined` encoding via `Classical.arbitrary`, time-boxed to one day; curried and extended-explicit functions, to be settled by two examples.
+
+### Resolved
+
+**The `TOTAL_FUNCTION` question put to Nick in the September design note is answered.** They were accepted in vdm2isa, not addressed. Recorded as F24.
+
+**The question of whether anyone is already translating VDM to Lean is answered: no.** The Lean files in VDM_Toolkit (`experiments/lean/Playground.lean`, `vdmlib/test.lean`) are exercises from the Lean tutorials, not a translator.
+
+### Environment (addition)
+
+| | |
+|---|---|
+| VDM_Toolkit | vendored at commit `ef88c60`, MIT, Leo Freitas |
+| vdm2isa targets | VDMJ 4.4.4 — see Q9 |
+
+### Log
+
+- **21 Sep** — Review with Nick Battle and the supervisor. Report becomes the deliverable; patterns and binds found missing from the subset; `mu` restored after having been removed on a mistaken belief that it is rarely used.
+- **22 Sep** — Inspected VDM_Toolkit. D20 and D21 decided. Roadmap revised (revision 2); the three decisions revision 1 got wrong recorded rather than deleted.
+- **23 Sep** — TR layer vendored in three commits.
+- **24 Sep – 4 Oct** — Report chapters 1 and 2 written. F23 found while writing §2.4.
+- **5 Oct** — Supervisor confirms the presentational conventions are acceptable. F24 confirmed by correspondence. Q9 put to Nick.
