@@ -1,0 +1,8 @@
+module Slice0
+
+definitions
+
+types
+    T = nat;
+
+end Slice0

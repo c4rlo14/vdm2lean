@@ -1,0 +1,26 @@
+#############################################################################
+# tc-ln.mappings
+#
+# VDMJ type-checked tree  ->  Lean target tree.
+#
+# Only the fields this translator actually needs are mapped. A TC field that
+# is not listed is simply never read. When one turns out to be needed, add its
+# name in three places, in this order:
+#
+#   1. the {braces}       -- which field to read from the TC node
+#   2. the (parentheses)  -- what to pass to the LN constructor, positionally
+#   3. the Java constructor itself
+#
+# Field names are taken from reference/tc-tr-development.mappings, which is
+# the VDMJ 4.8 version of Leo Freitas' mapping file and serves here as a
+# dictionary of what each TC class holds.
+#############################################################################
+
+#############################################################################
+package com.fujitsu.vdmj.tc.modules to vdm2lean.ln.modules;
+#############################################################################
+
+map TCModuleList{} to LNModuleList(this);
+map TCModule{name} to LNModule(this, name);
+
+unmapped com.fujitsu.vdmj.tc.lex.TCIdentifierToken;

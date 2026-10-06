@@ -38,6 +38,11 @@ public class LeanPluginVDMJ extends AnalysisPlugin
 		{
 			return new LeanCommand(line);
 		}
+
+		if (argv[0].equals("tree"))
+		{
+			return new commands.TreeCommand(line);
+		}
 		
 		return null;
 	}
