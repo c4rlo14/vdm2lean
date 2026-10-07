@@ -3,25 +3,33 @@ package vdm2lean.ln.modules;
 import com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
 import com.fujitsu.vdmj.tc.modules.TCModule;
 import vdm2lean.ln.LNNode;
+import vdm2lean.ln.definitions.LNDefinitionList;
 
-/**
- * A VDM module
- */
+/** A VDM module */
 public class LNModule extends LNNode
 {
 	/** The source node */
 	public final TCModule vdm;
 	public final TCIdentifierToken name;
+	public final LNDefinitionList defs;
 
-	public LNModule(TCModule vdm, TCIdentifierToken name)
+	public LNModule(TCModule vdm, TCIdentifierToken name, LNDefinitionList defs)
 	{
 		this.vdm = vdm;
 		this.name = name;
+		this.defs = defs;
 	}
 
 	@Override
 	public String toString()
 	{
-		return "LNModule(" + name + ")";
+		StringBuilder sb = new StringBuilder("LNModule(" + name + ")");
+
+		for (vdm2lean.ln.definitions.LNDefinition d: defs)
+		{
+			sb.append("\n    ").append(d);
+		}
+
+		return sb.toString();
 	}
 }

@@ -21,6 +21,23 @@ package com.fujitsu.vdmj.tc.modules to vdm2lean.ln.modules;
 #############################################################################
 
 map TCModuleList{} to LNModuleList(this);
-map TCModule{name} to LNModule(this, name);
+map TCModule{name, defs} to LNModule(this, name, defs);
+
+#############################################################################
+package com.fujitsu.vdmj.tc.definitions to vdm2lean.ln.definitions;
+#############################################################################
+
+map TCDefinitionList{} to LNDefinitionList(this);
+map TCTypeDefinition{name, type} to LNTypeDefinition(this, name, type);
+
+#############################################################################
+package com.fujitsu.vdmj.tc.types to vdm2lean.ln.types;
+#############################################################################
+
+map TCType{} to LNType();
+map TCInvariantType{} to LNInvariantType();
+map TCNamedType{typename, type} to LNNamedType(this, typename, type);
+map TCNaturalType{} to LNNatType(this);
 
 unmapped com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
+unmapped com.fujitsu.vdmj.tc.lex.TCNameToken;
