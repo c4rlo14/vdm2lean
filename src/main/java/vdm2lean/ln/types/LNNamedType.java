@@ -3,6 +3,8 @@ package vdm2lean.ln.types;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
 
+import vdm2lean.lean.LeanType;
+
 public class LNNamedType extends LNInvariantType
 {
     public final TCNamedType vdm;
@@ -14,6 +16,12 @@ public class LNNamedType extends LNInvariantType
         this.vdm = vdm;
         this.typename = typename;
         this.type = type;
+    }
+
+    @Override
+    public LeanType toLean()
+    {
+        return type.toLean();
     }
 
     @Override

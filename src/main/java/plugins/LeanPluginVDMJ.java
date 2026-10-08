@@ -6,6 +6,7 @@ import com.fujitsu.vdmj.plugins.AnalysisPlugin;
 import com.fujitsu.vdmj.plugins.HelpList;
 
 import commands.LeanCommand;
+import commands.TranslateCommand;
 
 /**
  * A VDMJ Plugin to enable the vdm2lean translate features.
@@ -42,6 +43,11 @@ public class LeanPluginVDMJ extends AnalysisPlugin
 		if (argv[0].equals("tree"))
 		{
 			return new commands.TreeCommand(line);
+		}
+
+		if (argv[0].equals("translate"))
+		{
+			return new TranslateCommand(line);
 		}
 		
 		return null;

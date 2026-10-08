@@ -1,0 +1,54 @@
+package vdm2lean.lean;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class LeanFile extends LeanNode
+{
+    public final String header;
+    public final List<String> imports = new ArrayList<String>();    
+    public final List<LeanDecl> decls = new ArrayList<LeanDecl>();    
+
+    public LeanFile(String header)
+    {
+        this.header = header;
+        imports.add("Vdm.Prelude");
+    }
+
+    @Override
+    public void print(StringBuilder sb, int level)
+    {
+        if (header != null)
+        {
+            sb.append("/- ").append(header).append(" -/\n\n");
+        }
+
+        for (String name: imports)
+        {
+            sb.append("import ").append(name).append("\n");
+        }
+
+        sb.append("\n");
+
+        for (LeanDecl d: decls)
+        {
+            d.print(sb, level);
+            sb.append("\n");
+        }
+    }
+
+    public List<Unsupported> ledger()
+    {
+        List<Unsupported> result = new ArrayList<Unsupported>();
+
+        for (LeanDecl d: decls)
+        {
+            if (d instanceof Unsupported)
+            {
+                result.add((Unsupported)d);
+            }
+        }
+
+        return result;
+    }
+}
