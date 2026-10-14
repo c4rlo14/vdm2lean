@@ -23,13 +23,13 @@ public class LNModule extends LNNode
 		this.defs = defs;
 	}
 
-	public vdm2lean.lean.LeanFile toLean()
+	public LeanFile toLean()
 	{
 		LeanFile file = new LeanFile("Generated from " + name + " by vdm2lean.");
 
 		for (LNDefinition d: defs)
 		{
-			file.decls.add(d.toLean());
+			file.decls.addAll(d.toLean());
 		}
 
 		return file;

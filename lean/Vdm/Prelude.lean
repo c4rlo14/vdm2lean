@@ -26,7 +26,8 @@ VDM's `nat1` and `seq1` are hidden invariants. Following D5 they are predicates,
 uses them as a field.
 -/
 
-abbrev inv_nat1 (n : Nat) : Prop := 0 < n
+abbrev inv_nat (n : Int) : Prop := 0 ≤ n
+abbrev inv_nat1 (n : Int) : Prop := 0 < n
 
 abbrev inv_seq1 {α : Type} (s : List α) : Prop := s ≠ []
 

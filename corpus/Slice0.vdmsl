@@ -3,6 +3,7 @@ module Slice0
 definitions
 
 types
-    T = nat;
+    T = nat
+    inv t == t < 100;
 
 end Slice0
