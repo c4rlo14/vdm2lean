@@ -1,0 +1,46 @@
+module Numerics
+
+definitions
+
+functions
+    -- nat - nat has type int in VDM and may be negative.
+    -- No proof obligation guards this. On Lean's Nat, Diff(2, 5) = 0.
+    Diff: nat * nat -> int
+    Diff(a, b) == a - b; -- p Diff(2, 5) = -3
+
+    -- The same error into a condition rather than a value:
+    -- IsDecreasing(2, 5) is true in VDM, false under truncating subtraction.
+    IsDecreasing: nat * nat -> bool
+    IsDecreasing(a, b) == a - b < 0; -- p IsDecreasing(2, 5) = true
+
+    -- / on two nats yields a real, not an integer.
+    Ratio: nat * nat1 -> real
+    Ratio(a, b) == a / b; -- p Ratio(1, 3) = 0.3333333333333333
+
+    -- div, rem and mod disagree on negative operands.
+    Quotient: int * int -> int
+    Quotient(a, b) == a div b
+    pre b <> 0; -- p Quotient(-7, 2) = -3
+
+    Remainder: int * int -> int
+    Remainder(a, b) == a rem b
+    pre b <> 0; -- p Remainder(-7, 2) = -1
+
+    Modulus: int * int -> int
+    Modulus(a, b) == a mod b
+    pre b <> 0; -- p Modulus(-7, 2) = 1
+
+    -- Subtype obligation on nat1: generates a PO rather than a silent error.
+    Pred: nat1 -> nat
+    Pred(n) == n - 1; -- Pred(1) = 0
+
+    -- len is integral, indexing is 1-based and partial.
+    Last: seq1 of int -> int
+    Last(s) == s(len s); -- p Last([1,2,3])
+
+    -- card difference: guarded by a precondition, so this one is a PO.
+    Missing: set of nat * set of nat -> nat
+    Missing(whole, part) == card whole - card part
+    pre part subset whole; -- p Missing({1,2,3},{1}) = 2
+
+end Numerics
