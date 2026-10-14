@@ -51,4 +51,19 @@ public class LeanFile extends LeanNode
 
         return result;
     }
+
+    public List<Inexpressible> inexpressible()
+    {
+        List<Inexpressible> result = new ArrayList<Inexpressible>();
+
+        for (LeanDecl d: decls)
+        {
+            if (d instanceof Inexpressible)
+            {
+                result.add((Inexpressible)d);
+            }
+        }
+
+        return result;
+    }
 }
