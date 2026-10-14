@@ -1,0 +1,85 @@
+package vdm2lean.ln.types;
+
+import com.fujitsu.vdmj.tc.types.TCBooleanType;
+import com.fujitsu.vdmj.tc.types.TCCharacterType;
+import com.fujitsu.vdmj.tc.types.TCIntegerType;
+import com.fujitsu.vdmj.tc.types.TCNamedType;
+import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
+import com.fujitsu.vdmj.tc.types.TCNaturalType;
+import com.fujitsu.vdmj.tc.types.TCRationalType;
+import com.fujitsu.vdmj.tc.types.TCRealType;
+import com.fujitsu.vdmj.tc.types.TCType;
+import com.fujitsu.vdmj.tc.types.visitors.TCTypeVisitor;
+
+import vdm2lean.lean.LeanType;
+import vdm2lean.lean.LeanTypeConst;
+import vdm2lean.lean.LeanUnsupportedType;
+
+
+/**
+ * TC type to Lean type.
+ * 
+ * The TCType hierarchy is deliberately not mirrored in LN classes: types are
+ * read and never rewritten, so they do not need a tree of their own.
+ */
+public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
+{
+    // The whole integer chain lands on Int; nat and nat1 differ from int
+    // only in the invariant the definition carries, not in the carrier.
+    @Override
+    public LeanType caseNaturalOneType(TCNaturalOneType node, Object arg)
+    {
+        return new LeanTypeConst("Int");
+    }
+
+    @Override
+    public LeanType caseNaturalType(TCNaturalType node, Object arg)
+    {
+        return new LeanTypeConst("Int");
+    }
+
+    @Override
+    public LeanType caseIntegerType(TCIntegerType node, Object arg)
+    {
+        return new LeanTypeConst("Int");
+    }
+
+    // rat and real both land on Rat; real is an approximation.
+    @Override
+    public LeanType caseRationalType(TCRationalType node, Object arg)
+    {
+        return new LeanTypeConst("Rat");
+    }
+
+    @Override
+    public LeanType caseRealType(TCRealType node, Object arg)
+    {
+        return new LeanTypeConst("Rat");
+    }
+
+    @Override
+    public LeanType caseBooleanType(TCBooleanType node, Object arg)
+    {
+        return new LeanTypeConst("Prop");
+    }
+
+    @Override
+    public LeanType caseCharacterType(TCCharacterType node, Object arg)
+    {
+        return new LeanTypeConst("Char");
+    }
+
+    @Override
+    public LeanType caseNamedType(TCNamedType node, Object arg)
+    {
+        return new LeanTypeConst(node.typename.getName());
+    }
+
+    @Override
+    public LeanType caseType(TCType node, Object arg)
+    {
+        return new LeanUnsupportedType(
+            node.getClass().getSimpleName(),
+            node + "  [" + node.location + "]");
+    }
+}

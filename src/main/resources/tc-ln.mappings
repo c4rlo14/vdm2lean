@@ -28,16 +28,11 @@ package com.fujitsu.vdmj.tc.definitions to vdm2lean.ln.definitions;
 #############################################################################
 
 map TCDefinitionList{} to LNDefinitionList(this);
-map TCTypeDefinition{name, type} to LNTypeDefinition(this, name, type);
+map TCTypeDefinition{name} to LNTypeDefinition(this, name);
 
 #############################################################################
-package com.fujitsu.vdmj.tc.types to vdm2lean.ln.types;
+# Unmapped classes
 #############################################################################
-
-map TCType{} to LNType();
-map TCInvariantType{} to LNInvariantType();
-map TCNamedType{typename, type} to LNNamedType(this, typename, type);
-map TCNaturalType{} to LNNatType(this);
 
 unmapped com.fujitsu.vdmj.tc.lex.TCIdentifierToken;
 unmapped com.fujitsu.vdmj.tc.lex.TCNameToken;

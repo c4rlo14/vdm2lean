@@ -2,31 +2,37 @@ package vdm2lean.ln.definitions;
 
 import com.fujitsu.vdmj.tc.definitions.TCTypeDefinition;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
+import com.fujitsu.vdmj.tc.types.TCNamedType;
 
 import vdm2lean.lean.LeanAbbrev;
 import vdm2lean.lean.LeanDecl;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanUnsupportedDecl;
 import vdm2lean.lean.Unsupported;
-import vdm2lean.ln.types.LNInvariantType;
+import vdm2lean.ln.types.LeanTypeVisitor;
 
 public class LNTypeDefinition extends LNDefinition
 {
     public final TCTypeDefinition vdm;
     public final TCNameToken name;
-    public final LNInvariantType type;
     
-    public LNTypeDefinition(TCTypeDefinition vdm, TCNameToken name, LNInvariantType type)
+    public LNTypeDefinition(TCTypeDefinition vdm, TCNameToken name)
     {
         this.vdm = vdm;
         this.name = name;
-        this.type = type;
     }
 
     @Override
     public LeanDecl toLean()
     {
-        LeanType body = type.toLean();
+        if (!(vdm.type instanceof TCNamedType))
+        {
+            return new LeanUnsupportedDecl(
+                vdm.type.getClass().getSimpleName() + " type definition", source());
+        }
+
+        TCNamedType named = (TCNamedType)vdm.type;
+        LeanType body = named.type.apply(new LeanTypeVisitor(), null);
 
         if (body instanceof Unsupported)
         {
@@ -44,6 +50,6 @@ public class LNTypeDefinition extends LNDefinition
     @Override
     public String toString()
     {
-        return "LNTypeDefinition(" + name + " : " + type + ")";
+        return "LNTypeDefinition(" + name + " : " + vdm.type + ")";
     }
 }
