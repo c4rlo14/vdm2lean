@@ -22,6 +22,11 @@ types
 
     Ledger = map AccountId to Account;
 
+    SummaryRow ::
+        name        : seq1 of char
+        balance     : real
+        cardsHeld   : nat;
+
 functions
 
     Instalment: real * nat -> real
@@ -37,13 +42,13 @@ functions
     -- record construction against an invariant: this obligation (commented pre) is FALSE on purpose
     Debit: Account * real -> Account
     Debit(a, amount) ==
-        mk_Account(a.fullName, a.balance - amount, a.cards)
+        mu(a, balance |-> a.balance - amount)
     -- pre amount > 0
     pre amount > 0 and a.balance - amount >= -1000;
 
     Deposit: Account * real -> Account
     Deposit(a, amount) ==
-        mk_Account(a.fullName, a.balance + amount, a.cards)
+        mu(a, balance |-> a.balance + amount)
     pre amount > 0
     post RESULT.balance > a.balance;
 
@@ -77,5 +82,40 @@ functions
 
     NameLength: Account -> nat1
     NameLength(a) == len a.fullName;
+
+    AverageBalance: seq of Account -> real
+    AverageBalance(accounts) ==
+        TotalBalance(accounts) / len accounts
+    pre accounts <> [];
+
+    CardShare: nat * nat1 -> real
+    CardShare(held, total) ==
+        held / total
+    pre held <= total;
+
+    Shortfall: nat * nat -> int
+    Shortfall(needed, have) ==
+        needed - have;
+
+    MonthlyPlan: Ledger * AccountId * nat1 -> real
+    MonthlyPlan(ledger, id, months) ==
+        Instalment(BalanceOf(ledger, id), months)
+    pre id in set dom ledger and BalanceOf(ledger, id) > 0;
+
+    Summarise: seq of Account -> seq of SummaryRow
+    Summarise(accounts) ==
+        if accounts = []
+        then []
+        else [ mk_SummaryRow((hd accounts).fullName,
+                             (hd accounts). balance,
+                             card (hd accounts).cards) ] ^ Summarise(tl accounts)
+    measure len accounts;
+
+    FeeFor: CardStatus -> nat1 -> real
+    FeeFor(s)(months) ==
+        Fee(s) * months;
+
+    Rounded(x : real) r : int == floor x
+    post r <= x and x < r + 1;
 
 end Bank

@@ -1,0 +1,56 @@
+module OutOfSubset
+
+-- ---------------------------------------------------------------------------
+--  Negative controls.
+--
+--  Every function in this module is OUTSIDE the supported subset, on purpose.
+--  The translator must REPORT each one, with its construct and its grammatical
+--  group, and must not emit a Lean declaration for it.
+-- ---------------------------------------------------------------------------
+
+definitions
+
+types
+
+    Name = seq1 of char;
+
+functions
+
+    -- A loose set-union pattern, inside a let, a construct the subset admits.
+    -- {c} union rest does not say WHICH element c is, so any Lean translation
+    -- has to choose one, and the translated function is then strictly more
+    -- deterministic than the specification. Out of subset: patterns.
+    AnyCard: set of Name -> Name
+    AnyCard(cs) ==
+        let {c} union rest = cs in c
+    pre cs <> {};
+
+    -- A sequence-concatenation pattern in a set bind. Loose for the same
+    -- reason: more than one split of the sequence satisfies it.
+    -- Out of subset: patterns.
+    Initials: set of Name -> set of char
+    Initials(names) ==
+        { c | [c] ^ rest in set names & true };
+
+    -- let be st. The original exclusion, now a consequence of the pattern
+    -- rule.
+    -- Out of subset: expressions.
+    SomeShortName: set of Name -> Name
+    SomeShortName(names) ==
+        let n in set names be st len n < 5 in n
+    pre exists n in set names & len n < 5;
+
+    -- A comprehension over a type bind. Requires enumerating the values of an
+    -- infinite type.
+    -- Out of subset: binds.
+    EvensBelow: nat -> set of nat
+    EvensBelow(n) ==
+        { x | x : nat & x < n and x mod 2 = 0 };
+
+    -- A lambda, which follows from excluding function values.
+    -- Out of subset: expressions.
+    Twice: real -> real
+    Twice(x) ==
+        (lambda y : real & y + y)(x);
+
+end OutOfSubset

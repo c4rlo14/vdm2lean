@@ -38,11 +38,11 @@ def inv_Card (c : Card) : Prop :=
 
 -- Bank.vdmsl : Instalment
 @[vdm]
-def pre_Instalment (amount : Rat) (months : Nat) : Prop :=
+def pre_Instalment (amount : Rat) (months : Int) : Prop :=
   amount > 0 ∧ months > 0
 
 @[vdm]
-def Instalment (amount : Rat) (months : Nat) : Rat :=
+def Instalment (amount : Rat) (months : Int) : Rat :=
   amount / (months : Rat)
 
 -- PO 4: Instalment non-zero
@@ -71,7 +71,7 @@ theorem po2_Account_invSatisfiable : ∃ a : Account, inv_Account a := by
 def TotalBalance_B (accounts : List Account) : Rat :=
   if h : accounts = [] then 0
   else (Vdm.hd accounts h).balance + TotalBalance_B (Vdm.tl accounts)
-termination_by Vdm.len accounts
+termination_by (Vdm.len accounts).toNat
 decreasing_by
   cases accounts with
   | nil => simp at h
@@ -192,7 +192,7 @@ def LimitOf (o : Overdraft) : Rat :=
 
 -- Bank.vdmsl : NameLength
 @[vdm]
-def NameLength (a : Account) : Nat :=
+def NameLength (a : Account) : Int :=
   Vdm.len a.fullName
 
 -- No PO reference: VDMJ resolves this in the TC, since len of seq1 is a nat1
