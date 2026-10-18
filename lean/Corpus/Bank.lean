@@ -36,6 +36,16 @@ structure Card where
 def inv_Card (c : Card) : Prop :=
   inv_CardNumber c.number ∧ inv_AccountId c.ownerId
 
+-- Bank.vdmsl : SummaryRow
+structure SummaryRow where
+  name      : List Char
+  balance   : Rat
+  cardsHeld : Int
+
+@[vdm]
+def inv_SummaryRow (r : SummaryRow) : Prop :=
+  Vdm.inv_seq1 r.name ∧ Vdm.inv_nat r.cardsHeld
+
 -- Bank.vdmsl : Instalment
 @[vdm]
 def pre_Instalment (amount : Rat) (months : Int) : Prop :=
@@ -46,9 +56,9 @@ def Instalment (amount : Rat) (months : Int) : Rat :=
   amount / (months : Rat)
 
 -- PO 4: Instalment non-zero
-theorem po4_Instalment_nonZero (amount : Rat) (months : Nat) :
-  pre_Instalment amount months → months ≠ 0 := by
-  intro h
+theorem po4_Instalment_nonZero (amount : Rat) (months : Int) :
+  Vdm.inv_nat months → pre_Instalment amount months → months ≠ 0 := by
+  intro _ h
   obtain ⟨_, hm⟩ := h
   omega
 
@@ -222,3 +232,96 @@ theorem po12_Deposit_subtype (a : Account) (amount : Rat) :
 theorem po19_Fee_casesExhaustive (s : CardStatus) :
   s = .ACTIVE ∨ s = .BLOCKED ∨ s = .EXPIRED := by
   cases s <;> simp
+
+-- Bank.vdmsl : AverageBalance
+@[vdm]
+def pre_AverageBalance (accounts : List Account) : Prop :=
+  accounts ≠ []
+
+@[vdm]
+def AverageBalance (accounts : List Account) : Rat :=
+  TotalBalance_B accounts / (Vdm.len accounts : Rat)
+
+-- Bank.vdmsl : CardShare
+@[vdm]
+def pre_CardShare (held total : Int) : Prop :=
+  held ≤ total
+
+@[vdm]
+def cardShare (held total : Int) : Rat :=
+  (held : Rat) / (total : Rat)
+
+-- Bank.vdmsl : Shortfall
+@[vdm]
+def Shortfall (needed available : Int) : Int :=
+  needed - available
+
+-- Bank.vdmsl : MonthlyPlan
+@[vdm]
+def pre_MonthlyPlan (l : Ledger) (id : AccountId) (_months : Int) : Prop :=
+  id ∈ l.dom ∧ BalanceOf l id > 0
+
+@[vdm]
+def MonthlyPlan (l : Ledger) (id : AccountId) (months : Int) : Rat :=
+  Instalment (BalanceOf l id) months
+
+-- Bank.vdmsl : Summarise
+def Summarise (accounts : List Account) : List SummaryRow :=
+  if h : accounts = [] then []
+  else
+    [ ⟨(Vdm.hd accounts h).fullName,
+       (Vdm.hd accounts h).balance,
+       Vdm.card (Vdm.hd accounts h).cards⟩ ] ++ Summarise (Vdm.tl accounts)
+  termination_by (Vdm.len accounts).toNat
+  decreasing_by
+    cases accounts with
+    | nil => simp at h
+    | cons x t => simp
+
+-- Bank.vdmsl : FeeFor
+@[vdm]
+def FeeFor (s : CardStatus) (months : Int) : Rat :=
+  Fee s * (months : Rat)
+
+-- Bank.vdmsl : Rounded
+@[vdm]
+def Rounded (x : Rat) : Int :=
+  ⌊x⌋
+
+@[vdm]
+def post_Rounded (x : Rat) (r : Int) : Prop :=
+  (r : Rat) ≤ x ∧ x < (r : Rat) + 1
+
+-- PO 20 : AverageBalance non-zero
+theorem po20_AverageBalance_nonZero (accounts : List Account) :
+  pre_AverageBalance accounts → Vdm.len accounts ≠ 0 := by
+  intro h
+  simp only [vdm] at h
+  simpa [Vdm.len, List.length_eq_zero_iff] using h
+
+-- PO 23, 24, 25 : FUNC_APPLY
+theorem po23_MonthlyPlan_preApply (l : Ledger) (id : AccountId) (_months : Int) :
+  id ∈ l.dom → pre_BalanceOf l id := by
+  intro h
+  exact h
+
+theorem po24_MonthlyPlan_instalmentApply (l : Ledger) (id : AccountId) (months : Int) :
+  Vdm.inv_nat1 months → pre_MonthlyPlan l id months →
+    pre_Instalment (BalanceOf l id) months := by
+  intro hm h
+  exact ⟨h.2, hm⟩
+
+theorem po25_MonthlyPlan_balanceOfApply (l : Ledger) (id : AccountId) (months : Int) :
+  pre_MonthlyPlan l id months → pre_BalanceOf l id := by
+  intro h
+  exact h.1
+
+-- PO 26 : TOTAL_FUNCTION on nat
+theorem po26_Summarise_measureIsNat (accounts : List Account) :
+  Vdm.inv_nat (Vdm.len accounts) := by
+  simp [vdm]
+
+-- PO 32 : postcondition on result
+theorem po32_Rounded_post (x : Rat) : post_Rounded x (Rounded x) := by
+  simp only [vdm]
+  exact ⟨Int.floor_le x, Int.lt_floor_add_one x⟩
