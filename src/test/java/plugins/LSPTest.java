@@ -22,6 +22,7 @@ abstract public class LSPTest
 {
 	protected LSPPlugin lspManager = null;
 	protected DAPPlugin dapManager = null;
+	protected JSONObject initializeResult = null;
 
 	static
 	{
@@ -59,6 +60,8 @@ abstract public class LSPTest
 			capabilities);
 
 		assertNull("initialize returned an error", result.get(0).get("error"));
+
+		initializeResult = result.get(0);
 
 		return lspManager.afterChangeWatchedFiles(null, 1, null);
 	}

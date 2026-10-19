@@ -9,22 +9,28 @@ import com.fujitsu.vdmj.pog.ProofObligationList;
 import com.fujitsu.vdmj.tc.modules.TCModuleList;
 
 import commands.TranslateCommandLSP;
+import json.JSONArray;
 import json.JSONObject;
 import lsp.Utils;
-import rpc.RPCDispatcher;
 import rpc.RPCErrors;
 import rpc.RPCMessageList;
 import rpc.RPCRequest;
 import vdm2lean.LeanTranslator;
 import vdmj.commands.AnalysisCommand;
 import workspace.Diag;
+import workspace.EventListener;
 import workspace.PluginRegistry;
+import workspace.events.LSPEvent;
+import workspace.events.UnknownTranslationEvent;
 import workspace.plugins.AnalysisPlugin;
 import workspace.plugins.POPlugin;
 import workspace.plugins.TCPlugin;
 
-public class LeanPluginLSP extends AnalysisPlugin
+public class LeanPluginLSP extends AnalysisPlugin implements EventListener
 {
+	/** The languageId this plugin answers to in the client's Translate menu */
+	private static final String LANGUAGE = "lean";
+
 	public static AnalysisPlugin factory(Dialect dialect)
 	{
 		return new LeanPluginLSP();
@@ -39,8 +45,40 @@ public class LeanPluginLSP extends AnalysisPlugin
 	@Override
 	public void init()
 	{
-		RPCDispatcher dispatcher = RPCDispatcher.getInstance();
-		dispatcher.register(new LeanHandler(), "slsp/v2lean");
+		eventhub.register(UnknownTranslationEvent.class, this);
+		lspDispatcher.register(new LeanHandler(), "slsp/v2lean");
+	}
+
+	@Override
+	public void setLSPCapabilities(JSONObject capabilities)
+	{
+		JSONObject experimental = capabilities.get("experimental");
+		JSONObject provider = experimental.get("translateProvider");
+
+		if (provider == null)
+		{
+			Diag.error("No translateProvider capability to add %s to", LANGUAGE);
+			return;
+		}
+
+		JSONArray languages = provider.get("languages");
+		languages.add(new JSONObject("name", LANGUAGE, "description", "VDM to Lean 4"));
+	}
+
+	@Override
+	public RPCMessageList handleEvent(LSPEvent event) throws Exception
+	{
+		if (event instanceof UnknownTranslationEvent)
+		{
+			UnknownTranslationEvent translation = (UnknownTranslationEvent)event;
+
+			if (LANGUAGE.equals(translation.languageId))
+			{
+				return analyse(event.request);
+			}
+		}
+
+		return new RPCMessageList();
 	}
 
 	/**
