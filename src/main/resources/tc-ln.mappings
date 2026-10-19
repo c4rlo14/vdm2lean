@@ -30,6 +30,7 @@ package com.fujitsu.vdmj.tc.definitions to vdm2lean.ln.definitions;
 map TCDefinitionList{} to LNDefinitionList(this);
 map TCTypeDefinition{name} to LNTypeDefinition(this, name);
 map TCExplicitFunctionDefinition{name} to LNExplicitFunctionDefinition(this, name);
+map TCImplicitFunctionDefinition{name} to LNImplicitFunctionDefinition(this, name);
 
 #############################################################################
 # Unmapped classes

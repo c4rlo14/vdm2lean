@@ -1,0 +1,119 @@
+package vdm2lean.ln.definitions;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fujitsu.vdmj.tc.definitions.TCImplicitFunctionDefinition;
+import com.fujitsu.vdmj.tc.lex.TCNameToken;
+import com.fujitsu.vdmj.tc.patterns.TCPattern;
+import com.fujitsu.vdmj.tc.types.TCPatternListTypePair;
+
+import vdm2lean.lean.LeanBinder;
+import vdm2lean.lean.LeanDecl;
+import vdm2lean.lean.LeanType;
+import vdm2lean.lean.LeanUnsupportedDecl;
+import vdm2lean.lean.Unsupported;
+import vdm2lean.ln.patterns.LeanPatternVisitor;
+import vdm2lean.ln.types.LeanTypeVisitor;
+
+/**
+ * Implicit and extended explicit functions. The two are one class in VDMJ,
+ * distinguished by whether the body is null, and both name their result.
+ * LNImplicitFunctionDefinition
+ */
+public class LNImplicitFunctionDefinition extends LNDefinition
+{
+    public final TCImplicitFunctionDefinition vdm;
+    public final TCNameToken name;
+    
+    public LNImplicitFunctionDefinition(TCImplicitFunctionDefinition vdm, TCNameToken name)
+    {
+        this.vdm = vdm;
+        this.name = name;
+    }
+
+    @Override
+    public List<LeanDecl> toLean()
+    {
+        List<LeanDecl> result = new ArrayList<LeanDecl>();
+        String fname = name.getName();
+
+        if (vdm.typeParams != null && !vdm.typeParams.isEmpty())
+        {
+            result.add(new LeanUnsupportedDecl("polymorphic function " + fname, source()));
+
+            return result;
+        }
+
+        if (vdm.recursive || vdm.measureExp != null)
+        {
+            result.add(new LeanUnsupportedDecl("recursive function " + fname, source()));
+
+            return result;
+        }
+
+        List<LeanBinder> params = new ArrayList<LeanBinder>();
+
+        for (TCPatternListTypePair pair: vdm.parameterPatterns)
+        {
+            LeanType ptype = pair.type.apply(new LeanTypeVisitor(), null);
+
+            if (ptype instanceof Unsupported)
+            {
+                result.add(new LeanUnsupportedDecl(
+                    "parameter type: " + ((Unsupported)ptype).reason(), source()));
+
+                return result;
+            }
+
+            for (TCPattern pattern: pair.patterns)
+            {
+                String binder = pattern.apply(new LeanPatternVisitor(), null);
+
+                if (binder == null)
+                {
+                    result.add(new LeanUnsupportedDecl(
+                        "parameter pattern " + pattern.getClass().getSimpleName()
+                            + ": " + pattern, source()));
+
+                    return result;
+                }
+
+                params.add(new LeanBinder(binder, ptype));
+            }
+        }
+
+        LeanType resultType = vdm.result.type.apply(new LeanTypeVisitor(), null);
+
+        if (resultType instanceof Unsupported)
+        {
+            result.add(new LeanUnsupportedDecl(
+                "result type: " + ((Unsupported)resultType).reason(), source()));
+
+            return result;
+        }
+
+        String resultBinder = vdm.result.pattern.apply(new LeanPatternVisitor(), null);
+
+        if (resultBinder == null)
+        {
+            result.add(new LeanUnsupportedDecl(
+                "result patter " + vdm.result.pattern.getClass().getSimpleName(), source()));
+
+            return result;
+        }
+
+        return FunctionTranslator.toLean(fname, params, resultType, resultBinder, vdm.precondition, vdm.body, vdm.postcondition, source());
+    }
+
+    private String source()
+    {
+        return vdm.toString().replace('\n', ' ').trim() + "  [" + vdm.location + "]";
+    }
+
+    @Override
+    public String toString()
+    {
+        return "LNImplicitFunctionDefinition(" + name + " : " + vdm.type + ")";
+    }
+}

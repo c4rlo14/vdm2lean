@@ -11,14 +11,9 @@ import com.fujitsu.vdmj.tc.types.TCFunctionType;
 
 import vdm2lean.lean.LeanBinder;
 import vdm2lean.lean.LeanDecl;
-import vdm2lean.lean.LeanDef;
-import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanType;
-import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnsupportedDecl;
-import vdm2lean.lean.LeanVar;
 import vdm2lean.lean.Unsupported;
-import vdm2lean.ln.expressions.LeanExprVisitor;
 import vdm2lean.ln.patterns.LeanPatternVisitor;
 import vdm2lean.ln.types.LeanTypeVisitor;
 
@@ -125,71 +120,7 @@ public class LNExplicitFunctionDefinition extends LNDefinition
             return result;
         }
 
-        if (vdm.precondition != null)
-        {
-            LeanExprVisitor preVisitor = new LeanExprVisitor();
-            LeanExpr pre = vdm.precondition.apply(preVisitor, null);
-
-            if (!preVisitor.problems.isEmpty())
-            {
-                result.add(new LeanUnsupportedDecl(
-                    "pre clause: " + preVisitor.problems.get(0).reason(), source()));
-            }
-            else
-            {
-                LeanDef predef = new LeanDef(
-                    "pre_" + fname, new LeanTypeConst("Prop"), pre, null);
-
-                predef.attributes.add("vdm");
-                predef.params.addAll(params);
-                result.add(predef);
-            }
-        }
-
-        LeanExprVisitor bodyVisitor = new LeanExprVisitor();
-        LeanExpr body = vdm.body.apply(bodyVisitor, null);
-
-        if (!bodyVisitor.problems.isEmpty())
-        {
-            result.add(new LeanUnsupportedDecl(
-                "body: " + bodyVisitor.problems.get(0).reason(), source()));
-
-            body = new LeanVar("sorry");
-        }
-
-        LeanDef def = new LeanDef(fname, resultType, body, source());
-        def.params.addAll(params);
-
-        if (bodyVisitor.problems.isEmpty())
-        {
-            def.attributes.add("vdm");
-        }
-
-        result.add(def);
-
-        if (vdm.postcondition != null)
-        {
-            LeanExprVisitor postVisitor = new LeanExprVisitor();
-            LeanExpr post = vdm.postcondition.apply(postVisitor, null);
-
-            if (!postVisitor.problems.isEmpty())
-            {
-                result.add(new LeanUnsupportedDecl(
-                    "post clause: " + postVisitor.problems.get(0).reason(), source()));
-            }
-            else
-            {
-                LeanDef postdef = new LeanDef(
-                    "post_" + fname, new LeanTypeConst("Prop"), post, null);
-
-                postdef.attributes.add("vdm");
-                postdef.params.addAll(params);
-                postdef.params.add(new LeanBinder("RESULT", resultType));
-                result.add(postdef);
-            }
-        }
-
-        return result;
+        return FunctionTranslator.toLean(fname, params, resultType, "RESULT", vdm.precondition, vdm.body, vdm.postcondition, source());
     }
 
     private String source()
