@@ -1,0 +1,6 @@
+{
+    "name": "vdm2lean",
+    "description": "Translate a subset of VDM-SL and its proof obligations to Lean 4",
+    "dialects": [ "vdmsl" ],
+    "precision": "standard"
+}

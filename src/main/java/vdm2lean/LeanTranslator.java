@@ -1,0 +1,101 @@
+package vdm2lean;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fujitsu.vdmj.mapper.ClassMapper;
+import com.fujitsu.vdmj.pog.ProofObligation;
+import com.fujitsu.vdmj.pog.ProofObligationList;
+import com.fujitsu.vdmj.tc.modules.TCModuleList;
+
+import vdm2lean.lean.Inexpressible;
+import vdm2lean.lean.LeanFile;
+import vdm2lean.lean.Unsupported;
+import vdm2lean.ln.LNNode;
+import vdm2lean.ln.modules.LNModule;
+import vdm2lean.ln.modules.LNModuleList;
+import vdm2lean.ln.pog.ObligationTranslator;
+
+public class LeanTranslator
+{
+	/** The files written by the last call to translate(). */
+	public final List<File> written = new ArrayList<File>();
+
+	/** Everything the translator could not translate, across all modules. */
+	public final List<Unsupported> ledger = new ArrayList<Unsupported>();
+
+	/** Everything that has no Lean counterpart by construction, across all modules. */
+	public final List<Inexpressible> inexpressible = new ArrayList<Inexpressible>();
+
+	/**
+	 * Translate every module in the list, writing one .lean file per module into outdir,
+	 * and return a human readable report. The obligation list may be null, in which case
+	 * only the definitions are translated.
+	 */
+	public String translate(TCModuleList modules, ProofObligationList polist, File outdir) throws Exception
+	{
+		written.clear();
+		ledger.clear();
+		inexpressible.clear();
+
+		outdir.mkdirs();
+
+		StringBuilder sb = new StringBuilder();
+
+		if (polist == null)
+		{
+			sb.append("Proof obligations are not available in this session: "
+				+ "only definitions were translated.\n");
+		}
+
+		LNModuleList converted = ClassMapper.getInstance(LNNode.MAPPINGS).init().convert(modules);
+
+		for (LNModule module: converted)
+		{
+			LeanFile lean = module.toLean();
+
+			if (polist != null)
+			{
+				for (ProofObligation ob: polist)
+				{
+					if (module.name.toString().equals(ob.location.module))
+					{
+						lean.decls.add(ObligationTranslator.toLean(ob));
+					}
+				}
+			}
+
+			File target = new File(outdir, module.name + ".lean");
+
+			PrintWriter out = new PrintWriter(new FileWriter(target));
+			out.print(lean.toString());
+			out.close();
+
+			written.add(target);
+			ledger.addAll(lean.ledger());
+			inexpressible.addAll(lean.inexpressible());
+
+			sb.append("Wrote ").append(target).append("\n");
+
+			sb.append("  ").append(lean.ledger().size()).append(" not translated, ")
+			  .append(lean.inexpressible().size()).append(" inexpressible\n");
+
+			for (Unsupported u: lean.ledger())
+			{
+				sb.append(" NOT TRANSLATED: ").append(u.reason())
+				  .append("\n    ").append(u.vdmSource()).append("\n");
+			}
+
+			for (Inexpressible i: lean.inexpressible())
+			{
+				sb.append("  INEXPRESSIBLE: ").append(i.reason())
+				  .append("\n    ").append(i.vdmSource()).append("\n");
+			}
+		}
+
+		return sb.toString();
+	}
+}

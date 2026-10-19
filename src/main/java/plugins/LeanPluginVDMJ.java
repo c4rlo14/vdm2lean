@@ -7,17 +7,15 @@ import com.fujitsu.vdmj.plugins.HelpList;
 
 import commands.LeanCommand;
 import commands.TranslateCommand;
+import commands.TreeCommand;
 
-/**
- * A VDMJ Plugin to enable the vdm2lean translate features.
- */
 public class LeanPluginVDMJ extends AnalysisPlugin
 {
 	public static AnalysisPlugin factory(Dialect dialect)
 	{
 		return new LeanPluginVDMJ();
 	}
-	
+
 	@Override
 	public String getName()
 	{
@@ -34,7 +32,7 @@ public class LeanPluginVDMJ extends AnalysisPlugin
 	public AnalysisCommand getCommand(String line)
 	{
 		String[] argv = line.split("\\s+");
-		
+
 		if (argv[0].equals("lean"))
 		{
 			return new LeanCommand(line);
@@ -42,20 +40,20 @@ public class LeanPluginVDMJ extends AnalysisPlugin
 
 		if (argv[0].equals("tree"))
 		{
-			return new commands.TreeCommand(line);
+			return new TreeCommand(line);
 		}
 
 		if (argv[0].equals("translate"))
 		{
 			return new TranslateCommand(line);
 		}
-		
+
 		return null;
 	}
 	
 	@Override
 	public HelpList getCommandHelp()
 	{
-		return new HelpList(LeanCommand.HELP);
+		return new HelpList(LeanCommand.HELP, TreeCommand.HELP, TranslateCommand.HELP);
 	}
 }
