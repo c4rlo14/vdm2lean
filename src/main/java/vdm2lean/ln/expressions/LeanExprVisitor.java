@@ -6,12 +6,26 @@ import java.util.List;
 import com.fujitsu.vdmj.tc.expressions.TCAndExpression;
 import com.fujitsu.vdmj.tc.expressions.TCBinaryExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivideExpression;
+import com.fujitsu.vdmj.tc.expressions.TCEqualsExpression;
+import com.fujitsu.vdmj.tc.expressions.TCEquivalentExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExistsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
+import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
+import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIntegerLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCLessEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessExpression;
+import com.fujitsu.vdmj.tc.expressions.TCNotEqualExpression;
+import com.fujitsu.vdmj.tc.expressions.TCNotExpression;
+import com.fujitsu.vdmj.tc.expressions.TCOrExpression;
+import com.fujitsu.vdmj.tc.expressions.TCPlusExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRealLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSubtractExpression;
+import com.fujitsu.vdmj.tc.expressions.TCTimesExpression;
+import com.fujitsu.vdmj.tc.expressions.TCUnaryExpression;
+import com.fujitsu.vdmj.tc.expressions.TCUnaryMinusExpression;
+import com.fujitsu.vdmj.tc.expressions.TCUnaryPlusExpression;
 import com.fujitsu.vdmj.tc.expressions.TCVariableExpression;
 import com.fujitsu.vdmj.tc.expressions.visitors.TCExpressionVisitor;
 import com.fujitsu.vdmj.tc.patterns.TCIdentifierPattern;
@@ -22,9 +36,11 @@ import vdm2lean.lean.LeanAscribe;
 import vdm2lean.lean.LeanBinary;
 import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanIntLit;
+import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanQuantifier;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanTypeConst;
+import vdm2lean.lean.LeanUnary;
 import vdm2lean.lean.LeanUnsupportedExpr;
 import vdm2lean.lean.LeanVar;
 import vdm2lean.lean.Unsupported;
@@ -76,7 +92,16 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
             return lean;
         }
 
-        return new LeanAscribe(lean, new LeanTypeConst(wantRat ? "Rat" : "Int"));
+        LeanType to = new LeanTypeConst(wantRat ? "Rat" : "Int");
+
+        if (lean.compound())
+        {
+            LeanType from = new LeanTypeConst(wantRat ? "Int" : "Rat");
+
+            return new LeanAscribe(new LeanAscribe(lean, from), to);
+        }
+
+        return new LeanAscribe(lean, to);
     }
 
     private boolean isRational(TCType type)
@@ -100,6 +125,25 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
             || e instanceof TCRealLiteralExpression;
     }
 
+    private LeanExpr equality(boolean negated, TCBinaryExpression node, Object arg)
+    {
+        if (isProp(node.left.getType()) || isProp(node.right.getType()))
+        {
+            LeanExpr iff = new LeanBinary("\u2194", 
+                node.left.apply(this, arg),
+                node.right.apply(this, arg));
+
+            return negated ? new LeanUnary("\u00ac", iff) : iff;
+        }
+
+        return numeric(negated ? "\u2260" : "=", node.left, node.right, wider(node.left.getType(), node.right.getType()), arg);
+    }
+
+    private boolean isProp(TCType type)
+    {
+        return "Prop".equals(type.apply(new LeanTypeVisitor(), null).toString());
+    }
+
     @Override
     public LeanExpr caseAndExpression(TCAndExpression node, Object arg)
     {
@@ -110,9 +154,74 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     }
 
     @Override
+    public LeanExpr caseOrExpression(TCOrExpression node, Object arg)
+    {
+        return new LeanBinary("\u2228", node.left.apply(this, arg), node.right.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseImpliesExpression(TCImpliesExpression node, Object arg)
+    {
+        return new LeanBinary("\u2192", node.left.apply(this, arg), node.right.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseEquivalentExpression(TCEquivalentExpression node, Object arg)
+    {
+        return new LeanBinary("\u2194", node.left.apply(this, arg), node.right.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseNotExpression(TCNotExpression node, Object arg)
+    {
+        return new LeanUnary("\00ac", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseUnaryMinusExpression(TCUnaryMinusExpression node, Object arg)
+    {
+        if (node.exp instanceof TCIntegerLiteralExpression)
+        {
+            return new LeanIntLit(-((TCIntegerLiteralExpression)node.exp).value.value);
+        }
+
+        return new LeanUnary("-", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseUnaryPlusExpression(TCUnaryPlusExpression node, Object arg)
+    {
+        return node.exp.apply(this, arg);
+    }
+
+    @Override
+    public LeanExpr caseUnaryExpression(TCUnaryExpression node, Object arg)
+    {
+        return unsupported("unary operator " + node.getClass().getSimpleName(), node);
+    }
+
+    @Override
+    public LeanExpr caseEqualsExpression(TCEqualsExpression node, Object arg)
+    {
+        return equality(false, node, arg);
+    }
+
+    @Override
+    public LeanExpr caseNotEqualExpression(TCNotEqualExpression node, Object arg)
+    {
+        return equality(true, node, arg);
+    }
+
+    @Override
     public LeanExpr caseLessExpression(TCLessExpression node, Object arg)
     {
         return relational("<", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseLessEqualExpression(TCLessEqualExpression node, Object arg)
+    {
+        return relational("\u2264", node, arg);
     }
 
     @Override
@@ -122,15 +231,39 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     }
 
     @Override
+    public LeanExpr caseGreaterEqualExpression(TCGreaterEqualExpression node, Object arg)
+    {
+        return relational("\u2265", node, arg);
+    }
+
+    @Override
     public LeanExpr caseDivideExpression(TCDivideExpression node, Object arg)
     {
         return numeric("/", node.left, node.right, node.getType(), arg);
     }
 
     @Override
+    public LeanExpr casePlusExpression(TCPlusExpression node, Object arg)
+    {
+        return numeric("+", node.left, node.right, node.getType(), arg);
+    }
+
+    @Override
+    public LeanExpr caseSubtractExpression(TCSubtractExpression node, Object arg)
+    {
+        return numeric("-", node.left, node.right, node.getType(), arg);
+    }
+
+    @Override
+    public LeanExpr caseTimesExpression(TCTimesExpression node, Object arg)
+    {
+        return numeric("*", node.left, node.right, node.getType(), arg);
+    }
+
+    @Override
     public LeanExpr caseVariableExpression(TCVariableExpression node, Object arg)
     {
-        return new LeanVar(node.name.getName());
+        return new LeanVar(LeanName.of(node.name.getName()));
     }
 
     @Override

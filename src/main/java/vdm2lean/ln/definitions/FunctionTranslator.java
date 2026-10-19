@@ -99,7 +99,7 @@ public class FunctionTranslator
 
                 postdef.attributes.add("vdm");
                 postdef.params.addAll(params);
-                postdef.params.add(new LeanBinder("RESULT", resultType));
+                postdef.params.add(new LeanBinder(resultBinder, resultType));
                 result.add(postdef);
             }
         }
