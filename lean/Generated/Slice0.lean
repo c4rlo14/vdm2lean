@@ -23,6 +23,15 @@ def pre_Capped (n : Int) : Prop :=
 def Capped (n : Int) : Prop :=
   n < 100
 
+@[vdm]
+def pre_Instalment (amount : Rat) (months : Int) : Prop :=
+  (amount > 0) ∧ (months > 0)
+
+-- Instalment: real * nat1 -> real 	Instalment(amount, months) == (amount / months) 	pre ((amount > 0) and (months > 0))  [in 'Slice0' (corpus/Slice0.vdmsl) at line 17:5]
+@[vdm]
+def Instalment (amount : Rat) (months : Int) : Rat :=
+  amount / (months : Rat)
+
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall t:T! &   is_(inv_T(t), bool))  [PO 1, in 'Slice0' (corpus/Slice0.vdmsl) at line 7:9]
   TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
@@ -34,5 +43,9 @@ theorem po2_t_inv_satisfiability :
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall n:nat &   is_(pre_Capped(n), bool))  [PO 3, in 'Slice0' (corpus/Slice0.vdmsl) at line 15:11]
+  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+
+/- INEXPRESSIBLE IN A TOTAL LOGIC
+  (forall amount:real, months:nat1 &   is_(pre_Instalment(amount, months), bool))  [PO 4, in 'Slice0' (corpus/Slice0.vdmsl) at line 19:20]
   TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
 

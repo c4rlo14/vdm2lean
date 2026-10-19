@@ -14,4 +14,8 @@ functions
     Capped(n) == n < 100
     pre n < 50;
 
+    Instalment: real * nat1 -> real
+    Instalment(amount, months) == amount / months
+    pre amount > 0 and months > 0;
+
 end Slice0
