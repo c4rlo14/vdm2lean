@@ -6,4 +6,12 @@ types
     T = nat
     inv t == t < 100;
 
+functions
+    MySmall: nat -> bool
+    MySmall(n) == n < 100;
+
+    Capped: nat -> bool
+    Capped(n) == n < 100
+    pre n < 50;
+
 end Slice0
