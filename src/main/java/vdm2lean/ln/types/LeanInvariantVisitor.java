@@ -3,6 +3,7 @@ package vdm2lean.ln.types;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
 import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
+import com.fujitsu.vdmj.tc.types.TCSeq1Type;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.visitors.TCTypeVisitor;
 
@@ -28,6 +29,12 @@ public class LeanInvariantVisitor extends TCTypeVisitor<LeanExpr, String>
     public LeanExpr caseNaturalOneType(TCNaturalOneType node, String var)
     {
         return new LeanApp("Vdm.inv_nat1", new LeanVar(var));
+    }
+
+    @Override
+    public LeanExpr caseSeq1Type(TCSeq1Type node, String var)
+    {
+        return new LeanApp("Vdm.inv_seq1", new LeanVar(var));
     }
 
     @Override

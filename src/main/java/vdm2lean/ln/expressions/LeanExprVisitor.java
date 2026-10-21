@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.fujitsu.vdmj.tc.expressions.TCAndExpression;
 import com.fujitsu.vdmj.tc.expressions.TCBinaryExpression;
+import com.fujitsu.vdmj.tc.expressions.TCCardinalityExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivideExpression;
+import com.fujitsu.vdmj.tc.expressions.TCElementsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEqualsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEquivalentExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExistsExpression;
@@ -14,6 +16,7 @@ import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
 import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIntegerLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCLenExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotEqualExpression;
@@ -21,7 +24,9 @@ import com.fujitsu.vdmj.tc.expressions.TCNotExpression;
 import com.fujitsu.vdmj.tc.expressions.TCOrExpression;
 import com.fujitsu.vdmj.tc.expressions.TCPlusExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRealLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSeqEnumExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSubtractExpression;
+import com.fujitsu.vdmj.tc.expressions.TCTailExpression;
 import com.fujitsu.vdmj.tc.expressions.TCTimesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCUnaryExpression;
 import com.fujitsu.vdmj.tc.expressions.TCUnaryMinusExpression;
@@ -32,12 +37,14 @@ import com.fujitsu.vdmj.tc.patterns.TCIdentifierPattern;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleTypeBind;
 import com.fujitsu.vdmj.tc.types.TCType;
 
+import vdm2lean.lean.LeanApp;
 import vdm2lean.lean.LeanAscribe;
 import vdm2lean.lean.LeanBinary;
 import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanIntLit;
 import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanQuantifier;
+import vdm2lean.lean.LeanSeqLit;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnary;
@@ -318,5 +325,42 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
 
         problems.add(e);
         return e;
+    }
+
+    @Override
+    public LeanExpr caseLenExpression(TCLenExpression node, Object arg)
+    {
+        return new LeanApp("Vdm.len", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseCardinalityExpression(TCCardinalityExpression node, Object arg)
+    {
+        return new LeanApp("Vdm.card", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseElementsExpression(TCElementsExpression node, Object arg)
+    {
+        return new LeanApp("Vdm.elems", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseTailExpression(TCTailExpression node, Object arg)
+    {
+        return new LeanApp("Vdm.tl", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseSeqEnumExpression(TCSeqEnumExpression node, Object arg)
+    {
+        List<LeanExpr> members = new ArrayList<LeanExpr>();
+
+        for (TCExpression member: node.members)
+        {
+            members.add(member.apply(this, arg));
+        }
+
+        return new LeanSeqLit(members);
     }
 }

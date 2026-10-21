@@ -1,0 +1,38 @@
+package vdm2lean.lean;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class LeanSeqLit extends LeanExpr
+{
+    public final List<LeanExpr> members;
+    
+    public LeanSeqLit(List<LeanExpr> members)
+    {
+        this.members = new ArrayList<LeanExpr>(members);
+    }
+
+    @Override
+    public boolean compound()
+    {
+        return false;
+    }
+
+    @Override
+    public void print(StringBuilder sb, int level)
+    {
+        sb.append("[");
+
+        for (int i = 0; i < members.size(); i++)
+        {
+            if (i > 0)
+            {
+                sb.append(", ");
+            }
+
+            members.get(i).print(sb, level);
+        }
+
+        sb.append("]");
+    }
+}

@@ -8,12 +8,17 @@ import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
 import com.fujitsu.vdmj.tc.types.TCRationalType;
 import com.fujitsu.vdmj.tc.types.TCRealType;
+import com.fujitsu.vdmj.tc.types.TCSeqType;
+import com.fujitsu.vdmj.tc.types.TCSet1Type;
+import com.fujitsu.vdmj.tc.types.TCSetType;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.visitors.TCTypeVisitor;
 
 import vdm2lean.lean.LeanType;
+import vdm2lean.lean.LeanTypeApp;
 import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnsupportedType;
+import vdm2lean.lean.Unsupported;
 
 
 /**
@@ -24,6 +29,25 @@ import vdm2lean.lean.LeanUnsupportedType;
  */
 public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
 {
+    private LeanType collection(String head, TCType element, Object arg)
+    {
+        LeanType lean = element.apply(this, arg);
+
+        if (lean instanceof Unsupported)
+        {
+            return lean;
+        }
+
+        if (element.apply(new LeanInvariantVisitor(), "x") != null)
+        {
+            return new LeanUnsupportedType(
+                "element invariant of " + element, 
+            element + "  [" + element.location + "]");
+        }
+
+        return new LeanTypeApp(head, lean);
+    }
+
     // The whole integer chain lands on Int; nat and nat1 differ from int
     // only in the invariant the definition carries, not in the carrier.
     @Override
@@ -73,6 +97,24 @@ public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
     public LeanType caseNamedType(TCNamedType node, Object arg)
     {
         return new LeanTypeConst(node.typename.getName());
+    }
+
+    @Override
+    public LeanType caseSeqType(TCSeqType node, Object arg)
+    {
+        return collection("List", node.seqof, arg);
+    }
+
+    @Override
+    public LeanType caseSetType(TCSetType node, Object arg)
+    {
+        return collection("Finset", node.setof, arg);
+    }
+
+    @Override
+    public LeanType caseSet1Type(TCSet1Type node, Object arg)
+    {
+        return new LeanUnsupportedType("set1", node + "  [" + node.location + "]");
     }
 
     @Override
