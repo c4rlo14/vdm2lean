@@ -2,11 +2,19 @@
 
 import Vdm.Prelude
 
-/- NOT TRANSLATED: TCSeq1Type
-   AccountId = seq1 of (char)  [in 'Bank' (corpus/Bank.vdmsl) at line 7:5] -/
+-- AccountId = seq1 of (char)  [in 'Bank' (corpus/Bank.vdmsl) at line 7:5]
+abbrev AccountId := List Char
 
-/- NOT TRANSLATED: TCSeq1Type
-   CardNumber = seq1 of (char)  [in 'Bank' (corpus/Bank.vdmsl) at line 8:5] -/
+@[vdm]
+def inv_AccountId (t : AccountId) : Prop :=
+  Vdm.inv_seq1 t
+
+-- CardNumber = seq1 of (char)  [in 'Bank' (corpus/Bank.vdmsl) at line 8:5]
+abbrev CardNumber := List Char
+
+@[vdm]
+def inv_CardNumber (t : CardNumber) : Prop :=
+  Vdm.inv_seq1 t
 
 /- NOT TRANSLATED: TCUnionType
    CardStatus = (<ACTIVE> | <BLOCKED> | <EXPIRED>)  [in 'Bank' (corpus/Bank.vdmsl) at line 9:5] -/
@@ -14,17 +22,38 @@ import Vdm.Prelude
 /- NOT TRANSLATED: TCOptionalType
    Overdraft = [real]  [in 'Bank' (corpus/Bank.vdmsl) at line 10:5] -/
 
-/- NOT TRANSLATED: TCRecordType type definition
-   Account = compose Account of fullName:seq1 of (char), balance:real, cards:set of (CardNumber) end 	inv a == ((a.balance) >= -1000)  [in 'Bank' (corpus/Bank.vdmsl) at line 12:5] -/
+-- Account = compose Account of fullName:seq1 of (char), balance:real, cards:set of (CardNumber) end 	inv a == ((a.balance) >= -1000)  [in 'Bank' (corpus/Bank.vdmsl) at line 12:5]
+structure Account where
+  fullName : List Char
+  balance : Rat
+  cards : Finset CardNumber
 
-/- NOT TRANSLATED: TCRecordType type definition
-   Card = compose Card of number:CardNumber, ownerId:AccountId, status:CardStatus end  [in 'Bank' (corpus/Bank.vdmsl) at line 18:5] -/
+@[vdm]
+def inv_Account (a : Account) : Prop :=
+  (Vdm.inv_seq1 a.fullName) ∧ ((∀ cards1 ∈ a.cards, inv_CardNumber cards1) ∧ (a.balance ≥ (-1000)))
+
+-- Card = compose Card of number:CardNumber, ownerId:AccountId, status:CardStatus end  [in 'Bank' (corpus/Bank.vdmsl) at line 18:5]
+structure Card where
+  number : CardNumber
+  ownerId : AccountId
+  status : CardStatus
+
+@[vdm]
+def inv_Card (t : Card) : Prop :=
+  (inv_CardNumber t.number) ∧ ((inv_AccountId t.ownerId) ∧ (inv_CardStatus t.status))
 
 /- NOT TRANSLATED: TCMapType
    Ledger = map (AccountId) to (Account)  [in 'Bank' (corpus/Bank.vdmsl) at line 23:5] -/
 
-/- NOT TRANSLATED: TCRecordType type definition
-   SummaryRow = compose SummaryRow of name:seq1 of (char), balance:real, cardsHeld:nat end  [in 'Bank' (corpus/Bank.vdmsl) at line 25:5] -/
+-- SummaryRow = compose SummaryRow of name:seq1 of (char), balance:real, cardsHeld:nat end  [in 'Bank' (corpus/Bank.vdmsl) at line 25:5]
+structure SummaryRow where
+  name : List Char
+  balance : Rat
+  cardsHeld : Int
+
+@[vdm]
+def inv_SummaryRow (t : SummaryRow) : Prop :=
+  (Vdm.inv_seq1 t.name) ∧ (Vdm.inv_nat t.cardsHeld)
 
 @[vdm]
 def pre_Instalment (amount : Rat) (months : Int) : Prop :=
@@ -38,27 +67,55 @@ def Instalment (amount : Rat) (months : Int) : Rat :=
 /- NOT TRANSLATED: pre clause: binary operator in set
    BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
 
-/- NOT TRANSLATED: body: TCFieldExpression
+/- NOT TRANSLATED: body: TCApplyExpression
    BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
 
 -- BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5]
 def BalanceOf (ledger : Ledger) (id : AccountId) : Rat :=
   sorry
 
-/- NOT TRANSLATED: parameter a: TCRecordType
+@[vdm]
+def pre_Debit (a : Account) (amount : Rat) : Prop :=
+  (amount > 0) ∧ ((a.balance - amount) ≥ (-1000))
+
+/- NOT TRANSLATED: body: TCMuExpression
    Debit: Account * real -> Account 	Debit(a, amount) == mu(a, balance |-> ((a.balance) - amount)) 	pre ((amount > 0) and (((a.balance) - amount) >= -1000))  [in 'Bank' (corpus/Bank.vdmsl) at line 43:5] -/
 
-/- NOT TRANSLATED: parameter a: TCRecordType
+-- Debit: Account * real -> Account 	Debit(a, amount) == mu(a, balance |-> ((a.balance) - amount)) 	pre ((amount > 0) and (((a.balance) - amount) >= -1000))  [in 'Bank' (corpus/Bank.vdmsl) at line 43:5]
+def Debit (a : Account) (amount : Rat) : Account :=
+  sorry
+
+@[vdm]
+def pre_Deposit (a : Account) (amount : Rat) : Prop :=
+  amount > 0
+
+/- NOT TRANSLATED: body: TCMuExpression
    Deposit: Account * real -> Account 	Deposit(a, amount) == mu(a, balance |-> ((a.balance) + amount)) 	pre (amount > 0) 	post ((RESULT.balance) > (a.balance))  [in 'Bank' (corpus/Bank.vdmsl) at line 49:5] -/
+
+-- Deposit: Account * real -> Account 	Deposit(a, amount) == mu(a, balance |-> ((a.balance) + amount)) 	pre (amount > 0) 	post ((RESULT.balance) > (a.balance))  [in 'Bank' (corpus/Bank.vdmsl) at line 49:5]
+def Deposit (a : Account) (amount : Rat) : Account :=
+  sorry
+
+@[vdm]
+def post_Deposit (a : Account) (amount : Rat) (RESULT : Account) : Prop :=
+  RESULT.balance > a.balance
 
 /- NOT TRANSLATED: recursive function TotalBalance
    TotalBalance: seq of (Account) -> real 	TotalBalance(accounts) == (if (accounts = []) then 0 else (((hd accounts).balance) + TotalBalance((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 55:5] -/
 
-/- NOT TRANSLATED: result type: TCSetType
+/- NOT TRANSLATED: body: TCSetCompExpression
    Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5] -/
 
-/- NOT TRANSLATED: parameter c: TCRecordType
+-- Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5]
+def Overdrawn (ledger : Ledger) : Finset AccountId :=
+  sorry
+
+/- NOT TRANSLATED: body: binary operator in set
    ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
+
+-- ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5]
+def ValidCard (c : Card) (ledger : Ledger) : Prop :=
+  sorry
 
 /- NOT TRANSLATED: body: TCCasesExpression
    Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5] -/
@@ -74,11 +131,21 @@ def Fee (s : CardStatus) : Rat :=
 def LimitOf (o : Overdraft) : Rat :=
   sorry
 
-/- NOT TRANSLATED: parameter a: TCRecordType
-   NameLength: Account -> nat1 	NameLength(a) == (len (a.fullName))  [in 'Bank' (corpus/Bank.vdmsl) at line 83:5] -/
+-- NameLength: Account -> nat1 	NameLength(a) == (len (a.fullName))  [in 'Bank' (corpus/Bank.vdmsl) at line 83:5]
+@[vdm]
+def NameLength (a : Account) : Int :=
+  Vdm.len a.fullName
 
-/- NOT TRANSLATED: parameter accounts: TCSeqType
+@[vdm]
+def pre_AverageBalance (accounts : List Account) : Prop :=
+  accounts ≠ []
+
+/- NOT TRANSLATED: body: TCApplyExpression
    AverageBalance: seq of (Account) -> real 	AverageBalance(accounts) == (TotalBalance(accounts) / (len accounts)) 	pre (accounts <> [])  [in 'Bank' (corpus/Bank.vdmsl) at line 86:5] -/
+
+-- AverageBalance: seq of (Account) -> real 	AverageBalance(accounts) == (TotalBalance(accounts) / (len accounts)) 	pre (accounts <> [])  [in 'Bank' (corpus/Bank.vdmsl) at line 86:5]
+def AverageBalance (accounts : List Account) : Rat :=
+  sorry
 
 @[vdm]
 def pre_CardShare (held : Int) (total : Int) : Prop :=
@@ -129,8 +196,10 @@ def post_Rounded (x : Rat) (r : Int) : Prop :=
   (forall a:Account! &   is_(inv_Account(a), bool))  [PO 1, in 'Bank' (corpus/Bank.vdmsl) at line 16:9]
   TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
 
-/- NOT TRANSLATED: TCFieldExpression
-   exists a : Account & ((a.balance) >= -1000)  [PO 2, in 'Bank' (corpus/Bank.vdmsl) at line 16:9] -/
+-- exists a : Account & ((a.balance) >= -1000)  [PO 2, in 'Bank' (corpus/Bank.vdmsl) at line 16:9]
+theorem po2_account_inv_satisfiability :
+  ∃ a : Account, (inv_Account a) ∧ (a.balance ≥ (-1000)) := by
+  sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall amount:real, months:nat &   is_(pre_Instalment(amount, months), bool))  [PO 3, in 'Bank' (corpus/Bank.vdmsl) at line 35:20]

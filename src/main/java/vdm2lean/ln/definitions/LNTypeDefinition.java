@@ -6,7 +6,9 @@ import java.util.List;
 import com.fujitsu.vdmj.tc.definitions.TCTypeDefinition;
 import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.patterns.TCIdentifierPattern;
+import com.fujitsu.vdmj.tc.types.TCField;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
+import com.fujitsu.vdmj.tc.types.TCRecordType;
 
 import vdm2lean.lean.LeanAbbrev;
 import vdm2lean.lean.LeanBinary;
@@ -14,12 +16,17 @@ import vdm2lean.lean.LeanBinder;
 import vdm2lean.lean.LeanDecl;
 import vdm2lean.lean.LeanDef;
 import vdm2lean.lean.LeanExpr;
+import vdm2lean.lean.LeanField;
+import vdm2lean.lean.LeanName;
+import vdm2lean.lean.LeanStructure;
 import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnsupportedDecl;
+import vdm2lean.lean.LeanVar;
 import vdm2lean.lean.Unsupported;
 import vdm2lean.ln.expressions.LeanExprVisitor;
+import vdm2lean.ln.types.InvariantSubject;
 import vdm2lean.ln.types.LeanInvariantVisitor;
 import vdm2lean.ln.types.LeanTypeVisitor;
 
@@ -37,88 +44,162 @@ public class LNTypeDefinition extends LNDefinition
     @Override
     public List<LeanDecl> toLean()
     {
+        if (vdm.type instanceof TCNamedType)
+        {
+            return synonym((TCNamedType)vdm.type);
+        }
+
+        if (vdm.type instanceof TCRecordType)
+        {
+            return record((TCRecordType)vdm.type);
+        }
+
         List<LeanDecl> result = new ArrayList<LeanDecl>();
 
-        if (!(vdm.type instanceof TCNamedType))
+        result.add(new LeanUnsupportedDecl(
+            vdm.type.getClass().getSimpleName() + " type definition", source()));
+
+        return result;
+    }
+
+    private List<LeanDecl> synonym(TCNamedType named)
+    {
+        List<LeanDecl> result = new ArrayList<LeanDecl>();
+        String typeName = LeanName.of(name.getName());
+        LeanType carrier = named.type.apply(new LeanTypeVisitor(), null);
+
+        if (carrier instanceof Unsupported)
         {
-            result.add(new LeanUnsupportedDecl(
-                vdm.type.getClass().getSimpleName() + " type definition", source()));
+            result.add(new LeanUnsupportedDecl(((Unsupported)carrier).reason(), source()));
 
             return result;
         }
 
-        TCNamedType named = (TCNamedType)vdm.type;
-        String typeName = name.toString();
-        LeanType body = named.type.apply(new LeanTypeVisitor(), null);
+        result.add(new LeanAbbrev(typeName, carrier, source()));
 
-        if (body instanceof Unsupported)
+        String var = invariantVariable();
+        List<LeanExpr> induced = new ArrayList<LeanExpr>();
+        LeanExpr carrierInv = named.type.apply(new LeanInvariantVisitor(), new InvariantSubject(var));
+
+        if (carrierInv != null)
         {
-            result.add(new LeanUnsupportedDecl(((Unsupported)body).reason(), source()));
-            
-            return result;
+            induced.add(carrierInv);
         }
 
-        result.add(new LeanAbbrev(name.toString(), body, source()));
+        emitInvariant(result, typeName, var, induced);
 
-        String var = "t";
-        LeanExpr declared = null;
-        boolean invBroken = false;
+        return result;
+    }
 
-        if(vdm.invExpression != null)
+    private List<LeanDecl> record(TCRecordType rec)
+    {
+        List<LeanDecl> result = new ArrayList<LeanDecl>();
+        String typeName = LeanName.of(name.getName());
+        String var = invariantVariable();
+
+        List<LeanStructure.Field> fields = new ArrayList<LeanStructure.Field>();
+        List<LeanExpr> induced = new ArrayList<LeanExpr>();
+
+        for (TCField field: rec.fields)
         {
-            if(vdm.invPattern instanceof TCIdentifierPattern)
+            LeanType ftype = field.type.apply(new LeanTypeVisitor(), null);
+
+            if (ftype instanceof Unsupported)
             {
-                var = ((TCIdentifierPattern)vdm.invPattern).name.getName();
+                result.add(new LeanUnsupportedDecl(
+                    "field " + field.tag + ": " + ((Unsupported)ftype).reason(), source()));
 
-                LeanExprVisitor ev = new LeanExprVisitor();
-                declared = vdm.invExpression.apply(ev, null);
-
-                if (!ev.problems.isEmpty())
-                {
-                    result.add(new LeanUnsupportedDecl(
-                        "inv clause: " + ev.problems.get(0).reason(), source()));
-                    invBroken = true;
-                }
+                return result;
             }
-            else
+
+            String fname = LeanName.of(field.tag);
+            fields.add(new LeanStructure.Field(fname, ftype));
+
+            LeanExpr fieldInv = field.type.apply(new LeanInvariantVisitor(),
+                new InvariantSubject(
+                    new LeanField(new LeanVar(var), fname),
+                    fname
+                ));
+
+            if (fieldInv != null)
+            {
+                induced.add(fieldInv);
+            }
+        }
+
+        result.add(new LeanStructure(typeName, fields, source()));
+        emitInvariant(result, typeName, var, induced);
+
+        return result;
+    }
+
+    private String invariantVariable()
+    {
+        if (vdm.invExpression != null && vdm.invPattern instanceof TCIdentifierPattern)
+        {
+            return LeanName.of(((TCIdentifierPattern)vdm.invPattern).name.getName());
+        }
+
+        return "t";
+    }
+
+    private void emitInvariant(List<LeanDecl> result, String typeName, String var, List<LeanExpr> induced)
+    {
+        LeanExpr declared = null;
+
+        if (vdm.invExpression != null)
+        {
+            if (!(vdm.invPattern instanceof TCIdentifierPattern))
             {
                 result.add(new LeanUnsupportedDecl(
                     "inv pattern: " + vdm.invPattern.getClass().getSimpleName(), source()));
-                invBroken = true;
+
+                return;
+            }
+
+            LeanExprVisitor ev = new LeanExprVisitor();
+            declared = vdm.invExpression.apply(ev, null);
+
+            if (!ev.problems.isEmpty())
+            {
+                result.add(new LeanUnsupportedDecl(
+                    "inv clause: " + ev.problems.get(0).reason(), source()));
+
+                return;
             }
         }
 
-        if (!invBroken)
+        List<LeanExpr> conjuncts = new ArrayList<LeanExpr>(induced);
+
+        if (declared != null)
         {
-            LeanExpr induced = named.type.apply(new LeanInvariantVisitor(), var);
-            LeanExpr invBody;
-
-            if (induced == null && declared == null)
-            {
-                invBody = new LeanTrue();
-            }
-            else if (declared == null)
-            {
-                invBody = induced;
-            }
-            else if (induced == null)
-            {
-                invBody = declared;
-            }
-            else
-            {
-                invBody = new LeanBinary("\u2227", induced, declared);
-            }
-
-            LeanDef inv = new LeanDef(
-                "inv_" + typeName, new LeanTypeConst("Prop"), invBody, null);
-
-            inv.attributes.add("vdm");
-            inv.params.add(new LeanBinder(var, new LeanTypeConst(typeName)));
-            result.add(inv);
+            conjuncts.add(declared);
         }
 
-        return result;
+        LeanExpr body;
+
+        if (conjuncts.isEmpty())
+        {
+            body = new LeanTrue();
+        }
+        else
+        {
+            body = conjuncts.get(conjuncts.size() - 1);
+
+            for (int i = conjuncts.size() - 2; i >= 0; i--)
+            {
+                body = new LeanBinary("\u2227", conjuncts.get(i), body);
+            }
+        }
+
+        LeanDef inv = new LeanDef(
+            "inv_" + typeName, new LeanTypeConst("Prop"), body, null);
+
+        inv.attributes.add("vdm");
+        inv.params.add(new LeanBinder(var, new LeanTypeConst(typeName)));
+        result.add(inv);
+
+        return;
     }
 
     private String source()

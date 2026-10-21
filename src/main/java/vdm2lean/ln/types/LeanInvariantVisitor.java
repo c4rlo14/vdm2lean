@@ -3,6 +3,7 @@ package vdm2lean.ln.types;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
 import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
+import com.fujitsu.vdmj.tc.types.TCRecordType;
 import com.fujitsu.vdmj.tc.types.TCSeq1Type;
 import com.fujitsu.vdmj.tc.types.TCSeqType;
 import com.fujitsu.vdmj.tc.types.TCSetType;
@@ -13,7 +14,6 @@ import vdm2lean.lean.LeanApp;
 import vdm2lean.lean.LeanBinary;
 import vdm2lean.lean.LeanBoundedQuantifier;
 import vdm2lean.lean.LeanExpr;
-import vdm2lean.lean.LeanVar;
 
 
 /**
@@ -21,41 +21,41 @@ import vdm2lean.lean.LeanVar;
  * declared inv clause. The visitor arguement is the name of the variable being
  * constrained; the result is null when the type induces nothing.
  */
-public class LeanInvariantVisitor extends TCTypeVisitor<LeanExpr, String>
+public class LeanInvariantVisitor extends TCTypeVisitor<LeanExpr, InvariantSubject>
 {
-    private LeanExpr elementInvariant(TCType element, String var)
+    private LeanExpr elementInvariant(TCType element, InvariantSubject subject)
     {
-        String bound = var + "1";
+        InvariantSubject bound = subject.element();
         LeanExpr inner = element.apply(this, bound);
 
         return inner == null
             ? null
-            : new LeanBoundedQuantifier("\u2200", bound, new LeanVar(var), inner);
+            : new LeanBoundedQuantifier("\u2200", bound.stem, subject.term, inner);
     }
 
     @Override
-    public LeanExpr caseNaturalType(TCNaturalType node, String var)
+    public LeanExpr caseNaturalType(TCNaturalType node, InvariantSubject subject)
     {
-        return new LeanApp("Vdm.inv_nat", new LeanVar(var));
+        return new LeanApp("Vdm.inv_nat", subject.term);
     }
 
     @Override
-    public LeanExpr caseNaturalOneType(TCNaturalOneType node, String var)
+    public LeanExpr caseNaturalOneType(TCNaturalOneType node, InvariantSubject subject)
     {
-        return new LeanApp("Vdm.inv_nat1", new LeanVar(var));
+        return new LeanApp("Vdm.inv_nat1", subject.term);
     }
 
     @Override
-    public LeanExpr caseSeqType(TCSeqType node, String var)
+    public LeanExpr caseSeqType(TCSeqType node, InvariantSubject subject)
     {
-        return elementInvariant(node.seqof, var);
+        return elementInvariant(node.seqof, subject);
     }
 
     @Override
-    public LeanExpr caseSeq1Type(TCSeq1Type node, String var)
+    public LeanExpr caseSeq1Type(TCSeq1Type node, InvariantSubject subject)
     {
-        LeanExpr nonEmpty = new LeanApp("Vdm.inv_seq1", new LeanVar(var));
-        LeanExpr elements = elementInvariant(node.seqof, var);
+        LeanExpr nonEmpty = new LeanApp("Vdm.inv_seq1", subject.term);
+        LeanExpr elements = elementInvariant(node.seqof, subject);
 
         return elements == null
             ? nonEmpty
@@ -63,19 +63,25 @@ public class LeanInvariantVisitor extends TCTypeVisitor<LeanExpr, String>
     }
 
     @Override
-    public LeanExpr caseSetType(TCSetType node, String var)
+    public LeanExpr caseSetType(TCSetType node, InvariantSubject subject)
     {
-        return elementInvariant(node.setof, var);
+        return elementInvariant(node.setof, subject);
     }
 
     @Override
-    public LeanExpr caseNamedType(TCNamedType node, String var)
+    public LeanExpr caseNamedType(TCNamedType node, InvariantSubject subject)
     {
-        return new LeanApp("inv_" + node.typename.getName(), new LeanVar(var));
+        return new LeanApp("inv_" + node.typename.getName(), subject.term);
     }
 
     @Override
-    public LeanExpr caseType(TCType node, String var)
+    public LeanExpr caseRecordType(TCRecordType node, InvariantSubject subject)
+    {
+        return new LeanApp("inv_" + node.name.getName(), subject.term);
+    }
+
+    @Override
+    public LeanExpr caseType(TCType node, InvariantSubject subject)
     {
         return null; // no induced invariant
     }

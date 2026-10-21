@@ -8,12 +8,14 @@ import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
 import com.fujitsu.vdmj.tc.types.TCRationalType;
 import com.fujitsu.vdmj.tc.types.TCRealType;
+import com.fujitsu.vdmj.tc.types.TCRecordType;
 import com.fujitsu.vdmj.tc.types.TCSeqType;
 import com.fujitsu.vdmj.tc.types.TCSet1Type;
 import com.fujitsu.vdmj.tc.types.TCSetType;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.visitors.TCTypeVisitor;
 
+import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanTypeApp;
 import vdm2lean.lean.LeanTypeConst;
@@ -108,6 +110,12 @@ public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
     public LeanType caseSet1Type(TCSet1Type node, Object arg)
     {
         return new LeanUnsupportedType("set1", node + "  [" + node.location + "]");
+    }
+
+    @Override
+    public LeanType caseRecordType(TCRecordType node, Object arg)
+    {
+        return new LeanTypeConst(LeanName.of(node.name.getName()));
     }
 
     @Override

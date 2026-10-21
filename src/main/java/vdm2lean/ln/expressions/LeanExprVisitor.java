@@ -12,6 +12,7 @@ import com.fujitsu.vdmj.tc.expressions.TCEqualsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEquivalentExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExistsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
+import com.fujitsu.vdmj.tc.expressions.TCFieldExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
 import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
@@ -41,6 +42,7 @@ import vdm2lean.lean.LeanApp;
 import vdm2lean.lean.LeanAscribe;
 import vdm2lean.lean.LeanBinary;
 import vdm2lean.lean.LeanExpr;
+import vdm2lean.lean.LeanField;
 import vdm2lean.lean.LeanIntLit;
 import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanQuantifier;
@@ -51,6 +53,7 @@ import vdm2lean.lean.LeanUnary;
 import vdm2lean.lean.LeanUnsupportedExpr;
 import vdm2lean.lean.LeanVar;
 import vdm2lean.lean.Unsupported;
+import vdm2lean.ln.types.InvariantSubject;
 import vdm2lean.ln.types.LeanInvariantVisitor;
 import vdm2lean.ln.types.LeanTypeVisitor;
 
@@ -101,7 +104,7 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
 
         LeanType to = new LeanTypeConst(wantRat ? "Rat" : "Int");
 
-        if (lean.compound())
+        if (!isAtomic(e))
         {
             LeanType from = new LeanTypeConst(wantRat ? "Int" : "Rat");
 
@@ -109,6 +112,13 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return new LeanAscribe(lean, to);
+    }
+
+    private boolean isAtomic(TCExpression e)
+    {
+        return isLiteral(e)
+            || e instanceof TCVariableExpression
+            || e instanceof TCFieldExpression;
     }
 
     private boolean isRational(TCType type)
@@ -128,6 +138,16 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
 
     private boolean isLiteral(TCExpression e)
     {
+        if (e instanceof TCUnaryMinusExpression)
+        {
+            return isLiteral(((TCUnaryMinusExpression)e).exp);
+        }
+
+        if (e instanceof TCUnaryPlusExpression)
+        {
+            return isLiteral(((TCUnaryPlusExpression)e).exp);
+        }
+
         return e instanceof TCIntegerLiteralExpression
             || e instanceof TCRealLiteralExpression;
     }
@@ -302,7 +322,7 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
 
         String var = ((TCIdentifierPattern)bind.plist.get(0)).name.getName();
         LeanType carrier = bind.type.apply(new LeanTypeVisitor(), null);
-        LeanExpr guard = bind.type.apply(new LeanInvariantVisitor(), var);
+        LeanExpr guard = bind.type.apply(new LeanInvariantVisitor(), new InvariantSubject(var));
         LeanExpr pred = node.predicate.apply(this, arg);
 
         LeanExpr body = guard == null
@@ -362,5 +382,12 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return new LeanSeqLit(members);
+    }
+
+    @Override
+    public LeanExpr caseFieldExpression(TCFieldExpression node, Object arg)
+    {
+        return new LeanField(node.object.apply(this, arg),
+            LeanName.of(node.field.getName()));
     }
 }
