@@ -25,6 +25,7 @@ structure Account where
 @[vdm]
 def inv_Account (a : Account) : Prop :=
   Vdm.inv_seq1 a.fullName ∧ a.balance ≥ -1000
+  ∧ ∀ c ∈ a.cards, inv_CardNumber c
 
 -- Bank.vdmsl : Card
 structure Card where
@@ -129,9 +130,12 @@ def Debit (a : Account) (amount : Rat) : Account :=
 theorem po8_Debit_subtype (a : Account) (amount : Rat) :
   inv_Account a → pre_Debit a amount → inv_Account (Debit a amount) := by
   intro ha hpre
-  refine ⟨?_, ?_⟩
-  · simpa [vdm] using ha.1
-  · simpa [vdm] using hpre.2
+  obtain ⟨hname, hbal, hcards⟩ := ha
+  obtain ⟨hpos, hfloor⟩ := hpre
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [vdm] using hname
+  · simpa [vdm] using hfloor
+  · simpa [vdm] using hcards
 
 -- Bank.vdmsl : Ledger
 abbrev Ledger := Vdm.VMap AccountId Account
@@ -222,11 +226,12 @@ theorem po10_Deposit_post (a : Account) (amount : Rat) :
 theorem po12_Deposit_subtype (a : Account) (amount : Rat) :
   inv_Account a → pre_Deposit a amount → inv_Account (Deposit a amount) := by
   intro ha hpre
+  obtain ⟨hname, hbal, hcards⟩ := ha
   have h : amount > 0 := hpre
-  have hb := ha.2
-  refine ⟨?_, ?_⟩
-  · simpa [vdm] using ha.1
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [vdm] using hname
   · simp only [vdm]; linarith
+  · simpa [vdm] using hcards
 
 -- PO 19 : Absorbed
 theorem po19_Fee_casesExhaustive (s : CardStatus) :

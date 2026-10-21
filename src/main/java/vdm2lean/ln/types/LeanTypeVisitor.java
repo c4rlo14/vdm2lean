@@ -38,13 +38,6 @@ public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
             return lean;
         }
 
-        if (element.apply(new LeanInvariantVisitor(), "x") != null)
-        {
-            return new LeanUnsupportedType(
-                "element invariant of " + element, 
-            element + "  [" + element.location + "]");
-        }
-
         return new LeanTypeApp(head, lean);
     }
 

@@ -7,6 +7,8 @@ types
     inv t == t < 100;
 
     Name = seq1 of char;
+    Tags = set of nat;
+    Scores = seq1 of nat;
 
 functions
     MySmall: nat -> bool
