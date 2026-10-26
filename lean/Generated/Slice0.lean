@@ -65,18 +65,18 @@ def Letters (s : Finset Char) : Int :=
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall t:T! &   is_(inv_T(t), bool))  [PO 1, in 'Slice0' (corpus/Slice0.vdmsl) at line 7:9]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
 -- exists t : nat & (t < 100)  [PO 2, in 'Slice0' (corpus/Slice0.vdmsl) at line 7:9]
-theorem po2_t_inv_satisfiability :
+theorem po2_T_inv_satisfiability :
   ∃ t : Int, (Vdm.inv_nat t) ∧ (t < 100) := by
   sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall n:nat &   is_(pre_Capped(n), bool))  [PO 3, in 'Slice0' (corpus/Slice0.vdmsl) at line 19:11]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall amount:real, months:nat1 &   is_(pre_Instalment(amount, months), bool))  [PO 4, in 'Slice0' (corpus/Slice0.vdmsl) at line 23:20]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 

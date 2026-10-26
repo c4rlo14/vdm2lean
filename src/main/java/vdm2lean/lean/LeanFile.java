@@ -66,4 +66,19 @@ public class LeanFile extends LeanNode
 
         return result;
     }
+
+    public List<Absorbed> absorbed()
+    {
+        List<Absorbed> result = new ArrayList<Absorbed>();
+
+        for (LeanDecl d: decls)
+        {
+            if (d instanceof Absorbed)
+            {
+                result.add((Absorbed)d);
+            }
+        }
+
+        return result;
+    }
 }

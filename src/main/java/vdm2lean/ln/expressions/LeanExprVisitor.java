@@ -13,10 +13,12 @@ import com.fujitsu.vdmj.tc.expressions.TCEquivalentExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExistsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
 import com.fujitsu.vdmj.tc.expressions.TCFieldExpression;
+import com.fujitsu.vdmj.tc.expressions.TCForAllExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
 import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIntegerLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCIsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLenExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessExpression;
@@ -34,25 +36,31 @@ import com.fujitsu.vdmj.tc.expressions.TCUnaryMinusExpression;
 import com.fujitsu.vdmj.tc.expressions.TCUnaryPlusExpression;
 import com.fujitsu.vdmj.tc.expressions.TCVariableExpression;
 import com.fujitsu.vdmj.tc.expressions.visitors.TCExpressionVisitor;
-import com.fujitsu.vdmj.tc.patterns.TCIdentifierPattern;
+import com.fujitsu.vdmj.tc.patterns.TCMultipleBind;
+import com.fujitsu.vdmj.tc.patterns.TCMultipleBindList;
+import com.fujitsu.vdmj.tc.patterns.TCMultipleSetBind;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleTypeBind;
+import com.fujitsu.vdmj.tc.patterns.TCPattern;
 import com.fujitsu.vdmj.tc.types.TCType;
 
 import vdm2lean.lean.LeanApp;
 import vdm2lean.lean.LeanAscribe;
 import vdm2lean.lean.LeanBinary;
+import vdm2lean.lean.LeanBoundedQuantifier;
 import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanField;
 import vdm2lean.lean.LeanIntLit;
 import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanQuantifier;
 import vdm2lean.lean.LeanSeqLit;
+import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnary;
 import vdm2lean.lean.LeanUnsupportedExpr;
 import vdm2lean.lean.LeanVar;
 import vdm2lean.lean.Unsupported;
+import vdm2lean.ln.patterns.LeanPatternVisitor;
 import vdm2lean.ln.types.InvariantSubject;
 import vdm2lean.ln.types.LeanInvariantVisitor;
 import vdm2lean.ln.types.LeanTypeVisitor;
@@ -169,6 +177,63 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     private boolean isProp(TCType type)
     {
         return "Prop".equals(type.apply(new LeanTypeVisitor(), null).toString());
+    }
+
+    private LeanExpr quantified(String symbol, String combinator, TCMultipleBindList bindList, TCExpression predicate, TCExpression node, Object arg)
+    {
+        LeanExpr body = predicate.apply(this, arg);
+
+        for (int b = bindList.size() - 1; b >= 0; b--)
+        {
+            TCMultipleBind bind = bindList.get(b);
+
+            for (int p = bind.plist.size() - 1; p >= 0; p--)
+            {
+                TCPattern pattern = bind.plist.get(p);
+                String var = pattern.apply(new LeanPatternVisitor(), null);
+
+                if (var == null)
+                {
+                    return unsupported("bind pattern "
+                        + pattern.getClass().getSimpleName(), node);
+                }
+
+                body = quantifyOne(symbol, combinator, var, bind, body, node, arg);
+
+                if (body instanceof Unsupported)
+                {
+                    return body;
+                }
+            }
+        }
+
+        return body;
+    }
+
+    private LeanExpr quantifyOne(String symbol, String combinator, String var, TCMultipleBind bind, LeanExpr body, TCExpression node, Object arg)
+    {
+        if (bind instanceof TCMultipleTypeBind)
+        {
+            TCMultipleTypeBind typeBind = (TCMultipleTypeBind)bind;
+            LeanType carrier = typeBind.type.apply(new LeanTypeVisitor(), null);
+
+            if (carrier instanceof Unsupported)
+            {
+                return unsupported("bind carrier: "
+                    + ((Unsupported)carrier).reason(), node);
+            }
+
+            LeanExpr guard = typeBind.type.apply(new LeanInvariantVisitor(), new InvariantSubject(var));
+
+            return new LeanQuantifier(symbol, var, carrier, guard == null ? body : new LeanBinary(combinator, guard, body));
+        }
+
+        if (bind instanceof TCMultipleSetBind)
+        {
+            return new LeanBoundedQuantifier(symbol, var, ((TCMultipleSetBind)bind).set.apply(this, arg), body);
+        }
+
+        return unsupported("bind: " + bind.getClass().getSimpleName(), node);
     }
 
     @Override
@@ -306,30 +371,15 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     }
 
     @Override
+    public LeanExpr caseForAllExpression(TCForAllExpression node, Object arg)
+    {
+        return quantified("\u2200", "\u2192", node.bindList, node.predicate, node, arg);
+    }
+
+    @Override
     public LeanExpr caseExistsExpression(TCExistsExpression node, Object arg)
     {
-        if (node.bindList.size() != 1 || !(node.bindList.get(0) instanceof TCMultipleTypeBind))
-        {
-            return unsupported("exists over " + node.bindList.size() + " bind(s)", node);
-        }
-
-        TCMultipleTypeBind bind = (TCMultipleTypeBind)node.bindList.get(0);
-
-        if (bind.plist.size() != 1 || !(bind.plist.get(0) instanceof TCIdentifierPattern))
-        {
-            return unsupported("exists bind pattern", node);
-        }
-
-        String var = ((TCIdentifierPattern)bind.plist.get(0)).name.getName();
-        LeanType carrier = bind.type.apply(new LeanTypeVisitor(), null);
-        LeanExpr guard = bind.type.apply(new LeanInvariantVisitor(), new InvariantSubject(var));
-        LeanExpr pred = node.predicate.apply(this, arg);
-
-        LeanExpr body = guard == null
-            ? pred
-            : new LeanBinary("\u2227", guard, pred);
-
-        return new LeanQuantifier("\u2203", var, carrier, body);
+        return quantified("\u2203", "\u2227", node.bindList, node.predicate, node, arg);
     }
 
     @Override
@@ -389,5 +439,35 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     {
         return new LeanField(node.object.apply(this, arg),
             LeanName.of(node.field.getName()));
+    }
+
+    @Override
+    public LeanExpr caseIsExpression(TCIsExpression node, Object arg)
+    {
+        if (node.basictype == null || !node.basictype.isNumeric(node.location))
+        {
+            return unsupported("is_ against"
+                + (node.typename == null ? node.basictype : node.typename), node);
+        }
+
+        TCType tested = node.test.getType();
+
+        if (!tested.isNumeric(tested.location)
+            || isRational(node.basictype) != isRational(tested))
+        {
+            return unsupported("is_ across carriers: " + tested
+                + " against " + node.basictype, node);
+        }
+
+        LeanExpr value = node.test.apply(this, arg);
+
+        if (value instanceof Unsupported)
+        {
+            return value;
+        }
+
+        LeanExpr inv = node.basictype.apply(new LeanInvariantVisitor(), new InvariantSubject(value, "x"));
+
+        return inv == null ? new LeanTrue() : inv;
     }
 }

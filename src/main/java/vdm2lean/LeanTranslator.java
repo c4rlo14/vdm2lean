@@ -11,6 +11,7 @@ import com.fujitsu.vdmj.pog.ProofObligation;
 import com.fujitsu.vdmj.pog.ProofObligationList;
 import com.fujitsu.vdmj.tc.modules.TCModuleList;
 
+import vdm2lean.lean.Absorbed;
 import vdm2lean.lean.Inexpressible;
 import vdm2lean.lean.LeanFile;
 import vdm2lean.lean.Unsupported;
@@ -29,6 +30,9 @@ public class LeanTranslator
 
 	/** Everything that has no Lean counterpart by construction, across all modules. */
 	public final List<Inexpressible> inexpressible = new ArrayList<Inexpressible>();
+
+	/** Everything that Lean's own checker requires somewhere else. */
+	public final List<Absorbed> absorbed = new ArrayList<Absorbed>();
 
 	/**
 	 * Translate every module in the list, writing one .lean file per module into outdir,
@@ -92,6 +96,12 @@ public class LeanTranslator
 			for (Inexpressible i: lean.inexpressible())
 			{
 				sb.append("  INEXPRESSIBLE: ").append(i.reason())
+				  .append("\n    ").append(i.vdmSource()).append("\n");
+			}
+
+			for (Absorbed i: lean.absorbed())
+			{
+				sb.append("  ABSORBED: ").append(i.reason())
 				  .append("\n    ").append(i.vdmSource()).append("\n");
 			}
 		}

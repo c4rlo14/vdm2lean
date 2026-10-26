@@ -194,114 +194,121 @@ def post_Rounded (x : Rat) (r : Int) : Prop :=
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account! &   is_(inv_Account(a), bool))  [PO 1, in 'Bank' (corpus/Bank.vdmsl) at line 16:9]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
 -- exists a : Account & ((a.balance) >= -1000)  [PO 2, in 'Bank' (corpus/Bank.vdmsl) at line 16:9]
-theorem po2_account_inv_satisfiability :
+theorem po2_Account_inv_satisfiability :
   ∃ a : Account, (inv_Account a) ∧ (a.balance ≥ (-1000)) := by
   sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall amount:real, months:nat &   is_(pre_Instalment(amount, months), bool))  [PO 3, in 'Bank' (corpus/Bank.vdmsl) at line 35:20]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: NON_ZERO -- not yet implemented by this translator
+/- NOT TRANSLATED: NON_ZERO -- provable, but the statement did not translate: TCApplyExpression
    (forall amount:real, months:nat & pre_Instalment(amount, months) =>   months <> 0)  [PO 4, in 'Bank' (corpus/Bank.vdmsl) at line 34:16] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall ledger:Ledger, id:AccountId &   is_(pre_BalanceOf(ledger, id), bool))  [PO 5, in 'Bank' (corpus/Bank.vdmsl) at line 40:12]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: MAP_APPLY -- not yet implemented by this translator
+/- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: TCApplyExpression
    (forall ledger:Ledger, id:AccountId & pre_BalanceOf(ledger, id) =>   id in set dom ledger)  [PO 6, in 'Bank' (corpus/Bank.vdmsl) at line 39:9] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real &   is_(pre_Debit(a, amount), bool))  [PO 7, in 'Bank' (corpus/Bank.vdmsl) at line 47:20]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real &   is_(pre_Deposit(a, amount), bool))  [PO 8, in 'Bank' (corpus/Bank.vdmsl) at line 52:16]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: FUNC_POST_CONDITION -- not yet implemented by this translator
+/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: TCApplyExpression
    (forall a:Account, amount:real &   pre_Deposit(a, amount) => post_Deposit(a, amount, mu(a, balance |-> ((a.balance) + amount))))  [PO 9, in 'Bank' (corpus/Bank.vdmsl) at line 49:5] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real, RESULT:Account &   is_(post_Deposit(a, amount, RESULT), bool))  [PO 10, in 'Bank' (corpus/Bank.vdmsl) at line 53:25]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- INEXPRESSIBLE IN A TOTAL LOGIC
-  (forall accounts:seq of Account &   is_(measure_TotalBalance(accounts), nat))  [PO 11, in 'Bank' (corpus/Bank.vdmsl) at line 60:13]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+/- NOT TRANSLATED: TOTAL_FUNCTION -- provable, but the statement did not translate: TCApplyExpression
+   (forall accounts:seq of Account &   is_(measure_TotalBalance(accounts), nat))  [PO 11, in 'Bank' (corpus/Bank.vdmsl) at line 60:13] -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 12, in 'Bank' (corpus/Bank.vdmsl) at line 59:18] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 12, in 'Bank' (corpus/Bank.vdmsl) at line 59:18]
+  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
 
-/- NOT TRANSLATED: FUNC_RECURSIVE -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     measure_TotalBalance(accounts) > measure_TotalBalance(tl accounts)))  [PO 13, in 'Bank' (corpus/Bank.vdmsl) at line 59:38] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     measure_TotalBalance(accounts) > measure_TotalBalance(tl accounts)))  [PO 13, in 'Bank' (corpus/Bank.vdmsl) at line 59:38]
+  FUNC_RECURSIVE -- absorbed: Lean will not accept the recursive definition without a termination argument, which is the decreasing_by goal -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 14, in 'Bank' (corpus/Bank.vdmsl) at line 59:54] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 14, in 'Bank' (corpus/Bank.vdmsl) at line 59:54]
+  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
 
-/- NOT TRANSLATED: MAP_APPLY -- not yet implemented by this translator
+/- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: binary operator in set
    (forall ledger:Ledger &   (forall id in set (dom ledger) &     id in set dom ledger))  [PO 15, in 'Bank' (corpus/Bank.vdmsl) at line 64:39] -/
 
-/- NOT TRANSLATED: MAP_APPLY -- not yet implemented by this translator
+/- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: binary operator in set
    (forall c:Card, ledger:Ledger &   (((c.ownerId) in set (dom ledger)) =>     (c.ownerId) in set dom ledger))  [PO 16, in 'Bank' (corpus/Bank.vdmsl) at line 69:25] -/
 
-/- NOT TRANSLATED: CASES_EXHAUSTIVE -- not yet implemented by this translator
-   (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9]
+  CASES_EXHAUSTIVE -- absorbed: match is checked for exhaustiveness by Lean's elaborator -/
 
-/- NOT TRANSLATED: SUB_TYPE -- not yet implemented by this translator
+/- NOT TRANSLATED: SUB_TYPE -- provable, but the statement did not translate: TCIfExpression
    (forall o:Overdraft &   is_real((if (o = nil) then 0 else o)))  [PO 18, in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall accounts:seq of Account &   is_(pre_AverageBalance(accounts), bool))  [PO 19, in 'Bank' (corpus/Bank.vdmsl) at line 89:18]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: NON_ZERO -- not yet implemented by this translator
+/- NOT TRANSLATED: NON_ZERO -- provable, but the statement did not translate: TCApplyExpression
    (forall accounts:seq of Account & pre_AverageBalance(accounts) =>   (len accounts) <> 0)  [PO 20, in 'Bank' (corpus/Bank.vdmsl) at line 88:32] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall held:nat, total:nat1 &   is_(pre_CardShare(held, total), bool))  [PO 21, in 'Bank' (corpus/Bank.vdmsl) at line 94:14]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall ledger:Ledger, id:AccountId, months:nat1 &   is_(pre_MonthlyPlan(ledger, id, months), bool))  [PO 22, in 'Bank' (corpus/Bank.vdmsl) at line 103:30]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: FUNC_APPLY -- not yet implemented by this translator
+/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: binary operator in set
    (forall ledger:Ledger, id:AccountId, months:nat1 &   ((id in set (dom ledger)) =>     pre_BalanceOf(ledger, id)))  [PO 23, in 'Bank' (corpus/Bank.vdmsl) at line 103:34] -/
 
-/- NOT TRANSLATED: FUNC_APPLY -- not yet implemented by this translator
+/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: TCApplyExpression
    (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_Instalment(BalanceOf(ledger, id), months))  [PO 24, in 'Bank' (corpus/Bank.vdmsl) at line 102:9] -/
 
-/- NOT TRANSLATED: FUNC_APPLY -- not yet implemented by this translator
+/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: TCApplyExpression
    (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_BalanceOf(ledger, id))  [PO 25, in 'Bank' (corpus/Bank.vdmsl) at line 102:20] -/
 
-/- INEXPRESSIBLE IN A TOTAL LOGIC
-  (forall accounts:seq of Account &   is_(measure_Summarise(accounts), nat))  [PO 26, in 'Bank' (corpus/Bank.vdmsl) at line 112:13]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+/- NOT TRANSLATED: TOTAL_FUNCTION -- provable, but the statement did not translate: TCApplyExpression
+   (forall accounts:seq of Account &   is_(measure_Summarise(accounts), nat))  [PO 26, in 'Bank' (corpus/Bank.vdmsl) at line 112:13] -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34]
+  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 28, in 'Bank' (corpus/Bank.vdmsl) at line 110:34] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 28, in 'Bank' (corpus/Bank.vdmsl) at line 110:34]
+  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 29, in 'Bank' (corpus/Bank.vdmsl) at line 111:39] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 29, in 'Bank' (corpus/Bank.vdmsl) at line 111:39]
+  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
 
-/- NOT TRANSLATED: FUNC_RECURSIVE -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     measure_Summarise(accounts) > measure_Summarise(tl accounts)))  [PO 30, in 'Bank' (corpus/Bank.vdmsl) at line 111:60] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     measure_Summarise(accounts) > measure_Summarise(tl accounts)))  [PO 30, in 'Bank' (corpus/Bank.vdmsl) at line 111:60]
+  FUNC_RECURSIVE -- absorbed: Lean will not accept the recursive definition without a termination argument, which is the decreasing_by goal -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- not yet implemented by this translator
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73]
+  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
 
-/- NOT TRANSLATED: FUNC_POST_CONDITION -- not yet implemented by this translator
+/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: TCApplyExpression
    (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall x:real, r:int &   is_(post_Rounded(x, r), bool))  [PO 33, in 'Bank' (corpus/Bank.vdmsl) at line 119:17]
-  TOTAL_FUNCTION -- is_(f(x), bool) asks whether an application is well typed. The generated inv_T is a total function by construction, so the obligation has no content in Lean -/
+  TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
