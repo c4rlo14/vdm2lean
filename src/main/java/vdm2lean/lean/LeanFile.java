@@ -2,6 +2,7 @@ package vdm2lean.lean;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class LeanFile extends LeanNode
 {
@@ -80,5 +81,14 @@ public class LeanFile extends LeanNode
         }
 
         return result;
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        for (LeanDecl d: decls)
+        {
+            d.references(into, bound);
+        }
     }
 }

@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanTheorem extends LeanDecl
 {
     public final String name;
@@ -32,4 +34,13 @@ public class LeanTheorem extends LeanDecl
         tab(sb, level + 1);
         sb.append(proof).append("\n");
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        statement.references(into, bound);
+    }
+
+    @Override public String declaredName() { return name; }
+    @Override public String source() { return comment; }
 }

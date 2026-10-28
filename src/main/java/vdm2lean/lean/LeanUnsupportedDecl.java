@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanUnsupportedDecl extends LeanDecl implements Unsupported
 {
     private final String reason;
@@ -22,4 +24,10 @@ public class LeanUnsupportedDecl extends LeanDecl implements Unsupported
         tab(sb, level);
         sb.append("   ").append(vdmSource).append(" -/\n");
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound) {}
+
+    @Override public String declaredName() { return null; }
+    @Override public String source() { return vdmSource; }
 }

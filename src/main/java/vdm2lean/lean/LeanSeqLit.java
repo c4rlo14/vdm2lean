@@ -2,6 +2,7 @@ package vdm2lean.lean;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 public class LeanSeqLit extends LeanExpr
 {
@@ -34,5 +35,14 @@ public class LeanSeqLit extends LeanExpr
         }
 
         sb.append("]");
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        for (LeanExpr m: members)
+        {
+            m.references(into, bound);
+        }
     }
 }

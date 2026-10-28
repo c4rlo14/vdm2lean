@@ -18,6 +18,8 @@ import vdm2lean.lean.Unsupported;
 import vdm2lean.ln.LNNode;
 import vdm2lean.ln.modules.LNModule;
 import vdm2lean.ln.modules.LNModuleList;
+import vdm2lean.ln.passes.Environment;
+import vdm2lean.ln.passes.Resolve;
 import vdm2lean.ln.pog.ObligationTranslator;
 
 public class LeanTranslator
@@ -44,6 +46,7 @@ public class LeanTranslator
 		written.clear();
 		ledger.clear();
 		inexpressible.clear();
+		absorbed.clear();
 
 		outdir.mkdirs();
 
@@ -61,15 +64,21 @@ public class LeanTranslator
 		{
 			LeanFile lean = module.toLean();
 
+			Resolve.prune(lean.decls);
+
 			if (polist != null)
 			{
+				Environment env = new Environment(lean.decls);
+
 				for (ProofObligation ob: polist)
 				{
 					if (module.name.toString().equals(ob.location.module))
 					{
-						lean.decls.add(ObligationTranslator.toLean(ob));
+						lean.decls.add(ObligationTranslator.toLean(ob, env));
 					}
 				}
+
+				Resolve.prune(lean.decls);
 			}
 
 			File target = new File(outdir, module.name + ".lean");
@@ -81,11 +90,13 @@ public class LeanTranslator
 			written.add(target);
 			ledger.addAll(lean.ledger());
 			inexpressible.addAll(lean.inexpressible());
+			absorbed.addAll(lean.absorbed());
 
 			sb.append("Wrote ").append(target).append("\n");
 
 			sb.append("  ").append(lean.ledger().size()).append(" not translated, ")
-			  .append(lean.inexpressible().size()).append(" inexpressible\n");
+			  .append(lean.inexpressible().size()).append(" inexpressible, ")
+			  .append(lean.absorbed().size()).append(" absorbed\n");
 
 			for (Unsupported u: lean.ledger())
 			{

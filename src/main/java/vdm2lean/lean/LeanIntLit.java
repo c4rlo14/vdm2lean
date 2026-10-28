@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanIntLit extends LeanExpr
 {
     public final long value;
@@ -20,4 +22,7 @@ public class LeanIntLit extends LeanExpr
     {
         sb.append(value);
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound) {}
 }

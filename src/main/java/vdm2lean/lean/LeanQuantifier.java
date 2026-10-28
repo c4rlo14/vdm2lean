@@ -1,5 +1,8 @@
 package vdm2lean.lean;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class LeanQuantifier extends LeanExpr
 {
     public final String kind;
@@ -28,5 +31,15 @@ public class LeanQuantifier extends LeanExpr
         type.print(sb, level);
         sb.append(", ");
         body.print(sb, level);
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        type.references(into, bound);
+
+        Set<String> inner = new HashSet<String>(bound);
+        inner.add(var);
+        body.references(into, inner);
     }
 }

@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanUnsupportedExpr extends LeanExpr implements Unsupported
 {
     private final String reason;
@@ -19,4 +21,7 @@ public class LeanUnsupportedExpr extends LeanExpr implements Unsupported
     {
         sb.append("/- unsupported: ").append(reason).append(" -/");
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound) {}
 }

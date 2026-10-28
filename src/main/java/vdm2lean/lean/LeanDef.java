@@ -1,7 +1,9 @@
 package vdm2lean.lean;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class LeanDef extends LeanDecl
 {
@@ -51,4 +53,22 @@ public class LeanDef extends LeanDecl
         body.print(sb, level + 1);
         sb.append("\n");
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        Set<String> inner = new HashSet<String>(bound);
+
+        for (LeanBinder p: params)
+        {
+            p.references(into, inner);
+            inner.add(p.name);
+        }
+
+        resultType.references(into, inner);
+        body.references(into, inner);
+    }
+
+    @Override public String declaredName() { return name; }
+    @Override public String source() { return comment; }
 }

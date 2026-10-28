@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanInexpressibleDecl extends LeanDecl implements Inexpressible
 {
     private final String reason;    
@@ -24,4 +26,10 @@ public class LeanInexpressibleDecl extends LeanDecl implements Inexpressible
         tab(sb, level);
         sb.append("  ").append(reason).append(" -/\n");
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound) {}
+
+    @Override public String declaredName() { return null; }
+    @Override public String source() { return vdmSource; }
 }

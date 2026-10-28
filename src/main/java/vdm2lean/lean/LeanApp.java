@@ -3,6 +3,7 @@ package vdm2lean.lean;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 
 public class LeanApp extends LeanExpr
 {
@@ -40,6 +41,20 @@ public class LeanApp extends LeanExpr
             {
                 a.print(sb, level);
             }
+        }
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        if (!bound.contains(fn))
+        {
+            into.add(fn);
+        }
+
+        for (LeanExpr a: args)
+        {
+            a.references(into, bound);
         }
     }
 }

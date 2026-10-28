@@ -32,15 +32,11 @@ structure Account where
 def inv_Account (a : Account) : Prop :=
   (Vdm.inv_seq1 a.fullName) ∧ ((∀ cards1 ∈ a.cards, inv_CardNumber cards1) ∧ (a.balance ≥ (-1000)))
 
--- Card = compose Card of number:CardNumber, ownerId:AccountId, status:CardStatus end  [in 'Bank' (corpus/Bank.vdmsl) at line 18:5]
-structure Card where
-  number : CardNumber
-  ownerId : AccountId
-  status : CardStatus
+/- NOT TRANSLATED: refers to names this module did not emit: CardStatus
+   Card = compose Card of number:CardNumber, ownerId:AccountId, status:CardStatus end  [in 'Bank' (corpus/Bank.vdmsl) at line 18:5] -/
 
-@[vdm]
-def inv_Card (t : Card) : Prop :=
-  (inv_CardNumber t.number) ∧ ((inv_AccountId t.ownerId) ∧ (inv_CardStatus t.status))
+/- NOT TRANSLATED: refers to names this module did not emit: inv_CardStatus
+   (no source) -/
 
 /- NOT TRANSLATED: TCMapType
    Ledger = map (AccountId) to (Account)  [in 'Bank' (corpus/Bank.vdmsl) at line 23:5] -/
@@ -70,9 +66,8 @@ def Instalment (amount : Rat) (months : Int) : Rat :=
 /- NOT TRANSLATED: body: TCApplyExpression
    BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
 
--- BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5]
-def BalanceOf (ledger : Ledger) (id : AccountId) : Rat :=
-  sorry
+/- NOT TRANSLATED: refers to names this module did not emit: Ledger
+   BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
 
 @[vdm]
 def pre_Debit (a : Account) (amount : Rat) : Prop :=
@@ -106,30 +101,26 @@ def post_Deposit (a : Account) (amount : Rat) (RESULT : Account) : Prop :=
 /- NOT TRANSLATED: body: TCSetCompExpression
    Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5] -/
 
--- Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5]
-def Overdrawn (ledger : Ledger) : Finset AccountId :=
-  sorry
+/- NOT TRANSLATED: refers to names this module did not emit: Ledger
+   Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5] -/
 
 /- NOT TRANSLATED: body: binary operator in set
    ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
 
--- ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5]
-def ValidCard (c : Card) (ledger : Ledger) : Prop :=
-  sorry
+/- NOT TRANSLATED: refers to names this module did not emit: Ledger
+   ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
 
 /- NOT TRANSLATED: body: TCCasesExpression
    Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5] -/
 
--- Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5]
-def Fee (s : CardStatus) : Rat :=
-  sorry
+/- NOT TRANSLATED: refers to names this module did not emit: CardStatus
+   Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5] -/
 
 /- NOT TRANSLATED: body: TCIfExpression
    LimitOf: Overdraft -> real 	LimitOf(o) == (if (o = nil) then 0 else o)  [in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
 
--- LimitOf: Overdraft -> real 	LimitOf(o) == (if (o = nil) then 0 else o)  [in 'Bank' (corpus/Bank.vdmsl) at line 79:5]
-def LimitOf (o : Overdraft) : Rat :=
-  sorry
+/- NOT TRANSLATED: refers to names this module did not emit: Overdraft
+   LimitOf: Overdraft -> real 	LimitOf(o) == (if (o = nil) then 0 else o)  [in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
 
 -- NameLength: Account -> nat1 	NameLength(a) == (len (a.fullName))  [in 'Bank' (corpus/Bank.vdmsl) at line 83:5]
 @[vdm]
@@ -167,9 +158,8 @@ def Shortfall (needed : Int) («have» : Int) : Int :=
 /- NOT TRANSLATED: body: TCApplyExpression
    MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5] -/
 
--- MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5]
-def MonthlyPlan (ledger : Ledger) (id : AccountId) (months : Int) : Rat :=
-  sorry
+/- NOT TRANSLATED: refers to names this module did not emit: Ledger
+   MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5] -/
 
 /- NOT TRANSLATED: recursive function Summarise
    Summarise: seq of (Account) -> seq of (SummaryRow) 	Summarise(accounts) == (if (accounts = []) then [] else ([mk_SummaryRow(((hd accounts).fullName), ((hd accounts).balance), (card ((hd accounts).cards)))] ^ Summarise((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 105:5] -/
@@ -177,9 +167,8 @@ def MonthlyPlan (ledger : Ledger) (id : AccountId) (months : Int) : Rat :=
 /- NOT TRANSLATED: body: TCApplyExpression
    FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5] -/
 
--- FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5]
-def FeeFor (s : CardStatus) (months : Int) : Rat :=
-  sorry
+/- NOT TRANSLATED: refers to names this module did not emit: CardStatus
+   FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5] -/
 
 /- NOT TRANSLATED: body: unary operator TCFloorExpression
    Rounded((x:real))r:int == 	(floor x) 	post ((r <= x) and (x < (r + 1)))  [in 'Bank' (corpus/Bank.vdmsl) at line 118:5] -/
@@ -233,17 +222,14 @@ theorem po2_Account_inv_satisfiability :
 /- NOT TRANSLATED: TOTAL_FUNCTION -- provable, but the statement did not translate: TCApplyExpression
    (forall accounts:seq of Account &   is_(measure_TotalBalance(accounts), nat))  [PO 11, in 'Bank' (corpus/Bank.vdmsl) at line 60:13] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 12, in 'Bank' (corpus/Bank.vdmsl) at line 59:18]
-  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
+/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but TotalBalance was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 12, in 'Bank' (corpus/Bank.vdmsl) at line 59:18] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     measure_TotalBalance(accounts) > measure_TotalBalance(tl accounts)))  [PO 13, in 'Bank' (corpus/Bank.vdmsl) at line 59:38]
-  FUNC_RECURSIVE -- absorbed: Lean will not accept the recursive definition without a termination argument, which is the decreasing_by goal -/
+/- NOT TRANSLATED: FUNC_RECURSIVE -- would be absorbed, but TotalBalance was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     measure_TotalBalance(accounts) > measure_TotalBalance(tl accounts)))  [PO 13, in 'Bank' (corpus/Bank.vdmsl) at line 59:38] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 14, in 'Bank' (corpus/Bank.vdmsl) at line 59:54]
-  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
+/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but TotalBalance was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 14, in 'Bank' (corpus/Bank.vdmsl) at line 59:54] -/
 
 /- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: binary operator in set
    (forall ledger:Ledger &   (forall id in set (dom ledger) &     id in set dom ledger))  [PO 15, in 'Bank' (corpus/Bank.vdmsl) at line 64:39] -/
@@ -251,9 +237,8 @@ theorem po2_Account_inv_satisfiability :
 /- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: binary operator in set
    (forall c:Card, ledger:Ledger &   (((c.ownerId) in set (dom ledger)) =>     (c.ownerId) in set dom ledger))  [PO 16, in 'Bank' (corpus/Bank.vdmsl) at line 69:25] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9]
-  CASES_EXHAUSTIVE -- absorbed: match is checked for exhaustiveness by Lean's elaborator -/
+/- NOT TRANSLATED: CASES_EXHAUSTIVE -- would be absorbed, but Fee was not emitted, so nothing in the generated file requires the property
+   (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9] -/
 
 /- NOT TRANSLATED: SUB_TYPE -- provable, but the statement did not translate: TCIfExpression
    (forall o:Overdraft &   is_real((if (o = nil) then 0 else o)))  [PO 18, in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
@@ -285,25 +270,20 @@ theorem po2_Account_inv_satisfiability :
 /- NOT TRANSLATED: TOTAL_FUNCTION -- provable, but the statement did not translate: TCApplyExpression
    (forall accounts:seq of Account &   is_(measure_Summarise(accounts), nat))  [PO 26, in 'Bank' (corpus/Bank.vdmsl) at line 112:13] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34]
-  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
+/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 28, in 'Bank' (corpus/Bank.vdmsl) at line 110:34]
-  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
+/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 28, in 'Bank' (corpus/Bank.vdmsl) at line 110:34] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 29, in 'Bank' (corpus/Bank.vdmsl) at line 111:39]
-  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
+/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 29, in 'Bank' (corpus/Bank.vdmsl) at line 111:39] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     measure_Summarise(accounts) > measure_Summarise(tl accounts)))  [PO 30, in 'Bank' (corpus/Bank.vdmsl) at line 111:60]
-  FUNC_RECURSIVE -- absorbed: Lean will not accept the recursive definition without a termination argument, which is the decreasing_by goal -/
+/- NOT TRANSLATED: FUNC_RECURSIVE -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     measure_Summarise(accounts) > measure_Summarise(tl accounts)))  [PO 30, in 'Bank' (corpus/Bank.vdmsl) at line 111:60] -/
 
-/- ABSORBED BY LEAN'S OWN CHECKER
-  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73]
-  NON_EMPTY_SEQ -- absorbed: the library's sequence accessors take the non-emptiness proof as an argument, so Lean requires the same property at the point of use -/
+/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
+   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73] -/
 
 /- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: TCApplyExpression
    (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5] -/

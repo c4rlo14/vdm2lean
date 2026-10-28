@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanAbbrev extends LeanDecl
 {
     public final String name;
@@ -27,4 +29,13 @@ public class LeanAbbrev extends LeanDecl
         body.print(sb, level);
         sb.append("\n");
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        body.references(into, bound);
+    }
+
+    @Override public String declaredName() { return name; }
+    @Override public String source() { return comment; }
 }

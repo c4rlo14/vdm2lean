@@ -1,5 +1,6 @@
 package vdm2lean.lean;
 
+import java.util.Set;
 
 /** (e : T), a type ascription, which is how a numeric coercion is written in Lean. */
 public class LeanAscribe extends LeanExpr
@@ -27,5 +28,12 @@ public class LeanAscribe extends LeanExpr
         sb.append(" : ");
         type.print(sb, level);
         sb.append(")");
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        expr.references(into, bound);
+        type.references(into, bound);
     }
 }

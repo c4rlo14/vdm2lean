@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanBinary extends LeanExpr
 {
     public final String op;
@@ -45,5 +47,12 @@ public class LeanBinary extends LeanExpr
         {
             right.print(sb, level);
         }
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        left.references(into, bound);
+        right.references(into, bound);
     }
 }

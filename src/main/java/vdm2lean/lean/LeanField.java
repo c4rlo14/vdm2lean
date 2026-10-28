@@ -1,5 +1,7 @@
 package vdm2lean.lean;
 
+import java.util.Set;
+
 public class LeanField extends LeanExpr
 {
     public final LeanExpr object;
@@ -32,5 +34,11 @@ public class LeanField extends LeanExpr
         }
 
         sb.append(".").append(field);
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        object.references(into, bound);
     }
 }

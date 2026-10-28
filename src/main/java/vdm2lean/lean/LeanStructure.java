@@ -1,6 +1,7 @@
 package vdm2lean.lean;
 
 import java.util.List;
+import java.util.Set;
 
 public class LeanStructure extends LeanDecl
 {
@@ -47,4 +48,16 @@ public class LeanStructure extends LeanDecl
             sb.append("\n");
         }
     }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        for (Field f: fields)
+        {
+            f.type.references(into, bound);
+        }
+    }
+
+    @Override public String declaredName() { return name; }
+    @Override public String source() { return comment; }
 }

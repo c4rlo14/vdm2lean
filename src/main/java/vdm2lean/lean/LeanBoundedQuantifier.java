@@ -1,5 +1,8 @@
 package vdm2lean.lean;
 
+import java.util.HashSet;
+import java.util.Set;
+
 /** Bounded quantification over a collection: ∀ x ∈ s, body. */
 public class LeanBoundedQuantifier extends LeanExpr
 {
@@ -40,5 +43,15 @@ public class LeanBoundedQuantifier extends LeanExpr
 
         sb.append(", ");
         body.print(sb, level);
+    }
+
+    @Override
+    public void references(Set<String> into, Set<String> bound)
+    {
+        collection.references(into, bound);
+
+        Set<String> inner = new HashSet<String>(bound);
+        inner.add(var);
+        body.references(into, inner);
     }
 }

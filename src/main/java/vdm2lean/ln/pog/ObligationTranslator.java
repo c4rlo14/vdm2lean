@@ -10,10 +10,11 @@ import vdm2lean.lean.LeanInexpressibleDecl;
 import vdm2lean.lean.LeanTheorem;
 import vdm2lean.lean.LeanUnsupportedDecl;
 import vdm2lean.ln.expressions.LeanExprVisitor;
+import vdm2lean.ln.passes.Environment;
 
 public class ObligationTranslator
 {
-    public static LeanDecl toLean(ProofObligation ob)
+    public static LeanDecl toLean(ProofObligation ob, Environment env)
     {
         String src = ob.getSource().replace('\n', ' ').trim()
                    + "  [PO " + ob.number + ", " + ob.location + "]";
@@ -25,8 +26,18 @@ public class ObligationTranslator
                     ob.kind.name() + " -- " + Buckets.reason(ob), src);
 
             case ABSORBED:
-                return new LeanAbsorbedDecl(
-                    ob.kind.name() + " -- " + Buckets.reason(ob), src);
+                if (env.isDefined(ob.name))
+                {
+                    return new LeanAbsorbedDecl(
+                        ob.kind.name() + " -- " + Buckets.reason(ob), src);
+                }
+                
+                return new LeanUnsupportedDecl(ob.kind.name()
+                    + " -- would be absorbed, but "
+                    + (env.isStubbed(ob.name)
+                        ? ob.name + " translated only as a stub"
+                        : ob.name + " was not emitted")
+                    + ", so nothing in the generated file requires the property", src);
 
             case PROVABLE:
                 TCExpression checked = ob.getCheckedExpression();
