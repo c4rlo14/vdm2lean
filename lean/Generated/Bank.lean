@@ -175,12 +175,10 @@ def measure_Summarise (accounts : List Account) : Int :=
 /- NOT TRANSLATED: refers to names this module did not emit: CardStatus
    FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5] -/
 
-/- NOT TRANSLATED: body: unary operator TCFloorExpression
-   Rounded((x:real))r:int == 	(floor x) 	post ((r <= x) and (x < (r + 1)))  [in 'Bank' (corpus/Bank.vdmsl) at line 118:5] -/
-
 -- Rounded((x:real))r:int == 	(floor x) 	post ((r <= x) and (x < (r + 1)))  [in 'Bank' (corpus/Bank.vdmsl) at line 118:5]
+@[vdm]
 def Rounded (x : Rat) : Int :=
-  sorry
+  Int.floor x
 
 @[vdm]
 def post_Rounded (x : Rat) (r : Int) : Prop :=
@@ -308,8 +306,10 @@ theorem po26_measure_Summarise_total_function :
 /- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
    (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73] -/
 
-/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: unary operator TCFloorExpression
-   (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5] -/
+-- (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5]
+theorem po32_post_Rounded_func_post_condition :
+  ∀ x : Rat, post_Rounded x (Int.floor x) := by
+  sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall x:real, r:int &   is_(post_Rounded(x, r), bool))  [PO 33, in 'Bank' (corpus/Bank.vdmsl) at line 119:17]

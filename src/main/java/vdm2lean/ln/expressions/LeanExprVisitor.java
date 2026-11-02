@@ -3,10 +3,13 @@ package vdm2lean.ln.expressions;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fujitsu.vdmj.tc.expressions.TCAbsoluteExpression;
 import com.fujitsu.vdmj.tc.expressions.TCAndExpression;
 import com.fujitsu.vdmj.tc.expressions.TCApplyExpression;
 import com.fujitsu.vdmj.tc.expressions.TCBinaryExpression;
 import com.fujitsu.vdmj.tc.expressions.TCCardinalityExpression;
+import com.fujitsu.vdmj.tc.expressions.TCDistUnionExpression;
+import com.fujitsu.vdmj.tc.expressions.TCDivExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivideExpression;
 import com.fujitsu.vdmj.tc.expressions.TCElementsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEqualsExpression;
@@ -14,11 +17,13 @@ import com.fujitsu.vdmj.tc.expressions.TCEquivalentExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExistsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
 import com.fujitsu.vdmj.tc.expressions.TCFieldExpression;
+import com.fujitsu.vdmj.tc.expressions.TCFloorExpression;
 import com.fujitsu.vdmj.tc.expressions.TCForAllExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
 import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCInSetExpression;
+import com.fujitsu.vdmj.tc.expressions.TCIndicesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIntegerLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLenExpression;
@@ -26,13 +31,22 @@ import com.fujitsu.vdmj.tc.expressions.TCLessEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMapDomainExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMapRangeExpression;
+import com.fujitsu.vdmj.tc.expressions.TCMkTypeExpression;
+import com.fujitsu.vdmj.tc.expressions.TCModExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotInSetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCOrExpression;
 import com.fujitsu.vdmj.tc.expressions.TCPlusExpression;
+import com.fujitsu.vdmj.tc.expressions.TCProperSubsetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRealLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCRemExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSeqConcatExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSeqEnumExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSetDifferenceExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSetIntersectExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSetUnionExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSubsetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSubtractExpression;
 import com.fujitsu.vdmj.tc.expressions.TCTailExpression;
 import com.fujitsu.vdmj.tc.expressions.TCTimesExpression;
@@ -49,6 +63,7 @@ import com.fujitsu.vdmj.tc.patterns.TCMultipleTypeBind;
 import com.fujitsu.vdmj.tc.patterns.TCPattern;
 import com.fujitsu.vdmj.tc.types.TCType;
 
+import vdm2lean.lean.LeanAnon;
 import vdm2lean.lean.LeanApp;
 import vdm2lean.lean.LeanAscribe;
 import vdm2lean.lean.LeanBinary;
@@ -58,6 +73,7 @@ import vdm2lean.lean.LeanField;
 import vdm2lean.lean.LeanIntLit;
 import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanQuantifier;
+import vdm2lean.lean.LeanRatLit;
 import vdm2lean.lean.LeanSeqLit;
 import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanType;
@@ -282,6 +298,16 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return new LeanApp(fn, args.toArray(new LeanExpr[0]));
+    }
+
+    private LeanExpr intBinary(String fn, TCBinaryExpression node, Object arg)
+    {
+        return new LeanApp(fn, node.left.apply(this, arg), node.right.apply(this, arg));
+    }
+
+    private LeanExpr plainBinary(String op, TCBinaryExpression node, Object arg)
+    {
+        return new LeanBinary(op, node.left.apply(this, arg), node.right.apply(this, arg));
     }
 
     @Override
@@ -567,5 +593,102 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return unsupported("apply to " + rootType.getClass().getSimpleName(), node);
+    }
+
+    @Override
+    public LeanExpr caseDivExpression(TCDivExpression node, Object arg)
+    {
+        return intBinary("Vdm.div", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseRemExpression(TCRemExpression node, Object arg)
+    {
+        return intBinary("Vdm.rem", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseModExpression(TCModExpression node, Object arg)
+    {
+        return intBinary("Vdm.mod", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseAbsoluteExpression(TCAbsoluteExpression node, Object arg)
+    {
+        return new LeanApp("abs", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseFloorExpression(TCFloorExpression node, Object arg)
+    {
+        return new LeanApp("Int.floor", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseIndicesExpression(TCIndicesExpression node, Object arg)
+    {
+        return new LeanApp("Vdm.inds", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseSeqConcatExpression(TCSeqConcatExpression node, Object arg)
+    {
+        return plainBinary("++", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseSetUnionExpression(TCSetUnionExpression node, Object arg)
+    {
+        return plainBinary("\u222a", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseSetIntersectExpression(TCSetIntersectExpression node, Object arg)
+    {
+        return plainBinary("\u2229", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseSetDifferenceExpression(TCSetDifferenceExpression node, Object arg)
+    {
+        return plainBinary("\\", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseSubsetExpression(TCSubsetExpression node, Object arg)
+    {
+        return plainBinary("\u2286", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseProperSubsetExpression(TCProperSubsetExpression node, Object arg)
+    {
+        return plainBinary("\u2282", node, arg);
+    }
+
+    @Override
+    public LeanExpr caseDistUnionExpression(TCDistUnionExpression node, Object arg)
+    {
+        return new LeanApp("Vdm.dunion", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseRealLiteralExpression(TCRealLiteralExpression node, Object arg)
+    {
+        return new LeanRatLit(node.value.value);
+    }
+
+    @Override
+    public LeanExpr caseMkTypeExpression(TCMkTypeExpression node, Object arg)
+    {
+        List<LeanExpr> args = new ArrayList<LeanExpr>();
+
+        for (TCExpression a: node.args)
+        {
+            args.add(a.apply(this, arg));
+        }
+
+        return new LeanAnon(node.typename.getName(), args);
     }
 }

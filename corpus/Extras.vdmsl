@@ -16,6 +16,9 @@ functions
     Size(r) == card r;
 
     AllSmall: seq of nat -> bool
-    AllSmall(s) == forall x in seq s & x < 100;
+    AllSmall(s) == forall x in seq s & x < MAX;
+
+values
+    MAX : nat1 = 100;
 
 end Extras

@@ -36,8 +36,13 @@ def Same (p : Pair) : Prop :=
 def Size (r : Roster) : Int :=
   Vdm.card r
 
--- AllSmall: seq of (nat) -> bool 	AllSmall(s) == (forall x in seq s & (x < 100))  [in 'Extras' (corpus/Extras.vdmsl) at line 18:5]
+-- MAX:nat1 = 100  [in 'Extras' (corpus/Extras.vdmsl) at line 22:5]
+@[vdm]
+def MAX : Int :=
+  100
+
+-- AllSmall: seq of (nat) -> bool 	AllSmall(s) == (forall x in seq s & (x < MAX))  [in 'Extras' (corpus/Extras.vdmsl) at line 18:5]
 @[vdm]
 def AllSmall (s : List Int) : Prop :=
-  ∀ x ∈ s, x < 100
+  ∀ x ∈ s, x < MAX
 

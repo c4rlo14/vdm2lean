@@ -59,7 +59,21 @@ public class LeanTranslator
 				+ "only definitions were translated.\n");
 		}
 
-		LNModuleList converted = ClassMapper.getInstance(LNNode.MAPPINGS).init().convert(modules);
+		LNModuleList converted;
+
+		try
+		{
+			converted = ClassMapper.getInstance(LNNode.MAPPINGS).init().convert(modules);
+		}
+		catch (Exception e)
+		{
+			sb.append("Nothing was translated: the type-checked tree could not be "
+				+ "converted.\n  ").append(e.getMessage()).append("\n")
+			  .append("  A definition kind with no line in ").append(LNNode.MAPPINGS)
+			  .append("  causes this.\n");
+
+			return sb.toString();
+		}
 
 		for (LNModule module: converted)
 		{
