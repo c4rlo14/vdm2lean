@@ -1,0 +1,21 @@
+module Extras
+definitions
+types
+    Code = token;
+
+    Pair :: lhs : Code
+            rhs : Code;
+
+    Roster = set1 of nat1;
+
+functions
+    Same: Pair -> bool
+    Same(p) == p.lhs = p.rhs;
+
+    Size: Roster -> nat1
+    Size(r) == card r;
+
+    AllSmall: seq of nat -> bool
+    AllSmall(s) == forall x in seq s & x < 100;
+
+end Extras

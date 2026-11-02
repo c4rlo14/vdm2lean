@@ -13,6 +13,7 @@ import com.fujitsu.vdmj.tc.types.TCRecordType;
 import com.fujitsu.vdmj.tc.types.TCSeqType;
 import com.fujitsu.vdmj.tc.types.TCSet1Type;
 import com.fujitsu.vdmj.tc.types.TCSetType;
+import com.fujitsu.vdmj.tc.types.TCTokenType;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.visitors.TCTypeVisitor;
 
@@ -110,7 +111,7 @@ public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
     @Override
     public LeanType caseSet1Type(TCSet1Type node, Object arg)
     {
-        return new LeanUnsupportedType("set1", node + "  [" + node.location + "]");
+        return collection("Finset", node.setof, arg);
     }
 
     @Override
@@ -145,5 +146,11 @@ public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
         }
 
         return new LeanTypeApp("Vdm.VMap", key, value);
+    }
+
+    @Override
+    public LeanType caseTokenType(TCTokenType node, Object arg)
+    {
+        return new LeanTypeConst("Vdm.Token");
     }
 }

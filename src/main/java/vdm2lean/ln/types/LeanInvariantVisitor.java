@@ -7,6 +7,7 @@ import com.fujitsu.vdmj.tc.types.TCNaturalType;
 import com.fujitsu.vdmj.tc.types.TCRecordType;
 import com.fujitsu.vdmj.tc.types.TCSeq1Type;
 import com.fujitsu.vdmj.tc.types.TCSeqType;
+import com.fujitsu.vdmj.tc.types.TCSet1Type;
 import com.fujitsu.vdmj.tc.types.TCSetType;
 import com.fujitsu.vdmj.tc.types.TCType;
 import com.fujitsu.vdmj.tc.types.visitors.TCTypeVisitor;
@@ -68,6 +69,17 @@ public class LeanInvariantVisitor extends TCTypeVisitor<LeanExpr, InvariantSubje
     public LeanExpr caseSetType(TCSetType node, InvariantSubject subject)
     {
         return elementInvariant(node.setof, subject);
+    }
+
+    @Override
+    public LeanExpr caseSet1Type(TCSet1Type node, InvariantSubject subject)
+    {
+        LeanExpr nonEmpty = new LeanApp("Vdm.inv_set1", subject.term);
+        LeanExpr elements = elementInvariant(node.setof, subject);
+
+        return elements == null
+            ? nonEmpty
+            : new LeanBinary("\u2227", nonEmpty, elements);
     }
 
     @Override

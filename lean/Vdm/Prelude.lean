@@ -7,6 +7,7 @@ abbrev inv_nat (n : Int) : Prop := 0 ≤ n
 abbrev inv_nat1 (n : Int) : Prop := 0 < n
 
 abbrev inv_seq1 {α : Type} (s : List α) : Prop := s ≠ []
+abbrev inv_set1 {α : Type} (s : Finset α) : Prop := s.Nonempty
 
 def div (x y : Int) : Int := Int.tdiv x y
 def rem (x y : Int) : Int := Int.tmod x y
@@ -60,6 +61,10 @@ abbrev dunion {α : Type} [DecidableEq α] (S : Finset (Finset α)) : Finset α 
   S.biUnion id
 
 example : dunion {{1, 2}, {2, 3}} = {1, 2, 3} := by decide
+
+structure Token where
+  rep :  Int
+  deriving DecidableEq, Inhabited
 
 structure VMap (K V : Type) [DecidableEq K] where
   dom : Finset K

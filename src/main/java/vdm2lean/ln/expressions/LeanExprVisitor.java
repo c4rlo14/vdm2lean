@@ -43,6 +43,7 @@ import com.fujitsu.vdmj.tc.expressions.TCVariableExpression;
 import com.fujitsu.vdmj.tc.expressions.visitors.TCExpressionVisitor;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleBind;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleBindList;
+import com.fujitsu.vdmj.tc.patterns.TCMultipleSeqBind;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleSetBind;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleTypeBind;
 import com.fujitsu.vdmj.tc.patterns.TCPattern;
@@ -236,6 +237,12 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         if (bind instanceof TCMultipleSetBind)
         {
             return new LeanBoundedQuantifier(symbol, var, ((TCMultipleSetBind)bind).set.apply(this, arg), body);
+        }
+
+        if (bind instanceof TCMultipleSeqBind)
+        {
+            return new LeanBoundedQuantifier(symbol, var, 
+                ((TCMultipleSeqBind)bind).sequence.apply(this, arg), body);
         }
 
         return unsupported("bind: " + bind.getClass().getSimpleName(), node);
