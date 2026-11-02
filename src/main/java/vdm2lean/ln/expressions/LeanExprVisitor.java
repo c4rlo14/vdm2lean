@@ -14,6 +14,7 @@ import com.fujitsu.vdmj.tc.expressions.TCDivideExpression;
 import com.fujitsu.vdmj.tc.expressions.TCElementsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEqualsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEquivalentExpression;
+import com.fujitsu.vdmj.tc.expressions.TCExists1Expression;
 import com.fujitsu.vdmj.tc.expressions.TCExistsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
 import com.fujitsu.vdmj.tc.expressions.TCFieldExpression;
@@ -61,6 +62,9 @@ import com.fujitsu.vdmj.tc.patterns.TCMultipleSeqBind;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleSetBind;
 import com.fujitsu.vdmj.tc.patterns.TCMultipleTypeBind;
 import com.fujitsu.vdmj.tc.patterns.TCPattern;
+import com.fujitsu.vdmj.tc.patterns.TCSeqBind;
+import com.fujitsu.vdmj.tc.patterns.TCSetBind;
+import com.fujitsu.vdmj.tc.patterns.TCTypeBind;
 import com.fujitsu.vdmj.tc.types.TCType;
 
 import vdm2lean.lean.LeanAnon;
@@ -79,6 +83,7 @@ import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnary;
+import vdm2lean.lean.LeanUnique;
 import vdm2lean.lean.LeanUnsupportedExpr;
 import vdm2lean.lean.LeanVar;
 import vdm2lean.lean.Unsupported;
@@ -690,5 +695,55 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return new LeanAnon(node.typename.getName(), args);
+    }
+
+    @Override
+    public LeanExpr caseExists1Expression(TCExists1Expression node, Object arg)
+    {
+        String var = node.bind.pattern.apply(new LeanPatternVisitor(), null);
+
+        if (var == null)
+        {
+            return unsupported("exists1 bind pattern "
+                + node.bind.pattern.getClass().getSimpleName(), node);
+        }
+
+        LeanExpr body = node.predicate.apply(this, arg);
+
+        if (node.bind instanceof TCTypeBind)
+        {
+            TCTypeBind typeBind = (TCTypeBind)node.bind;
+            LeanType carrier = typeBind.type.apply(new LeanTypeVisitor(), null);
+
+            if (carrier instanceof Unsupported)
+            {
+                return unsupported("exists1 carrier: "
+                    + ((Unsupported)carrier).reason(), node);
+            }
+
+            LeanExpr guard = typeBind.type.apply(new LeanInvariantVisitor(), new InvariantSubject(var));
+
+            return new LeanQuantifier("\u2203!", var, carrier, guard == null ? body : new LeanBinary("\u2227", guard, body));
+        }
+
+        if (node.bind instanceof TCSetBind)
+        {
+            return new LeanUnique(var, new LeanBinary("\u2227",
+                new LeanBinary("\u2208", new LeanVar(var),
+                    ((TCSetBind)node.bind).set.apply(this, arg)),
+                body));
+        }
+
+        if (node.bind instanceof TCSeqBind)
+        {
+            return new LeanUnique(var, new LeanBinary("\u2227",
+                new LeanBinary("\u2208", new LeanVar(var),
+                    ((TCSeqBind)node.bind).sequence.apply(this, arg)),
+                body
+            ));
+        }
+
+        return unsupported("exists1 bind: "
+            + node.bind.getClass().getSimpleName(), node);
     }
 }
