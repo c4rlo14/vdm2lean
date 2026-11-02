@@ -1,5 +1,6 @@
 package vdm2lean.ln.types;
 
+import com.fujitsu.vdmj.tc.types.TCMapType;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
 import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
@@ -14,6 +15,7 @@ import vdm2lean.lean.LeanApp;
 import vdm2lean.lean.LeanBinary;
 import vdm2lean.lean.LeanBoundedQuantifier;
 import vdm2lean.lean.LeanExpr;
+import vdm2lean.lean.LeanField;
 
 
 /**
@@ -84,5 +86,36 @@ public class LeanInvariantVisitor extends TCTypeVisitor<LeanExpr, InvariantSubje
     public LeanExpr caseType(TCType node, InvariantSubject subject)
     {
         return null; // no induced invariant
+    }
+
+    @Override
+    public LeanExpr caseMapType(TCMapType node, InvariantSubject subject)
+    {
+        InvariantSubject key = subject.element();
+
+        LeanExpr keyInv = node.from.apply(this, key);
+
+        LeanExpr valueInv = node.to.apply(this, new InvariantSubject(
+            new LeanApp(new LeanField(subject.term, "get"), key.term), key.stem
+        ));
+
+        LeanExpr inner;
+
+        if (keyInv == null)
+        {
+            inner = valueInv;
+        }
+        else if (valueInv == null)
+        {
+            inner = keyInv;
+        }
+        else
+        {
+            inner = new LeanBinary("\u2227", keyInv, valueInv);
+        }
+
+        return inner == null
+            ? null
+            : new LeanBoundedQuantifier("\u2200", key.stem, new LeanField(subject.term, "dom"), inner);
     }
 }

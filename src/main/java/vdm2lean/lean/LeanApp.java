@@ -7,10 +7,15 @@ import java.util.Set;
 
 public class LeanApp extends LeanExpr
 {
-    public final String fn;
+    public final LeanExpr fn;
     public final List<LeanExpr> args;
     
     public LeanApp(String fn, LeanExpr... args)
+    {
+        this(new LeanVar(fn), args);
+    }
+
+    public LeanApp(LeanExpr fn, LeanExpr... args)
     {
         this.fn = fn;
         this.args = new ArrayList<LeanExpr>(Arrays.asList(args));
@@ -25,7 +30,16 @@ public class LeanApp extends LeanExpr
     @Override
     public void print(StringBuilder sb, int level)
     {
-        sb.append(fn);
+        if (fn.compound())
+        {
+            sb.append("(");
+            fn.print(sb, level);
+            sb.append(")");
+        }
+        else
+        {
+            fn.print(sb, level);
+        }
 
         for (LeanExpr a: args)
         {
@@ -47,10 +61,7 @@ public class LeanApp extends LeanExpr
     @Override
     public void references(Set<String> into, Set<String> bound)
     {
-        if (!bound.contains(fn))
-        {
-            into.add(fn);
-        }
+        fn.references(into, bound);
 
         for (LeanExpr a: args)
         {

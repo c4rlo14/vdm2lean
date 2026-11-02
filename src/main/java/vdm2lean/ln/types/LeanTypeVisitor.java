@@ -3,6 +3,7 @@ package vdm2lean.ln.types;
 import com.fujitsu.vdmj.tc.types.TCBooleanType;
 import com.fujitsu.vdmj.tc.types.TCCharacterType;
 import com.fujitsu.vdmj.tc.types.TCIntegerType;
+import com.fujitsu.vdmj.tc.types.TCMapType;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
 import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
@@ -124,5 +125,25 @@ public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
         return new LeanUnsupportedType(
             node.getClass().getSimpleName(),
             node + "  [" + node.location + "]");
+    }
+
+    @Override
+    public LeanType caseMapType(TCMapType node, Object arg)
+    {
+        LeanType key = node.from.apply(this, arg);
+
+        if (key instanceof Unsupported)
+        {
+            return key;
+        }
+
+        LeanType value = node.to.apply(this, arg);
+
+        if (value instanceof Unsupported)
+        {
+            return value;
+        }
+
+        return new LeanTypeApp("Vdm.VMap", key, value);
     }
 }

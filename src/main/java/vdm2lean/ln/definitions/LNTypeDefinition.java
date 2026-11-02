@@ -21,6 +21,7 @@ import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanStructure;
 import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanType;
+import vdm2lean.lean.LeanTypeApp;
 import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnsupportedDecl;
 import vdm2lean.lean.LeanVar;
@@ -91,6 +92,40 @@ public class LNTypeDefinition extends LNDefinition
         return result;
     }
 
+    private boolean mentionsProp(LeanType type)
+    {
+        if (type instanceof LeanTypeConst)
+        {
+            return ((LeanTypeConst)type).name.equals("Prop");
+        }
+
+        if (type instanceof LeanTypeApp)
+        {
+            for (LeanType a: ((LeanTypeApp)type).args)
+            {
+                if(mentionsProp(a))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private boolean hasPropField(List<LeanStructure.Field> fields)
+    {
+        for (LeanStructure.Field f: fields)
+        {
+            if (mentionsProp(f.type))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private List<LeanDecl> record(TCRecordType rec)
     {
         List<LeanDecl> result = new ArrayList<LeanDecl>();
@@ -127,7 +162,15 @@ public class LNTypeDefinition extends LNDefinition
             }
         }
 
-        result.add(new LeanStructure(typeName, fields, source()));
+        LeanStructure structure = new LeanStructure(typeName, fields, source());
+
+        if (!hasPropField(fields))
+        {
+            structure.deriving.add("DecidableEq");
+        }
+
+        result.add(structure);
+
         emitInvariant(result, typeName, var, induced);
 
         return result;

@@ -17,13 +17,17 @@ import com.fujitsu.vdmj.tc.expressions.TCForAllExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
 import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
+import com.fujitsu.vdmj.tc.expressions.TCInSetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIntegerLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLenExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessExpression;
+import com.fujitsu.vdmj.tc.expressions.TCMapDomainExpression;
+import com.fujitsu.vdmj.tc.expressions.TCMapRangeExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotExpression;
+import com.fujitsu.vdmj.tc.expressions.TCNotInSetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCOrExpression;
 import com.fujitsu.vdmj.tc.expressions.TCPlusExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRealLiteralExpression;
@@ -469,5 +473,31 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         LeanExpr inv = node.basictype.apply(new LeanInvariantVisitor(), new InvariantSubject(value, "x"));
 
         return inv == null ? new LeanTrue() : inv;
+    }
+
+    @Override
+    public LeanExpr caseMapDomainExpression(TCMapDomainExpression node, Object arg)
+    {
+        return new LeanField(node.exp.apply(this, arg), "dom");
+    }
+
+    @Override
+    public LeanExpr caseMapRangeExpression(TCMapRangeExpression node, Object arg)
+    {
+        return new LeanField(node.exp.apply(this, arg), "rng");
+    }
+
+    @Override
+    public LeanExpr caseInSetExpression(TCInSetExpression node, Object arg)
+    {
+        return new LeanBinary("\u2208", 
+            node.left.apply(this, arg), node.right.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseNotInSetExpression(TCNotInSetExpression node, Object arg)
+    {
+        return new LeanBinary("\u2209", 
+            node.left.apply(this, arg), node.apply(this, arg));
     }
 }

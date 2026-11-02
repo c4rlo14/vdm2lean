@@ -1,5 +1,6 @@
 package vdm2lean.lean;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -20,6 +21,7 @@ public class LeanStructure extends LeanDecl
     public final String name;
     public final List<Field> fields;
     public final String comment;
+    public final List<String> deriving = new ArrayList<String>();
 
     public LeanStructure(String name, List<Field> fields, String comment)
     {
@@ -46,6 +48,12 @@ public class LeanStructure extends LeanDecl
             sb.append(f.name).append(" : ");
             f.type.print(sb, level + 1);
             sb.append("\n");
+        }
+
+        if (!deriving.isEmpty())
+        {
+            tab(sb, level + 1);
+            sb.append("deriving ").append(String.join(", ", deriving)).append("\n");
         }
     }
 

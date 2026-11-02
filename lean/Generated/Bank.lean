@@ -27,6 +27,7 @@ structure Account where
   fullName : List Char
   balance : Rat
   cards : Finset CardNumber
+  deriving DecidableEq
 
 @[vdm]
 def inv_Account (a : Account) : Prop :=
@@ -38,14 +39,19 @@ def inv_Account (a : Account) : Prop :=
 /- NOT TRANSLATED: refers to names this module did not emit: inv_CardStatus
    (no source) -/
 
-/- NOT TRANSLATED: TCMapType
-   Ledger = map (AccountId) to (Account)  [in 'Bank' (corpus/Bank.vdmsl) at line 23:5] -/
+-- Ledger = map (AccountId) to (Account)  [in 'Bank' (corpus/Bank.vdmsl) at line 23:5]
+abbrev Ledger := Vdm.VMap AccountId Account
+
+@[vdm]
+def inv_Ledger (t : Ledger) : Prop :=
+  ∀ t1 ∈ t.dom, (inv_AccountId t1) ∧ (inv_Account (t.get t1))
 
 -- SummaryRow = compose SummaryRow of name:seq1 of (char), balance:real, cardsHeld:nat end  [in 'Bank' (corpus/Bank.vdmsl) at line 25:5]
 structure SummaryRow where
   name : List Char
   balance : Rat
   cardsHeld : Int
+  deriving DecidableEq
 
 @[vdm]
 def inv_SummaryRow (t : SummaryRow) : Prop :=
@@ -60,14 +66,16 @@ def pre_Instalment (amount : Rat) (months : Int) : Prop :=
 def Instalment (amount : Rat) (months : Int) : Rat :=
   amount / (months : Rat)
 
-/- NOT TRANSLATED: pre clause: binary operator in set
-   BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
+@[vdm]
+def pre_BalanceOf (ledger : Ledger) (id : AccountId) : Prop :=
+  id ∈ ledger.dom
 
 /- NOT TRANSLATED: body: TCApplyExpression
    BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
 
-/- NOT TRANSLATED: refers to names this module did not emit: Ledger
-   BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
+-- BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5]
+def BalanceOf (ledger : Ledger) (id : AccountId) : Rat :=
+  sorry
 
 @[vdm]
 def pre_Debit (a : Account) (amount : Rat) : Prop :=
@@ -101,13 +109,14 @@ def post_Deposit (a : Account) (amount : Rat) (RESULT : Account) : Prop :=
 /- NOT TRANSLATED: body: TCSetCompExpression
    Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5] -/
 
-/- NOT TRANSLATED: refers to names this module did not emit: Ledger
-   Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5] -/
+-- Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5]
+def Overdrawn (ledger : Ledger) : Finset AccountId :=
+  sorry
 
-/- NOT TRANSLATED: body: binary operator in set
+/- NOT TRANSLATED: body: TCApplyExpression
    ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
 
-/- NOT TRANSLATED: refers to names this module did not emit: Ledger
+/- NOT TRANSLATED: refers to names this module did not emit: Card
    ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
 
 /- NOT TRANSLATED: body: TCCasesExpression
@@ -152,14 +161,15 @@ def CardShare (held : Int) (total : Int) : Rat :=
 def Shortfall (needed : Int) («have» : Int) : Int :=
   needed - «have»
 
-/- NOT TRANSLATED: pre clause: binary operator in set
+/- NOT TRANSLATED: pre clause: TCApplyExpression
    MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5] -/
 
 /- NOT TRANSLATED: body: TCApplyExpression
    MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5] -/
 
-/- NOT TRANSLATED: refers to names this module did not emit: Ledger
-   MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5] -/
+-- MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5]
+def MonthlyPlan (ledger : Ledger) (id : AccountId) (months : Int) : Rat :=
+  sorry
 
 /- NOT TRANSLATED: recursive function Summarise
    Summarise: seq of (Account) -> seq of (SummaryRow) 	Summarise(accounts) == (if (accounts = []) then [] else ([mk_SummaryRow(((hd accounts).fullName), ((hd accounts).balance), (card ((hd accounts).cards)))] ^ Summarise((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 105:5] -/
@@ -231,10 +241,12 @@ theorem po2_Account_inv_satisfiability :
 /- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but TotalBalance was not emitted, so nothing in the generated file requires the property
    (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 14, in 'Bank' (corpus/Bank.vdmsl) at line 59:54] -/
 
-/- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: binary operator in set
-   (forall ledger:Ledger &   (forall id in set (dom ledger) &     id in set dom ledger))  [PO 15, in 'Bank' (corpus/Bank.vdmsl) at line 64:39] -/
+-- (forall ledger:Ledger &   (forall id in set (dom ledger) &     id in set dom ledger))  [PO 15, in 'Bank' (corpus/Bank.vdmsl) at line 64:39]
+theorem po15_Overdrawn_map_apply :
+  ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id ∈ ledger.dom, id ∈ ledger.dom) := by
+  sorry
 
-/- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: binary operator in set
+/- NOT TRANSLATED: refers to names this module did not emit: Card, inv_Card
    (forall c:Card, ledger:Ledger &   (((c.ownerId) in set (dom ledger)) =>     (c.ownerId) in set dom ledger))  [PO 16, in 'Bank' (corpus/Bank.vdmsl) at line 69:25] -/
 
 /- NOT TRANSLATED: CASES_EXHAUSTIVE -- would be absorbed, but Fee was not emitted, so nothing in the generated file requires the property
@@ -258,7 +270,7 @@ theorem po2_Account_inv_satisfiability :
   (forall ledger:Ledger, id:AccountId, months:nat1 &   is_(pre_MonthlyPlan(ledger, id, months), bool))  [PO 22, in 'Bank' (corpus/Bank.vdmsl) at line 103:30]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: binary operator in set
+/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: TCApplyExpression
    (forall ledger:Ledger, id:AccountId, months:nat1 &   ((id in set (dom ledger)) =>     pre_BalanceOf(ledger, id)))  [PO 23, in 'Bank' (corpus/Bank.vdmsl) at line 103:34] -/
 
 /- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: TCApplyExpression
