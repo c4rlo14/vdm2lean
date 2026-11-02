@@ -8,7 +8,10 @@ import com.fujitsu.vdmj.tc.lex.TCNameToken;
 import com.fujitsu.vdmj.tc.patterns.TCIdentifierPattern;
 import com.fujitsu.vdmj.tc.types.TCField;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
+import com.fujitsu.vdmj.tc.types.TCQuoteType;
 import com.fujitsu.vdmj.tc.types.TCRecordType;
+import com.fujitsu.vdmj.tc.types.TCType;
+import com.fujitsu.vdmj.tc.types.TCUnionType;
 
 import vdm2lean.lean.LeanAbbrev;
 import vdm2lean.lean.LeanBinary;
@@ -17,6 +20,7 @@ import vdm2lean.lean.LeanDecl;
 import vdm2lean.lean.LeanDef;
 import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanField;
+import vdm2lean.lean.LeanInductive;
 import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanStructure;
 import vdm2lean.lean.LeanTrue;
@@ -63,8 +67,60 @@ public class LNTypeDefinition extends LNDefinition
         return result;
     }
 
+    private boolean isQuoteUnion(TCType type)
+    {
+        if (type instanceof TCQuoteType)
+        {
+            return true;
+        }
+
+        if (type instanceof TCUnionType)
+        {
+            for (TCType t: ((TCUnionType)type).types)
+            {
+                if (!(t instanceof TCQuoteType))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private List<LeanDecl> quotes(TCType type)
+    {
+        List<LeanDecl> result = new ArrayList<LeanDecl>();
+        String typeName = LeanName.of(name.getName());
+        List<String> ctors = new ArrayList<String>();
+
+        if (type instanceof TCQuoteType)
+        {
+            ctors.add(LeanName.of(((TCQuoteType)type).value));
+        }
+        else
+        {
+            for (TCType t: ((TCUnionType)type).types)
+            {
+                ctors.add(LeanName.of(((TCQuoteType)t).value));
+            }
+        }
+
+        result.add(new LeanInductive(typeName, ctors, source()));
+        emitInvariant(result, typeName, invariantVariable(), new ArrayList<LeanExpr>());
+
+        return result;
+    }
+
     private List<LeanDecl> synonym(TCNamedType named)
     {
+        if (isQuoteUnion(named.type))
+        {
+            return quotes(named.type);
+        }
+
         List<LeanDecl> result = new ArrayList<LeanDecl>();
         String typeName = LeanName.of(name.getName());
         LeanType carrier = named.type.apply(new LeanTypeVisitor(), null);

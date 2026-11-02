@@ -10,7 +10,9 @@ types
 
 functions
     Same: Pair -> bool
-    Same(p) == p.lhs = p.rhs;
+    Same(p) ==
+        if p.lhs = p.rhs then true
+        else false;
 
     Size: Roster -> nat1
     Size(r) == card r;

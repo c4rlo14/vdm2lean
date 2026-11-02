@@ -7,11 +7,16 @@ import com.fujitsu.vdmj.tc.expressions.TCAbsoluteExpression;
 import com.fujitsu.vdmj.tc.expressions.TCAndExpression;
 import com.fujitsu.vdmj.tc.expressions.TCApplyExpression;
 import com.fujitsu.vdmj.tc.expressions.TCBinaryExpression;
+import com.fujitsu.vdmj.tc.expressions.TCBooleanLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCCardinalityExpression;
+import com.fujitsu.vdmj.tc.expressions.TCCaseAlternative;
+import com.fujitsu.vdmj.tc.expressions.TCCasesExpression;
+import com.fujitsu.vdmj.tc.expressions.TCCharLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDistUnionExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivideExpression;
 import com.fujitsu.vdmj.tc.expressions.TCElementsExpression;
+import com.fujitsu.vdmj.tc.expressions.TCElseIfExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEqualsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCEquivalentExpression;
 import com.fujitsu.vdmj.tc.expressions.TCExists1Expression;
@@ -22,6 +27,7 @@ import com.fujitsu.vdmj.tc.expressions.TCFloorExpression;
 import com.fujitsu.vdmj.tc.expressions.TCForAllExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
+import com.fujitsu.vdmj.tc.expressions.TCIfExpression;
 import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCInSetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIndicesExpression;
@@ -34,19 +40,23 @@ import com.fujitsu.vdmj.tc.expressions.TCMapDomainExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMapRangeExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMkTypeExpression;
 import com.fujitsu.vdmj.tc.expressions.TCModExpression;
+import com.fujitsu.vdmj.tc.expressions.TCMuExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotInSetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCOrExpression;
 import com.fujitsu.vdmj.tc.expressions.TCPlusExpression;
 import com.fujitsu.vdmj.tc.expressions.TCProperSubsetExpression;
+import com.fujitsu.vdmj.tc.expressions.TCQuoteLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRealLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCRecordModifier;
 import com.fujitsu.vdmj.tc.expressions.TCRemExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSeqConcatExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSeqEnumExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetDifferenceExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetIntersectExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetUnionExpression;
+import com.fujitsu.vdmj.tc.expressions.TCStringLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSubsetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSubtractExpression;
 import com.fujitsu.vdmj.tc.expressions.TCTailExpression;
@@ -72,11 +82,16 @@ import vdm2lean.lean.LeanApp;
 import vdm2lean.lean.LeanAscribe;
 import vdm2lean.lean.LeanBinary;
 import vdm2lean.lean.LeanBoundedQuantifier;
+import vdm2lean.lean.LeanCharLit;
 import vdm2lean.lean.LeanExpr;
+import vdm2lean.lean.LeanFalse;
 import vdm2lean.lean.LeanField;
+import vdm2lean.lean.LeanIf;
 import vdm2lean.lean.LeanIntLit;
+import vdm2lean.lean.LeanMatch;
 import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanQuantifier;
+import vdm2lean.lean.LeanQuote;
 import vdm2lean.lean.LeanRatLit;
 import vdm2lean.lean.LeanSeqLit;
 import vdm2lean.lean.LeanTrue;
@@ -86,6 +101,7 @@ import vdm2lean.lean.LeanUnary;
 import vdm2lean.lean.LeanUnique;
 import vdm2lean.lean.LeanUnsupportedExpr;
 import vdm2lean.lean.LeanVar;
+import vdm2lean.lean.LeanWith;
 import vdm2lean.lean.Unsupported;
 import vdm2lean.ln.patterns.LeanPatternVisitor;
 import vdm2lean.ln.types.InvariantSubject;
@@ -745,5 +761,97 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
 
         return unsupported("exists1 bind: "
             + node.bind.getClass().getSimpleName(), node);
+    }
+
+    @Override
+    public LeanExpr caseIfExpression(TCIfExpression node, Object arg)
+    {
+        LeanExpr result = node.elseExp.apply(this, arg);
+
+        for (int i = node.elseList.size() - 1; i >= 0; i--)
+        {
+            TCElseIfExpression elseIf = node.elseList.get(i);
+
+            result = new LeanIf(
+                elseIf.elseIfExp.apply(this, arg), 
+                elseIf.thenExp.apply(this, arg), 
+                result);
+        }
+
+        return new LeanIf(
+            node.ifExp.apply(this, arg),
+            node.thenExp.apply(this, arg),
+            result);
+    }
+
+    @Override
+    public LeanExpr caseBooleanLiteralExpression(TCBooleanLiteralExpression node, Object arg)
+    {
+        return node.value.value ? new LeanTrue() : new LeanFalse();
+    }
+
+    @Override
+    public LeanExpr caseCharLiteralExpression(TCCharLiteralExpression node, Object arg)
+    {
+        return new LeanCharLit(node.value.unicode);
+    }
+
+    @Override
+    public LeanExpr caseStringLiteralExpression(TCStringLiteralExpression node, Object arg)
+    {
+        List<LeanExpr> chars = new ArrayList<LeanExpr>();
+
+        for (char c: node.value.value.toCharArray())
+        {
+            chars.add(new LeanCharLit(c));
+        }
+
+        return new LeanSeqLit(chars);
+    }
+
+    @Override
+    public LeanExpr caseQuoteLiteralExpression(TCQuoteLiteralExpression node, Object arg)
+    {
+        return new LeanQuote(LeanName.of(node.type.value));
+    }
+
+    @Override
+    public LeanExpr caseCasesExpression(TCCasesExpression node, Object arg)
+    {
+        List<LeanMatch.Alt> alts = new ArrayList<LeanMatch.Alt>();
+
+        for (TCCaseAlternative alt: node.cases)
+        {
+            String pattern = alt.pattern.apply(new LeanPatternVisitor(), null);
+
+            if (pattern == null || !(pattern.startsWith(".") || pattern.equals("_")))
+            {
+                return unsupported("cases pattern "
+                    + alt.pattern.getClass().getSimpleName(), node);
+            }
+
+            alts.add(new LeanMatch.Alt(pattern, alt.result.apply(this, arg)));
+        }
+
+        if (node.others != null)
+        {
+            alts.add(new LeanMatch.Alt("_", node.others.apply(this, arg)));
+        }
+
+        return new LeanMatch(node.exp.apply(this, arg), alts);
+    }
+
+    @Override
+    public LeanExpr caseMuExpression(TCMuExpression node, Object arg)
+    {
+        List<LeanWith.Field> updates = new ArrayList<LeanWith.Field>();
+
+        for (TCRecordModifier m: node.modifiers)
+        {
+            updates.add(new LeanWith.Field(
+                LeanName.of(m.tag.getName()), m.value.apply(this, arg)));
+        }
+
+        return new LeanWith(node.record.apply(this, arg), updates);
     }
 }

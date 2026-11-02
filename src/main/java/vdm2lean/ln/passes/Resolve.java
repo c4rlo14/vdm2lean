@@ -38,7 +38,7 @@ public class Resolve
                     decls.set(i, new LeanUnsupportedDecl(
                         "refers to names this module did not emit: "
                             + String.join(", ", missing),
-                        d.source() == null ? "(no source)" : d.source()));
+                        source(d)));
 
                     changed = true;
                 }
@@ -64,5 +64,15 @@ public class Resolve
         }
 
         return result;
+    }
+
+    private static String source(LeanDecl d)
+    {
+        if (d.source() != null)
+        {
+            return d.source();
+        }
+
+        return d.declaredName() != null ? d.declaredName() : "(unnamed declaration)";
     }
 }

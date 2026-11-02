@@ -4,10 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import vdm2lean.lean.LeanAbbrev;
 import vdm2lean.lean.LeanDecl;
 import vdm2lean.lean.LeanDef;
-import vdm2lean.lean.LeanStructure;
 
 /**
  * What a module actually emitted.
@@ -24,26 +22,20 @@ public class Environment {
     {
         for (LeanDecl d: decls)
         {
-            if (d instanceof LeanDef)
-            {
-                LeanDef def = (LeanDef)d;
+            String name = d.declaredName();
 
-                if (def.attributes.contains("vdm"))
-                {
-                    defined.add(def.name);
-                }
-                else
-                {
-                    stubbed.add(def.name);
-                }
-            }
-            else if (d instanceof LeanAbbrev)
+            if (name == null)
             {
-                defined.add(((LeanAbbrev)d).name);
+                continue;
             }
-            else if (d instanceof LeanStructure)
+
+            if (d instanceof LeanDef && !((LeanDef)d).attributes.contains("vdm"))
             {
-                defined.add(((LeanStructure)d).name);
+                stubbed.add(name);
+            }
+            else
+            {
+                defined.add(name);
             }
         }
     }

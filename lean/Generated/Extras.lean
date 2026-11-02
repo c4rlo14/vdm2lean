@@ -26,22 +26,22 @@ abbrev Roster := Finset Int
 def inv_Roster (t : Roster) : Prop :=
   (Vdm.inv_set1 t) ∧ (∀ t1 ∈ t, Vdm.inv_nat1 t1)
 
--- Same: Pair -> bool 	Same(p) == ((p.lhs) = (p.rhs))  [in 'Extras' (corpus/Extras.vdmsl) at line 12:5]
+-- Same: Pair -> bool 	Same(p) == (if ((p.lhs) = (p.rhs)) then true else false)  [in 'Extras' (corpus/Extras.vdmsl) at line 12:5]
 @[vdm]
 def Same (p : Pair) : Prop :=
-  p.lhs = p.rhs
+  if p.lhs = p.rhs then True else False
 
--- Size: Roster -> nat1 	Size(r) == (card r)  [in 'Extras' (corpus/Extras.vdmsl) at line 15:5]
+-- Size: Roster -> nat1 	Size(r) == (card r)  [in 'Extras' (corpus/Extras.vdmsl) at line 17:5]
 @[vdm]
 def Size (r : Roster) : Int :=
   Vdm.card r
 
--- MAX:nat1 = 100  [in 'Extras' (corpus/Extras.vdmsl) at line 22:5]
+-- MAX:nat1 = 100  [in 'Extras' (corpus/Extras.vdmsl) at line 24:5]
 @[vdm]
 def MAX : Int :=
   100
 
--- AllSmall: seq of (nat) -> bool 	AllSmall(s) == (forall x in seq s & (x < MAX))  [in 'Extras' (corpus/Extras.vdmsl) at line 18:5]
+-- AllSmall: seq of (nat) -> bool 	AllSmall(s) == (forall x in seq s & (x < MAX))  [in 'Extras' (corpus/Extras.vdmsl) at line 20:5]
 @[vdm]
 def AllSmall (s : List Int) : Prop :=
   ∀ x ∈ s, x < MAX

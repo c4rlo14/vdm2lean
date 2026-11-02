@@ -1,9 +1,9 @@
 module Ordering
 definitions
 types
-    Wrapper :: inner : Inner;
+    Wrapper :: inner : MyInner;
 
-    Inner = nat1;
+    MyInner = nat1;
 
 functions
     Use: Wrapper -> nat1

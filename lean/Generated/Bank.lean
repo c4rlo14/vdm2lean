@@ -16,8 +16,15 @@ abbrev CardNumber := List Char
 def inv_CardNumber (t : CardNumber) : Prop :=
   Vdm.inv_seq1 t
 
-/- NOT TRANSLATED: TCUnionType
-   CardStatus = (<ACTIVE> | <BLOCKED> | <EXPIRED>)  [in 'Bank' (corpus/Bank.vdmsl) at line 9:5] -/
+-- CardStatus = (<ACTIVE> | <BLOCKED> | <EXPIRED>)  [in 'Bank' (corpus/Bank.vdmsl) at line 9:5]
+inductive CardStatus where
+  | ACTIVE
+  | BLOCKED
+  | EXPIRED
+  deriving DecidableEq
+@[vdm]
+def inv_CardStatus (t : CardStatus) : Prop :=
+  True
 
 /- NOT TRANSLATED: TCOptionalType
    Overdraft = [real]  [in 'Bank' (corpus/Bank.vdmsl) at line 10:5] -/
@@ -33,11 +40,16 @@ structure Account where
 def inv_Account (a : Account) : Prop :=
   (Vdm.inv_seq1 a.fullName) ∧ ((∀ cards1 ∈ a.cards, inv_CardNumber cards1) ∧ (a.balance ≥ (-1000)))
 
-/- NOT TRANSLATED: refers to names this module did not emit: CardStatus
-   Card = compose Card of number:CardNumber, ownerId:AccountId, status:CardStatus end  [in 'Bank' (corpus/Bank.vdmsl) at line 18:5] -/
+-- Card = compose Card of number:CardNumber, ownerId:AccountId, status:CardStatus end  [in 'Bank' (corpus/Bank.vdmsl) at line 18:5]
+structure Card where
+  number : CardNumber
+  ownerId : AccountId
+  status : CardStatus
+  deriving DecidableEq
 
-/- NOT TRANSLATED: refers to names this module did not emit: inv_CardStatus
-   (no source) -/
+@[vdm]
+def inv_Card (t : Card) : Prop :=
+  (inv_CardNumber t.number) ∧ ((inv_AccountId t.ownerId) ∧ (inv_CardStatus t.status))
 
 -- Ledger = map (AccountId) to (Account)  [in 'Bank' (corpus/Bank.vdmsl) at line 23:5]
 abbrev Ledger := Vdm.VMap AccountId Account
@@ -79,23 +91,19 @@ def BalanceOf (ledger : Ledger) (id : AccountId) : Rat :=
 def pre_Debit (a : Account) (amount : Rat) : Prop :=
   (amount > 0) ∧ ((a.balance - amount) ≥ (-1000))
 
-/- NOT TRANSLATED: body: TCMuExpression
-   Debit: Account * real -> Account 	Debit(a, amount) == mu(a, balance |-> ((a.balance) - amount)) 	pre ((amount > 0) and (((a.balance) - amount) >= -1000))  [in 'Bank' (corpus/Bank.vdmsl) at line 43:5] -/
-
 -- Debit: Account * real -> Account 	Debit(a, amount) == mu(a, balance |-> ((a.balance) - amount)) 	pre ((amount > 0) and (((a.balance) - amount) >= -1000))  [in 'Bank' (corpus/Bank.vdmsl) at line 43:5]
+@[vdm]
 def Debit (a : Account) (amount : Rat) : Account :=
-  sorry
+  { a with balance := a.balance - amount }
 
 @[vdm]
 def pre_Deposit (a : Account) (amount : Rat) : Prop :=
   amount > 0
 
-/- NOT TRANSLATED: body: TCMuExpression
-   Deposit: Account * real -> Account 	Deposit(a, amount) == mu(a, balance |-> ((a.balance) + amount)) 	pre (amount > 0) 	post ((RESULT.balance) > (a.balance))  [in 'Bank' (corpus/Bank.vdmsl) at line 49:5] -/
-
 -- Deposit: Account * real -> Account 	Deposit(a, amount) == mu(a, balance |-> ((a.balance) + amount)) 	pre (amount > 0) 	post ((RESULT.balance) > (a.balance))  [in 'Bank' (corpus/Bank.vdmsl) at line 49:5]
+@[vdm]
 def Deposit (a : Account) (amount : Rat) : Account :=
-  sorry
+  { a with balance := a.balance + amount }
 
 @[vdm]
 def post_Deposit (a : Account) (amount : Rat) (RESULT : Account) : Prop :=
@@ -115,16 +123,20 @@ def measure_TotalBalance (accounts : List Account) : Int :=
 def Overdrawn (ledger : Ledger) : Finset AccountId :=
   sorry
 
-/- NOT TRANSLATED: refers to names this module did not emit: Card
-   ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
+-- ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5]
+@[vdm]
+def ValidCard (c : Card) (ledger : Ledger) : Prop :=
+  (c.ownerId ∈ ledger.dom) ∧ (c.number ∈ (ledger.get c.ownerId).cards)
 
-/- NOT TRANSLATED: body: TCCasesExpression
-   Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5] -/
+-- Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5]
+@[vdm]
+def Fee (s : CardStatus) : Rat :=
+  match s with
+  | .ACTIVE => 2
+  | .BLOCKED => 0
+  | .EXPIRED => 0
 
-/- NOT TRANSLATED: refers to names this module did not emit: CardStatus
-   Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5] -/
-
-/- NOT TRANSLATED: body: TCIfExpression
+/- NOT TRANSLATED: body: TCNilExpression
    LimitOf: Overdraft -> real 	LimitOf(o) == (if (o = nil) then 0 else o)  [in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
 
 /- NOT TRANSLATED: refers to names this module did not emit: Overdraft
@@ -172,8 +184,10 @@ def measure_Summarise (accounts : List Account) : Int :=
 /- NOT TRANSLATED: recursive function Summarise
    Summarise: seq of (Account) -> seq of (SummaryRow) 	Summarise(accounts) == (if (accounts = []) then [] else ([mk_SummaryRow(((hd accounts).fullName), ((hd accounts).balance), (card ((hd accounts).cards)))] ^ Summarise((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 105:5] -/
 
-/- NOT TRANSLATED: refers to names this module did not emit: CardStatus
-   FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5] -/
+-- FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5]
+@[vdm]
+def FeeFor (s : CardStatus) (months : Int) : Rat :=
+  (Fee s) * (months : Rat)
 
 -- Rounded((x:real))r:int == 	(floor x) 	post ((r <= x) and (x < (r + 1)))  [in 'Bank' (corpus/Bank.vdmsl) at line 118:5]
 @[vdm]
@@ -219,8 +233,10 @@ theorem po6_BalanceOf_map_apply :
   (forall a:Account, amount:real &   is_(pre_Deposit(a, amount), bool))  [PO 8, in 'Bank' (corpus/Bank.vdmsl) at line 52:16]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: TCMuExpression
-   (forall a:Account, amount:real &   pre_Deposit(a, amount) => post_Deposit(a, amount, mu(a, balance |-> ((a.balance) + amount))))  [PO 9, in 'Bank' (corpus/Bank.vdmsl) at line 49:5] -/
+-- (forall a:Account, amount:real &   pre_Deposit(a, amount) => post_Deposit(a, amount, mu(a, balance |-> ((a.balance) + amount))))  [PO 9, in 'Bank' (corpus/Bank.vdmsl) at line 49:5]
+theorem po9_post_Deposit_func_post_condition :
+  ∀ a : Account, (inv_Account a) → (∀ amount : Rat, (pre_Deposit a amount) → (post_Deposit a amount { a with balance := a.balance + amount })) := by
+  sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real, RESULT:Account &   is_(post_Deposit(a, amount, RESULT), bool))  [PO 10, in 'Bank' (corpus/Bank.vdmsl) at line 53:25]
@@ -245,13 +261,16 @@ theorem po15_Overdrawn_map_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id ∈ ledger.dom, id ∈ ledger.dom) := by
   sorry
 
-/- NOT TRANSLATED: refers to names this module did not emit: Card, inv_Card
-   (forall c:Card, ledger:Ledger &   (((c.ownerId) in set (dom ledger)) =>     (c.ownerId) in set dom ledger))  [PO 16, in 'Bank' (corpus/Bank.vdmsl) at line 69:25] -/
+-- (forall c:Card, ledger:Ledger &   (((c.ownerId) in set (dom ledger)) =>     (c.ownerId) in set dom ledger))  [PO 16, in 'Bank' (corpus/Bank.vdmsl) at line 69:25]
+theorem po16_ValidCard_map_apply :
+  ∀ c : Card, (inv_Card c) → (∀ ledger : Ledger, (inv_Ledger ledger) → ((c.ownerId ∈ ledger.dom) → (c.ownerId ∈ ledger.dom))) := by
+  sorry
 
-/- NOT TRANSLATED: CASES_EXHAUSTIVE -- would be absorbed, but Fee was not emitted, so nothing in the generated file requires the property
-   (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9]
+  CASES_EXHAUSTIVE -- absorbed: match is checked for exhaustiveness by Lean's elaborator -/
 
-/- NOT TRANSLATED: SUB_TYPE -- provable, but the statement did not translate: TCIfExpression
+/- NOT TRANSLATED: SUB_TYPE -- provable, but the statement did not translate: TCNilExpression
    (forall o:Overdraft &   is_real((if (o = nil) then 0 else o)))  [PO 18, in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
