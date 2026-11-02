@@ -1,0 +1,12 @@
+module Ordering
+definitions
+types
+    Wrapper :: inner : Inner;
+
+    Inner = nat1;
+
+functions
+    Use: Wrapper -> nat1
+    Use(w) == w.inner;
+
+end Ordering

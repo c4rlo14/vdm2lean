@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fujitsu.vdmj.tc.expressions.TCAndExpression;
+import com.fujitsu.vdmj.tc.expressions.TCApplyExpression;
 import com.fujitsu.vdmj.tc.expressions.TCBinaryExpression;
 import com.fujitsu.vdmj.tc.expressions.TCCardinalityExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivideExpression;
@@ -238,6 +239,42 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return unsupported("bind: " + bind.getClass().getSimpleName(), node);
+    }
+
+    private LeanExpr mapApply(TCApplyExpression node, Object arg)
+    {
+        if (node.args.size() != 1)
+        {
+            return unsupported("map applied to " + node.args.size()
+                + " arguments", node);
+        }
+
+        LeanExpr map = node.root.apply(this, arg);
+        LeanExpr key = node.args.get(0).apply(this, arg);
+
+        return new LeanApp(new LeanField(map, "get"), key);
+    }
+
+    private LeanExpr functionApply(TCApplyExpression node, Object arg)
+    {
+        LeanExpr fn = node.root.apply(this, arg);
+        List<LeanExpr> args = new ArrayList<LeanExpr>();
+
+        for (TCExpression a: node.args)
+        {
+            args.add(a.apply(this, arg));
+        }
+
+        if (fn instanceof LeanApp)
+        {
+            LeanApp head = (LeanApp)fn;
+            List<LeanExpr> all = new ArrayList<LeanExpr>(head.args);
+            all.addAll(args);
+
+            return new LeanApp(head.fn, all.toArray(new LeanExpr[0]));
+        }
+
+        return new LeanApp(fn, args.toArray(new LeanExpr[0]));
     }
 
     @Override
@@ -499,5 +536,29 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     {
         return new LeanBinary("\u2209", 
             node.left.apply(this, arg), node.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseApplyExpression(TCApplyExpression node, Object arg)
+    {
+        TCType rootType = node.root.getType();
+
+        if (rootType.isMap(node.location))
+        {
+            return mapApply(node, arg);
+        }
+
+        if (rootType.isSeq(node.location))
+        {
+            return unsupported("sequence application needs the index-in-bounds "
+                + "proof, which an expression context cannot get", node);
+        }
+
+        if (rootType.isFunction(node.location))
+        {
+            return functionApply(node, arg);
+        }
+
+        return unsupported("apply to " + rootType.getClass().getSimpleName(), node);
     }
 }

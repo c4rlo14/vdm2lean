@@ -26,7 +26,9 @@ public class ObligationTranslator
                     ob.kind.name() + " -- " + Buckets.reason(ob), src);
 
             case ABSORBED:
-                if (env.isDefined(ob.name))
+                String owner = owner(ob);
+
+                if (env.isDefined(owner))
                 {
                     return new LeanAbsorbedDecl(
                         ob.kind.name() + " -- " + Buckets.reason(ob), src);
@@ -34,9 +36,9 @@ public class ObligationTranslator
                 
                 return new LeanUnsupportedDecl(ob.kind.name()
                     + " -- would be absorbed, but "
-                    + (env.isStubbed(ob.name)
-                        ? ob.name + " translated only as a stub"
-                        : ob.name + " was not emitted")
+                    + (env.isStubbed(owner)
+                        ? owner + " translated only as a stub"
+                        : owner + " was not emitted")
                     + ", so nothing in the generated file requires the property", src);
 
             case PROVABLE:
@@ -65,9 +67,16 @@ public class ObligationTranslator
         }
     }
 
+    public static String owner(ProofObligation ob)
+    {
+        String[] parts = String.valueOf(ob.name).split(";");
+
+        return parts[parts.length - 1].trim();
+    }
+
     private static String name(ProofObligation ob)
     {
-        return ("po" + ob.number + "_" + ob.name + "_" + ob.kind.name().toLowerCase())
+        return ("po" + ob.number + "_" + owner(ob) + "_" + ob.kind.name().toLowerCase())
             .replaceAll("[^A-Za-z0-9_]", "_");
     }
 

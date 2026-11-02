@@ -70,12 +70,10 @@ def Instalment (amount : Rat) (months : Int) : Rat :=
 def pre_BalanceOf (ledger : Ledger) (id : AccountId) : Prop :=
   id ∈ ledger.dom
 
-/- NOT TRANSLATED: body: TCApplyExpression
-   BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5] -/
-
 -- BalanceOf: Ledger * AccountId -> real 	BalanceOf(ledger, id) == (ledger(id).balance) 	pre (id in set (dom ledger))  [in 'Bank' (corpus/Bank.vdmsl) at line 37:5]
+@[vdm]
 def BalanceOf (ledger : Ledger) (id : AccountId) : Rat :=
-  sorry
+  (ledger.get id).balance
 
 @[vdm]
 def pre_Debit (a : Account) (amount : Rat) : Prop :=
@@ -103,6 +101,10 @@ def Deposit (a : Account) (amount : Rat) : Account :=
 def post_Deposit (a : Account) (amount : Rat) (RESULT : Account) : Prop :=
   RESULT.balance > a.balance
 
+@[vdm]
+def measure_TotalBalance (accounts : List Account) : Int :=
+  Vdm.len accounts
+
 /- NOT TRANSLATED: recursive function TotalBalance
    TotalBalance: seq of (Account) -> real 	TotalBalance(accounts) == (if (accounts = []) then 0 else (((hd accounts).balance) + TotalBalance((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 55:5] -/
 
@@ -112,9 +114,6 @@ def post_Deposit (a : Account) (amount : Rat) (RESULT : Account) : Prop :=
 -- Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5]
 def Overdrawn (ledger : Ledger) : Finset AccountId :=
   sorry
-
-/- NOT TRANSLATED: body: TCApplyExpression
-   ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
 
 /- NOT TRANSLATED: refers to names this module did not emit: Card
    ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5] -/
@@ -140,12 +139,8 @@ def NameLength (a : Account) : Int :=
 def pre_AverageBalance (accounts : List Account) : Prop :=
   accounts ≠ []
 
-/- NOT TRANSLATED: body: TCApplyExpression
+/- NOT TRANSLATED: refers to names this module did not emit: TotalBalance
    AverageBalance: seq of (Account) -> real 	AverageBalance(accounts) == (TotalBalance(accounts) / (len accounts)) 	pre (accounts <> [])  [in 'Bank' (corpus/Bank.vdmsl) at line 86:5] -/
-
--- AverageBalance: seq of (Account) -> real 	AverageBalance(accounts) == (TotalBalance(accounts) / (len accounts)) 	pre (accounts <> [])  [in 'Bank' (corpus/Bank.vdmsl) at line 86:5]
-def AverageBalance (accounts : List Account) : Rat :=
-  sorry
 
 @[vdm]
 def pre_CardShare (held : Int) (total : Int) : Prop :=
@@ -161,21 +156,21 @@ def CardShare (held : Int) (total : Int) : Rat :=
 def Shortfall (needed : Int) («have» : Int) : Int :=
   needed - «have»
 
-/- NOT TRANSLATED: pre clause: TCApplyExpression
-   MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5] -/
-
-/- NOT TRANSLATED: body: TCApplyExpression
-   MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5] -/
+@[vdm]
+def pre_MonthlyPlan (ledger : Ledger) (id : AccountId) (months : Int) : Prop :=
+  (id ∈ ledger.dom) ∧ ((BalanceOf ledger id) > 0)
 
 -- MonthlyPlan: Ledger * AccountId * nat1 -> real 	MonthlyPlan(ledger, id, months) == Instalment(BalanceOf(ledger, id), months) 	pre ((id in set (dom ledger)) and (BalanceOf(ledger, id) > 0))  [in 'Bank' (corpus/Bank.vdmsl) at line 100:5]
+@[vdm]
 def MonthlyPlan (ledger : Ledger) (id : AccountId) (months : Int) : Rat :=
-  sorry
+  Instalment (BalanceOf ledger id) months
+
+@[vdm]
+def measure_Summarise (accounts : List Account) : Int :=
+  Vdm.len accounts
 
 /- NOT TRANSLATED: recursive function Summarise
    Summarise: seq of (Account) -> seq of (SummaryRow) 	Summarise(accounts) == (if (accounts = []) then [] else ([mk_SummaryRow(((hd accounts).fullName), ((hd accounts).balance), (card ((hd accounts).cards)))] ^ Summarise((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 105:5] -/
-
-/- NOT TRANSLATED: body: TCApplyExpression
-   FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5] -/
 
 /- NOT TRANSLATED: refers to names this module did not emit: CardStatus
    FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5] -/
@@ -204,15 +199,19 @@ theorem po2_Account_inv_satisfiability :
   (forall amount:real, months:nat &   is_(pre_Instalment(amount, months), bool))  [PO 3, in 'Bank' (corpus/Bank.vdmsl) at line 35:20]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: NON_ZERO -- provable, but the statement did not translate: TCApplyExpression
-   (forall amount:real, months:nat & pre_Instalment(amount, months) =>   months <> 0)  [PO 4, in 'Bank' (corpus/Bank.vdmsl) at line 34:16] -/
+-- (forall amount:real, months:nat & pre_Instalment(amount, months) =>   months <> 0)  [PO 4, in 'Bank' (corpus/Bank.vdmsl) at line 34:16]
+theorem po4_Instalment_non_zero :
+  ∀ amount : Rat, ∀ months : Int, (Vdm.inv_nat months) → ((pre_Instalment amount months) → (months ≠ 0)) := by
+  sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall ledger:Ledger, id:AccountId &   is_(pre_BalanceOf(ledger, id), bool))  [PO 5, in 'Bank' (corpus/Bank.vdmsl) at line 40:12]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: MAP_APPLY -- provable, but the statement did not translate: TCApplyExpression
-   (forall ledger:Ledger, id:AccountId & pre_BalanceOf(ledger, id) =>   id in set dom ledger)  [PO 6, in 'Bank' (corpus/Bank.vdmsl) at line 39:9] -/
+-- (forall ledger:Ledger, id:AccountId & pre_BalanceOf(ledger, id) =>   id in set dom ledger)  [PO 6, in 'Bank' (corpus/Bank.vdmsl) at line 39:9]
+theorem po6_BalanceOf_map_apply :
+  ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → ((pre_BalanceOf ledger id) → (id ∈ ledger.dom))) := by
+  sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real &   is_(pre_Debit(a, amount), bool))  [PO 7, in 'Bank' (corpus/Bank.vdmsl) at line 47:20]
@@ -222,15 +221,17 @@ theorem po2_Account_inv_satisfiability :
   (forall a:Account, amount:real &   is_(pre_Deposit(a, amount), bool))  [PO 8, in 'Bank' (corpus/Bank.vdmsl) at line 52:16]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: TCApplyExpression
+/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: TCMuExpression
    (forall a:Account, amount:real &   pre_Deposit(a, amount) => post_Deposit(a, amount, mu(a, balance |-> ((a.balance) + amount))))  [PO 9, in 'Bank' (corpus/Bank.vdmsl) at line 49:5] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real, RESULT:Account &   is_(post_Deposit(a, amount, RESULT), bool))  [PO 10, in 'Bank' (corpus/Bank.vdmsl) at line 53:25]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: TOTAL_FUNCTION -- provable, but the statement did not translate: TCApplyExpression
-   (forall accounts:seq of Account &   is_(measure_TotalBalance(accounts), nat))  [PO 11, in 'Bank' (corpus/Bank.vdmsl) at line 60:13] -/
+-- (forall accounts:seq of Account &   is_(measure_TotalBalance(accounts), nat))  [PO 11, in 'Bank' (corpus/Bank.vdmsl) at line 60:13]
+theorem po11_measure_TotalBalance_total_function :
+  ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → (Vdm.inv_nat (measure_TotalBalance accounts)) := by
+  sorry
 
 /- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but TotalBalance was not emitted, so nothing in the generated file requires the property
    (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 12, in 'Bank' (corpus/Bank.vdmsl) at line 59:18] -/
@@ -259,8 +260,10 @@ theorem po15_Overdrawn_map_apply :
   (forall accounts:seq of Account &   is_(pre_AverageBalance(accounts), bool))  [PO 19, in 'Bank' (corpus/Bank.vdmsl) at line 89:18]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: NON_ZERO -- provable, but the statement did not translate: TCApplyExpression
-   (forall accounts:seq of Account & pre_AverageBalance(accounts) =>   (len accounts) <> 0)  [PO 20, in 'Bank' (corpus/Bank.vdmsl) at line 88:32] -/
+-- (forall accounts:seq of Account & pre_AverageBalance(accounts) =>   (len accounts) <> 0)  [PO 20, in 'Bank' (corpus/Bank.vdmsl) at line 88:32]
+theorem po20_AverageBalance_non_zero :
+  ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → ((pre_AverageBalance accounts) → ((Vdm.len accounts) ≠ 0)) := by
+  sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall held:nat, total:nat1 &   is_(pre_CardShare(held, total), bool))  [PO 21, in 'Bank' (corpus/Bank.vdmsl) at line 94:14]
@@ -270,17 +273,25 @@ theorem po15_Overdrawn_map_apply :
   (forall ledger:Ledger, id:AccountId, months:nat1 &   is_(pre_MonthlyPlan(ledger, id, months), bool))  [PO 22, in 'Bank' (corpus/Bank.vdmsl) at line 103:30]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
 
-/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: TCApplyExpression
-   (forall ledger:Ledger, id:AccountId, months:nat1 &   ((id in set (dom ledger)) =>     pre_BalanceOf(ledger, id)))  [PO 23, in 'Bank' (corpus/Bank.vdmsl) at line 103:34] -/
+-- (forall ledger:Ledger, id:AccountId, months:nat1 &   ((id in set (dom ledger)) =>     pre_BalanceOf(ledger, id)))  [PO 23, in 'Bank' (corpus/Bank.vdmsl) at line 103:34]
+theorem po23_pre_MonthlyPlan_func_apply :
+  ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((id ∈ ledger.dom) → (pre_BalanceOf ledger id)))) := by
+  sorry
 
-/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: TCApplyExpression
-   (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_Instalment(BalanceOf(ledger, id), months))  [PO 24, in 'Bank' (corpus/Bank.vdmsl) at line 102:9] -/
+-- (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_Instalment(BalanceOf(ledger, id), months))  [PO 24, in 'Bank' (corpus/Bank.vdmsl) at line 102:9]
+theorem po24_MonthlyPlan_func_apply :
+  ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((pre_MonthlyPlan ledger id months) → (pre_Instalment (BalanceOf ledger id) months)))) := by
+  sorry
 
-/- NOT TRANSLATED: FUNC_APPLY -- provable, but the statement did not translate: TCApplyExpression
-   (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_BalanceOf(ledger, id))  [PO 25, in 'Bank' (corpus/Bank.vdmsl) at line 102:20] -/
+-- (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_BalanceOf(ledger, id))  [PO 25, in 'Bank' (corpus/Bank.vdmsl) at line 102:20]
+theorem po25_MonthlyPlan_func_apply :
+  ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((pre_MonthlyPlan ledger id months) → (pre_BalanceOf ledger id)))) := by
+  sorry
 
-/- NOT TRANSLATED: TOTAL_FUNCTION -- provable, but the statement did not translate: TCApplyExpression
-   (forall accounts:seq of Account &   is_(measure_Summarise(accounts), nat))  [PO 26, in 'Bank' (corpus/Bank.vdmsl) at line 112:13] -/
+-- (forall accounts:seq of Account &   is_(measure_Summarise(accounts), nat))  [PO 26, in 'Bank' (corpus/Bank.vdmsl) at line 112:13]
+theorem po26_measure_Summarise_total_function :
+  ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → (Vdm.inv_nat (measure_Summarise accounts)) := by
+  sorry
 
 /- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
    (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34] -/
@@ -297,7 +308,7 @@ theorem po15_Overdrawn_map_apply :
 /- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
    (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73] -/
 
-/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: TCApplyExpression
+/- NOT TRANSLATED: FUNC_POST_CONDITION -- provable, but the statement did not translate: unary operator TCFloorExpression
    (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5] -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC

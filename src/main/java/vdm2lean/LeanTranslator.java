@@ -19,6 +19,7 @@ import vdm2lean.ln.LNNode;
 import vdm2lean.ln.modules.LNModule;
 import vdm2lean.ln.modules.LNModuleList;
 import vdm2lean.ln.passes.Environment;
+import vdm2lean.ln.passes.Order;
 import vdm2lean.ln.passes.Resolve;
 import vdm2lean.ln.pog.ObligationTranslator;
 
@@ -65,6 +66,7 @@ public class LeanTranslator
 			LeanFile lean = module.toLean();
 
 			Resolve.prune(lean.decls);
+			Order.sort(lean.decls);
 
 			if (polist != null)
 			{

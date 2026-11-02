@@ -11,9 +11,13 @@ import com.fujitsu.vdmj.tc.types.TCFunctionType;
 
 import vdm2lean.lean.LeanBinder;
 import vdm2lean.lean.LeanDecl;
+import vdm2lean.lean.LeanDef;
+import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanType;
+import vdm2lean.lean.LeanTypeConst;
 import vdm2lean.lean.LeanUnsupportedDecl;
 import vdm2lean.lean.Unsupported;
+import vdm2lean.ln.expressions.LeanExprVisitor;
 import vdm2lean.ln.patterns.LeanPatternVisitor;
 import vdm2lean.ln.types.LeanTypeVisitor;
 
@@ -26,6 +30,40 @@ public class LNExplicitFunctionDefinition extends LNDefinition
     {
         this.vdm = vdm;
         this.name = name;
+    }
+
+    private List<LeanDecl> measure(String fname, List<LeanBinder> params)
+    {
+        List<LeanDecl> result = new ArrayList<LeanDecl>();
+
+        LeanType mtype = vdm.measureExp.getType().apply(new LeanTypeVisitor(), null);
+
+        if (!(mtype instanceof LeanTypeConst)
+            || !((LeanTypeConst)mtype).name.equals("Int"))
+        {
+            result.add(new LeanUnsupportedDecl(
+                "measure of " + fname + "is not a single insteger", source()));
+
+            return result;
+        }
+
+        LeanExprVisitor ev = new LeanExprVisitor();
+        LeanExpr body = vdm.measureExp.apply(ev, null);
+
+        if (!ev.problems.isEmpty())
+        {
+            result.add(new LeanUnsupportedDecl(
+                "measure of " + fname + ": " + ev.problems.get(0).reason(), source()));
+
+            return result;
+        }
+
+        LeanDef def = new LeanDef("measure_" + fname, mtype, body, null);
+        def.attributes.add("vdm");
+        def.params.addAll(params);
+        result.add(def);
+
+        return result;
     }
 
     @Override
@@ -42,13 +80,6 @@ public class LNExplicitFunctionDefinition extends LNDefinition
         if (vdm.typeParams != null && !vdm.typeParams.isEmpty())
         {
             result.add(new LeanUnsupportedDecl("polymorphic function" + fname, source()));
-
-            return result;
-        }
-
-        if (vdm.recursive || vdm.measureExp != null)
-        {
-            result.add(new LeanUnsupportedDecl("recursive function " + fname, source()));
 
             return result;
         }
@@ -116,6 +147,18 @@ public class LNExplicitFunctionDefinition extends LNDefinition
         {
             result.add(new LeanUnsupportedDecl(
                 "result type: " + ((Unsupported)resultType).reason(), source()));
+
+            return result;
+        }
+
+        if (vdm.measureExp != null)
+        {
+            result.addAll(measure(fname, params));
+        }
+
+        if (vdm.recursive || vdm.measureExp != null)
+        {
+            result.add(new LeanUnsupportedDecl("recursive function " + fname, source()));
 
             return result;
         }
