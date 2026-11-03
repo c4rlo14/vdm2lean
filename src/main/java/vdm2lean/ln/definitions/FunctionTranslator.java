@@ -1,7 +1,9 @@
 package vdm2lean.ln.definitions;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
 
@@ -18,6 +20,23 @@ import vdm2lean.ln.expressions.LeanExprVisitor;
 public class FunctionTranslator
 {
     private FunctionTranslator() {}
+
+    private static List<LeanBinder> used(List<LeanBinder> params, LeanExpr body)
+    {
+        Set<String> refs = new HashSet<String>();
+        body.references(refs, new HashSet<String>());
+
+        List<LeanBinder> result = new ArrayList<LeanBinder>();
+
+        for (LeanBinder p: params)
+        {
+            boolean markable = !refs.contains(p.name) && !p.name.startsWith("\u00ab");
+
+            result.add(markable ? new LeanBinder("_" + p.name, p.type) : p);
+        }
+
+        return result;
+    }
     
     public static List<LeanDecl> toLean(
         String fname,
@@ -48,7 +67,7 @@ public class FunctionTranslator
                     "pre_" + fname, new LeanTypeConst("Prop"), pre, null);
 
                 predef.attributes.add("vdm");
-                predef.params.addAll(params);
+                predef.params.addAll(used(params, pre));
                 result.add(predef);
             }
         }
@@ -72,7 +91,7 @@ public class FunctionTranslator
             }
 
             LeanDef def = new LeanDef(fname, resultType, translated, source);
-            def.params.addAll(params);
+            def.params.addAll(used(params, translated));
 
             if (visitor.problems.isEmpty())
             {
@@ -98,7 +117,7 @@ public class FunctionTranslator
                     "post_" + fname, new LeanTypeConst("Prop"), post, null);
 
                 postdef.attributes.add("vdm");
-                postdef.params.addAll(params);
+                postdef.params.addAll(used(params, post));
                 postdef.params.add(new LeanBinder(resultBinder, resultType));
                 result.add(postdef);
             }

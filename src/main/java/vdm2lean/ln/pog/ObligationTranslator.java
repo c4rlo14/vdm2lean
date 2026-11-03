@@ -14,6 +14,13 @@ import vdm2lean.ln.passes.Environment;
 
 public class ObligationTranslator
 {
+    private static final String PROOF =
+        "try (first\n"
+            + " | (intros; simp_all only [vdm]; done)\n"
+            + " | (intros; try simp_all only [vdm]; omega)\n"
+            + " | (intros; try simp_all only [vdm]; linarith))\n"
+      + "all_goals sorry";
+    
     public static LeanDecl toLean(ProofObligation ob, Environment env)
     {
         String src = ob.getSource().replace('\n', ' ').trim()
@@ -59,7 +66,7 @@ public class ObligationTranslator
                         + ev.problems.get(0).reason(), src);
                 }
 
-                return new LeanTheorem(name(ob), statement, "sorry", src);
+                return new LeanTheorem(name(ob), statement, PROOF, src);
 
             default:
                 return new LeanUnsupportedDecl(

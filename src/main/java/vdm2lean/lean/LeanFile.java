@@ -8,12 +8,15 @@ public class LeanFile extends LeanNode
 {
     public final String header;
     public final List<String> imports = new ArrayList<String>();    
-    public final List<LeanDecl> decls = new ArrayList<LeanDecl>();    
+    public final List<LeanDecl> decls = new ArrayList<LeanDecl>();
+    public final List<String> options = new ArrayList<String>();  
 
     public LeanFile(String header)
     {
         this.header = header;
         imports.add("Vdm.Prelude");
+        options.add("linter.unreachableTactic false");
+        options.add("linter.unusedTactic false");
     }
 
     @Override
@@ -27,6 +30,11 @@ public class LeanFile extends LeanNode
         for (String name: imports)
         {
             sb.append("import ").append(name).append("\n");
+        }
+
+        for (String o: options)
+        {
+            sb.append("set_option ").append(o).append("\n");
         }
 
         sb.append("\n");

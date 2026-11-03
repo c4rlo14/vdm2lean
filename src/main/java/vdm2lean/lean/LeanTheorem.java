@@ -31,8 +31,12 @@ public class LeanTheorem extends LeanDecl
         tab(sb, level + 1);
         statement.print(sb, level + 1);
         sb.append(" := by\n");
-        tab(sb, level + 1);
-        sb.append(proof).append("\n");
+        
+        for (String line: proof.split("\n"))
+        {
+            tab(sb, level + 1);
+            sb.append(line).append("\n");
+        }
     }
 
     @Override

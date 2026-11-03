@@ -276,10 +276,12 @@ public class LNTypeDefinition extends LNDefinition
         }
 
         LeanExpr body;
+        String binder = var;
 
         if (conjuncts.isEmpty())
         {
             body = new LeanTrue();
+            binder = "_" + var;
         }
         else
         {
@@ -295,7 +297,7 @@ public class LNTypeDefinition extends LNDefinition
             "inv_" + typeName, new LeanTypeConst("Prop"), body, null);
 
         inv.attributes.add("vdm");
-        inv.params.add(new LeanBinder(var, new LeanTypeConst(typeName)));
+        inv.params.add(new LeanBinder(binder, new LeanTypeConst(typeName)));
         result.add(inv);
 
         return;

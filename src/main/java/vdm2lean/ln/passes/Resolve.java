@@ -13,7 +13,7 @@ import vdm2lean.lean.LeanUnsupportedDecl;
 public class Resolve
 {
     private static final Set<String> EXTERNAL = new HashSet<String>(Arrays.asList(
-        "Int", "Rat", "Prop", "Bool", "Char", "List", "Finset", "True", "sorry"
+        "Int", "Rat", "Prop", "Bool", "Char", "List", "Finset", "Option", "True", "False", "sorry"
     ));
 
     private Resolve() {}

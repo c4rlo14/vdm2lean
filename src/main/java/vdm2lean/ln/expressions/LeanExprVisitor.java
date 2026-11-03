@@ -332,6 +332,14 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         return new LeanBinary(op, node.left.apply(this, arg), node.right.apply(this, arg));
     }
 
+    private boolean mismatched(TCType expected, TCExpression branch)
+    {
+        LeanType a = expected.apply(new LeanTypeVisitor(), null);
+        LeanType b = branch.getType().apply(new LeanTypeVisitor(), null);
+
+        return !a.toString().equals(b.toString());
+    }
+
     @Override
     public LeanExpr caseAndExpression(TCAndExpression node, Object arg)
     {
@@ -768,6 +776,13 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     public LeanExpr caseIfExpression(TCIfExpression node, Object arg)
     {
         LeanExpr result = node.elseExp.apply(this, arg);
+
+        if (mismatched(node.getType(), node.thenExp)
+            || mismatched(node.getType(), node.elseExp))
+        {
+            return unsupported("a branch does not have the carrier of the "
+                + "conditional", node);
+        }
 
         for (int i = node.elseList.size() - 1; i >= 0; i--)
         {
