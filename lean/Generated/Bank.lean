@@ -205,7 +205,7 @@ def post_Rounded (x : Rat) (r : Int) : Prop :=
 -- exists a : Account & ((a.balance) >= -1000)  [PO 2, in 'Bank' (corpus/Bank.vdmsl) at line 16:9]
 theorem po2_Account_inv_satisfiability :
   ∃ a : Account, (inv_Account a) ∧ (a.balance ≥ (-1000)) := by
-  sorry
+  exact ⟨⟨['X'], 0, ∅⟩, by simp[vdm]⟩
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall amount:real, months:nat &   is_(pre_Instalment(amount, months), bool))  [PO 3, in 'Bank' (corpus/Bank.vdmsl) at line 35:20]
@@ -214,7 +214,7 @@ theorem po2_Account_inv_satisfiability :
 -- (forall amount:real, months:nat & pre_Instalment(amount, months) =>   months <> 0)  [PO 4, in 'Bank' (corpus/Bank.vdmsl) at line 34:16]
 theorem po4_Instalment_non_zero :
   ∀ amount : Rat, ∀ months : Int, (Vdm.inv_nat months) → ((pre_Instalment amount months) → (months ≠ 0)) := by
-  sorry
+  intros; simp_all only [vdm]; omega
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall ledger:Ledger, id:AccountId &   is_(pre_BalanceOf(ledger, id), bool))  [PO 5, in 'Bank' (corpus/Bank.vdmsl) at line 40:12]
@@ -223,7 +223,7 @@ theorem po4_Instalment_non_zero :
 -- (forall ledger:Ledger, id:AccountId & pre_BalanceOf(ledger, id) =>   id in set dom ledger)  [PO 6, in 'Bank' (corpus/Bank.vdmsl) at line 39:9]
 theorem po6_BalanceOf_map_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → ((pre_BalanceOf ledger id) → (id ∈ ledger.dom))) := by
-  sorry
+  intros; simp_all only [vdm]
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real &   is_(pre_Debit(a, amount), bool))  [PO 7, in 'Bank' (corpus/Bank.vdmsl) at line 47:20]
@@ -236,7 +236,7 @@ theorem po6_BalanceOf_map_apply :
 -- (forall a:Account, amount:real &   pre_Deposit(a, amount) => post_Deposit(a, amount, mu(a, balance |-> ((a.balance) + amount))))  [PO 9, in 'Bank' (corpus/Bank.vdmsl) at line 49:5]
 theorem po9_post_Deposit_func_post_condition :
   ∀ a : Account, (inv_Account a) → (∀ amount : Rat, (pre_Deposit a amount) → (post_Deposit a amount { a with balance := a.balance + amount })) := by
-  sorry
+  intros; simp_all only [vdm]
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall a:Account, amount:real, RESULT:Account &   is_(post_Deposit(a, amount, RESULT), bool))  [PO 10, in 'Bank' (corpus/Bank.vdmsl) at line 53:25]
@@ -245,7 +245,7 @@ theorem po9_post_Deposit_func_post_condition :
 -- (forall accounts:seq of Account &   is_(measure_TotalBalance(accounts), nat))  [PO 11, in 'Bank' (corpus/Bank.vdmsl) at line 60:13]
 theorem po11_measure_TotalBalance_total_function :
   ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → (Vdm.inv_nat (measure_TotalBalance accounts)) := by
-  sorry
+  intros; simp [vdm]
 
 /- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but TotalBalance was not emitted, so nothing in the generated file requires the property
    (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 12, in 'Bank' (corpus/Bank.vdmsl) at line 59:18] -/
@@ -259,12 +259,12 @@ theorem po11_measure_TotalBalance_total_function :
 -- (forall ledger:Ledger &   (forall id in set (dom ledger) &     id in set dom ledger))  [PO 15, in 'Bank' (corpus/Bank.vdmsl) at line 64:39]
 theorem po15_Overdrawn_map_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id ∈ ledger.dom, id ∈ ledger.dom) := by
-  sorry
+  intros; simp_all only [vdm]
 
 -- (forall c:Card, ledger:Ledger &   (((c.ownerId) in set (dom ledger)) =>     (c.ownerId) in set dom ledger))  [PO 16, in 'Bank' (corpus/Bank.vdmsl) at line 69:25]
 theorem po16_ValidCard_map_apply :
   ∀ c : Card, (inv_Card c) → (∀ ledger : Ledger, (inv_Ledger ledger) → ((c.ownerId ∈ ledger.dom) → (c.ownerId ∈ ledger.dom))) := by
-  sorry
+  intros; simp_all only [vdm]
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9]
@@ -280,7 +280,7 @@ theorem po16_ValidCard_map_apply :
 -- (forall accounts:seq of Account & pre_AverageBalance(accounts) =>   (len accounts) <> 0)  [PO 20, in 'Bank' (corpus/Bank.vdmsl) at line 88:32]
 theorem po20_AverageBalance_non_zero :
   ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → ((pre_AverageBalance accounts) → ((Vdm.len accounts) ≠ 0)) := by
-  sorry
+  intros; simp_all only [vdm]
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall held:nat, total:nat1 &   is_(pre_CardShare(held, total), bool))  [PO 21, in 'Bank' (corpus/Bank.vdmsl) at line 94:14]
@@ -293,22 +293,22 @@ theorem po20_AverageBalance_non_zero :
 -- (forall ledger:Ledger, id:AccountId, months:nat1 &   ((id in set (dom ledger)) =>     pre_BalanceOf(ledger, id)))  [PO 23, in 'Bank' (corpus/Bank.vdmsl) at line 103:34]
 theorem po23_pre_MonthlyPlan_func_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((id ∈ ledger.dom) → (pre_BalanceOf ledger id)))) := by
-  sorry
+  intros; simp_all only [vdm]
 
 -- (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_Instalment(BalanceOf(ledger, id), months))  [PO 24, in 'Bank' (corpus/Bank.vdmsl) at line 102:9]
 theorem po24_MonthlyPlan_func_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((pre_MonthlyPlan ledger id months) → (pre_Instalment (BalanceOf ledger id) months)))) := by
-  sorry
+  intros; simp_all only [vdm]
 
 -- (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_BalanceOf(ledger, id))  [PO 25, in 'Bank' (corpus/Bank.vdmsl) at line 102:20]
 theorem po25_MonthlyPlan_func_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((pre_MonthlyPlan ledger id months) → (pre_BalanceOf ledger id)))) := by
-  sorry
+  intros; simp_all only [vdm]
 
 -- (forall accounts:seq of Account &   is_(measure_Summarise(accounts), nat))  [PO 26, in 'Bank' (corpus/Bank.vdmsl) at line 112:13]
 theorem po26_measure_Summarise_total_function :
   ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → (Vdm.inv_nat (measure_Summarise accounts)) := by
-  sorry
+  intros; simp [vdm]
 
 /- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise was not emitted, so nothing in the generated file requires the property
    (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34] -/
@@ -328,9 +328,12 @@ theorem po26_measure_Summarise_total_function :
 -- (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5]
 theorem po32_post_Rounded_func_post_condition :
   ∀ x : Rat, post_Rounded x (Int.floor x) := by
-  sorry
+  intro x
+  constructor
+  · exact Int.floor_le x
+  · push_cast
+    exact Int.lt_floor_add_one x
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall x:real, r:int &   is_(post_Rounded(x, r), bool))  [PO 33, in 'Bank' (corpus/Bank.vdmsl) at line 119:17]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
-

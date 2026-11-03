@@ -79,4 +79,12 @@ def rng [DecidableEq V] (m : VMap K V) : Finset V :=
 
 end VMap
 
+-- Propositional glue. A generated proof unfolds with the vdm set and then to
+-- finish needs these. They are core identities.
+attribute [vdm] and_true true_and and_self ne_eq not_false_iff
+attribute [vdm] lt_add_iff_pos_right
+
+@[simp, vdm] theorem len_eq_zero {α : Type} (s : List α) : len s = 0 ↔ s = [] := by
+  simp [len]
+
 end Vdm
