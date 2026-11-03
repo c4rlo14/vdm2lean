@@ -4,6 +4,7 @@ import com.fujitsu.vdmj.tc.types.TCMapType;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
 import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
+import com.fujitsu.vdmj.tc.types.TCOptionalType;
 import com.fujitsu.vdmj.tc.types.TCRecordType;
 import com.fujitsu.vdmj.tc.types.TCSeq1Type;
 import com.fujitsu.vdmj.tc.types.TCSeqType;
@@ -129,5 +130,11 @@ public class LeanInvariantVisitor extends TCTypeVisitor<LeanExpr, InvariantSubje
         return inner == null
             ? null
             : new LeanBoundedQuantifier("\u2200", key.stem, new LeanField(subject.term, "dom"), inner);
+    }
+
+    @Override
+    public LeanExpr caseOptionalType(TCOptionalType node, InvariantSubject subject)
+    {
+        return elementInvariant(node.type, subject);
     }
 }

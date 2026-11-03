@@ -41,6 +41,7 @@ import com.fujitsu.vdmj.tc.expressions.TCMapRangeExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMkTypeExpression;
 import com.fujitsu.vdmj.tc.expressions.TCModExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMuExpression;
+import com.fujitsu.vdmj.tc.expressions.TCNilExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotInSetExpression;
@@ -853,5 +854,11 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return new LeanWith(node.record.apply(this, arg), updates);
+    }
+
+    @Override
+    public LeanExpr caseNilExpression(TCNilExpression node, Object arg)
+    {
+        return new LeanQuote("none");
     }
 }

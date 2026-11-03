@@ -7,6 +7,7 @@ import com.fujitsu.vdmj.tc.types.TCMapType;
 import com.fujitsu.vdmj.tc.types.TCNamedType;
 import com.fujitsu.vdmj.tc.types.TCNaturalOneType;
 import com.fujitsu.vdmj.tc.types.TCNaturalType;
+import com.fujitsu.vdmj.tc.types.TCOptionalType;
 import com.fujitsu.vdmj.tc.types.TCRationalType;
 import com.fujitsu.vdmj.tc.types.TCRealType;
 import com.fujitsu.vdmj.tc.types.TCRecordType;
@@ -152,5 +153,11 @@ public class LeanTypeVisitor extends TCTypeVisitor<LeanType, Object>
     public LeanType caseTokenType(TCTokenType node, Object arg)
     {
         return new LeanTypeConst("Vdm.Token");
+    }
+
+    @Override
+    public LeanType caseOptionalType(TCOptionalType node, Object arg)
+    {
+        return collection("Option", node.type, arg);
     }
 }
