@@ -122,12 +122,10 @@ def measure_TotalBalance (accounts : List Account) : Int :=
 /- NOT TRANSLATED: recursive function TotalBalance
    TotalBalance: seq of (Account) -> real 	TotalBalance(accounts) == (if (accounts = []) then 0 else (((hd accounts).balance) + TotalBalance((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 55:5] -/
 
-/- NOT TRANSLATED: body: TCSetCompExpression
-   Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5] -/
-
 -- Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5]
-def Overdrawn (_ledger : Ledger) : Finset AccountId :=
-  sorry
+@[vdm]
+def Overdrawn (ledger : Ledger) : Finset AccountId :=
+  ledger.dom.filter (fun id => (ledger.get id).balance < 0)
 
 -- ValidCard: Card * Ledger -> bool 	ValidCard(c, ledger) == (((c.ownerId) in set (dom ledger)) and ((c.number) in set (ledger((c.ownerId)).cards)))  [in 'Bank' (corpus/Bank.vdmsl) at line 66:5]
 @[vdm]

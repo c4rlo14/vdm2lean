@@ -1,0 +1,15 @@
+import Generated.Bank
+
+#print axioms po2_Account_inv_satisfiability
+#print axioms po4_Instalment_non_zero
+#print axioms po6_BalanceOf_map_apply
+#print axioms po9_post_Deposit_func_post_condition
+#print axioms po11_measure_TotalBalance_total_function
+#print axioms po15_Overdrawn_map_apply
+#print axioms po16_ValidCard_map_apply
+#print axioms po20_AverageBalance_non_zero
+#print axioms po23_pre_MonthlyPlan_func_apply
+#print axioms po24_MonthlyPlan_func_apply
+#print axioms po25_MonthlyPlan_func_apply
+#print axioms po26_measure_Summarise_total_function
+#print axioms po32_post_Rounded_func_post_condition

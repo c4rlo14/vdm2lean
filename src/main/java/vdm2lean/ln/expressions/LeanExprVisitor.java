@@ -3,6 +3,8 @@ package vdm2lean.ln.expressions;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fujitsu.vdmj.tc.definitions.TCDefinition;
+import com.fujitsu.vdmj.tc.definitions.TCValueDefinition;
 import com.fujitsu.vdmj.tc.expressions.TCAbsoluteExpression;
 import com.fujitsu.vdmj.tc.expressions.TCAndExpression;
 import com.fujitsu.vdmj.tc.expressions.TCApplyExpression;
@@ -36,6 +38,7 @@ import com.fujitsu.vdmj.tc.expressions.TCIsExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLenExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCLessExpression;
+import com.fujitsu.vdmj.tc.expressions.TCLetDefExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMapDomainExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMapRangeExpression;
 import com.fujitsu.vdmj.tc.expressions.TCMkTypeExpression;
@@ -54,6 +57,7 @@ import com.fujitsu.vdmj.tc.expressions.TCRecordModifier;
 import com.fujitsu.vdmj.tc.expressions.TCRemExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSeqConcatExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSeqEnumExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSetCompExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetDifferenceExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetIntersectExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetUnionExpression;
@@ -89,6 +93,8 @@ import vdm2lean.lean.LeanFalse;
 import vdm2lean.lean.LeanField;
 import vdm2lean.lean.LeanIf;
 import vdm2lean.lean.LeanIntLit;
+import vdm2lean.lean.LeanLambda;
+import vdm2lean.lean.LeanLet;
 import vdm2lean.lean.LeanMatch;
 import vdm2lean.lean.LeanName;
 import vdm2lean.lean.LeanQuantifier;
@@ -875,5 +881,93 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     public LeanExpr caseNilExpression(TCNilExpression node, Object arg)
     {
         return new LeanQuote("none");
+    }
+
+    @Override
+    public LeanExpr caseSetCompExpression(TCSetCompExpression node, Object arg)
+    {
+        if (node.bindings.size() != 1)
+        {
+            return unsupported("set comprehension over "
+                + node.bindings.size() + " binds", node);
+        }
+
+        TCMultipleBind bind = node.bindings.get(0);
+
+        if (!(bind instanceof TCMultipleSetBind))
+        {
+            return unsupported("set comprehension over "
+                + bind.getClass().getSimpleName(), node);
+        }
+
+        if (bind.plist.size() != 1)
+        {
+            return unsupported("set comprehension binding "
+                + bind.plist.size() + " variables", node);
+        }
+
+        String var = bind.plist.get(0).apply(new LeanPatternVisitor(), null);
+
+        if (var == null)
+        {
+            return unsupported("set comprehension pattern "
+                + bind.plist.get(0).getClass().getSimpleName(), node);
+        }
+        
+        LeanExpr result = ((TCMultipleSetBind)bind).set.apply(this, arg);
+
+        if (node.predicate != null)
+        {
+            result = new LeanApp(new LeanField(result, "filter"),
+                new LeanLambda(var, node.predicate.apply(this, arg)));
+        }
+
+        LeanExpr element = node.first.apply(this, arg);
+
+        if (!(element instanceof LeanVar && ((LeanVar)element).name.equals(var)))
+        {
+            result = new LeanApp(new LeanField(result, "image"),
+                new LeanLambda(var, element));
+        }
+
+        return result;
+    }
+
+    @Override
+    public LeanExpr caseLetDefExpression(TCLetDefExpression node, Object arg)
+    {
+        LeanExpr result = node.expression.apply(this, arg);
+
+        for (int i = node.localDefs.size() - 1; i >= 0; i--)
+        {
+            TCDefinition def = node.localDefs.get(i);
+
+            if (!(def instanceof TCValueDefinition))
+            {
+                return unsupported("let definition "
+                    + def.getClass().getSimpleName(), node);
+            }
+
+            TCValueDefinition local = (TCValueDefinition)def;
+            String var = local.pattern.apply(new LeanPatternVisitor(), null);
+
+            if (var == null || var.equals("_"))
+            {
+                return unsupported("let pattern "
+                    + local.pattern.getClass().getSimpleName(), node);
+            }
+
+            LeanType type = local.type.apply(new LeanTypeVisitor(), null);
+
+            if (type instanceof Unsupported)
+            {
+                return unsupported("let " + var + ": "
+                    + ((Unsupported)type).reason(), node);
+            }
+
+            result = new LeanLet(var, type, local.exp.apply(this, arg), result);
+        }
+
+        return result;
     }
 }

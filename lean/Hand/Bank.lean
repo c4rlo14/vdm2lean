@@ -328,5 +328,6 @@ theorem po26_Summarise_measureIsNat (accounts : List Account) :
 
 -- PO 32 : postcondition on result
 theorem po32_Rounded_post (x : Rat) : post_Rounded x (Rounded x) := by
-  simp only [vdm]
-  exact ⟨Int.floor_le x, Int.lt_floor_add_one x⟩
+  constructor
+  · exact Int.floor_le x
+  · exact_mod_cast Int.lt_floor_add_one x

@@ -1,6 +1,6 @@
 name = "vdm2lean"
 version = "0.1.0"
-defaultTargets = ["Vdm", "Corpus"]
+defaultTargets = ["Vdm", "Hand", "Generated", "Checks"]
 
 [[require]]
 name = "mathlib"
@@ -10,4 +10,13 @@ scope = "leanprover-community"
 name = "Vdm"
 
 [[lean_lib]]
-name = "Corpus"
+name = "Hand"
+globs = ["Hand.*"]
+
+[[lean_lib]]
+name = "Generated"
+globs = ["Generated.*"]
+
+[[lean_lib]]
+name = "Checks"
+globs = ["Checks.*"]

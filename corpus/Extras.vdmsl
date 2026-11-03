@@ -20,6 +20,11 @@ functions
     AllSmall: seq of nat -> bool
     AllSmall(s) == forall x in seq s & x < MAX;
 
+    Doubled: nat -> real
+    Doubled(n) ==
+        let half : real = 1 / 2 in
+        n * half;
+
 values
     MAX : nat1 = 100;
 

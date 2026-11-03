@@ -1,12 +1,14 @@
 /- Generated from Extras by vdm2lean. -/
 
 import Vdm.Prelude
+set_option linter.unreachableTactic false
+set_option linter.unusedTactic false
 
 -- Code = token  [in 'Extras' (corpus/Extras.vdmsl) at line 4:5]
 abbrev Code := Vdm.Token
 
 @[vdm]
-def inv_Code (t : Code) : Prop :=
+def inv_Code (_t : Code) : Prop :=
   True
 
 -- Pair = compose Pair of lhs:Code, rhs:Code end  [in 'Extras' (corpus/Extras.vdmsl) at line 6:5]
@@ -36,7 +38,13 @@ def Same (p : Pair) : Prop :=
 def Size (r : Roster) : Int :=
   Vdm.card r
 
--- MAX:nat1 = 100  [in 'Extras' (corpus/Extras.vdmsl) at line 24:5]
+-- Doubled: nat -> real 	Doubled(n) == let half:real = (1 / 2) in (n * half)  [in 'Extras' (corpus/Extras.vdmsl) at line 23:5]
+@[vdm]
+def Doubled (n : Int) : Rat :=
+  let half : Rat := (1 : Rat) / (2 : Rat)
+  (n : Rat) * half
+
+-- MAX:nat1 = 100  [in 'Extras' (corpus/Extras.vdmsl) at line 29:5]
 @[vdm]
 def MAX : Int :=
   100
