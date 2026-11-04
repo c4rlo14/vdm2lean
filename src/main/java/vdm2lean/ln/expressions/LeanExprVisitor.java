@@ -361,6 +361,11 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         LeanType a = expected.apply(new LeanTypeVisitor(), null);
         LeanType b = branch.getType().apply(new LeanTypeVisitor(), null);
 
+        if (a instanceof Unsupported || b instanceof Unsupported)
+        {
+            return false;
+        }
+
         return !a.toString().equals(b.toString());
     }
 
@@ -409,7 +414,7 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
 
     private LeanExpr branch(TCExpression branch, TCType expected, Facts known, TCExpression node)
     {
-        if (!mismatched(expected, branch))
+        if (sameCarrier(expected, branch))
         {
             return branch.apply(this, known);
         }
@@ -421,21 +426,62 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
             return new LeanApp("Vdm.the", branch.apply(this, known), new LeanVar(h));
         }
         
-        if (isLiteral(branch))
+        if (polymorphicLiteral(branch))
         {
             return branch.apply(this, known);
         }
 
         TCType actual = branch.getType();
 
-        if (expected.isNumeric(node.location) && actual.isNumeric(node.location))
+        if (mismatched(expected, branch)
+            && expected.isNumeric(node.location) && actual.isNumeric(node.location))
         {
             return operand(branch, isRational(expected), isRational(actual), false, known);
         }
 
+        if (mismatched(expected, branch))
+        {
+            return unsupported("a branch has carrier "
+                + actual.apply(new LeanTypeVisitor(), null)
+                + " where the conditional has "
+                + expected.apply(new LeanTypeVisitor(), null)
+                + ", and no test in scope narrows it", node);  
+        }
 
-        return unsupported("a branch does not have the carrier of the conditional, "
-            + "and no test in scope narrows it", node);
+        return branch.apply(this, known);
+    }
+
+    private boolean polymorphicLiteral(TCExpression e)
+    {
+        if (isLiteral(e))
+        {
+            return true;
+        }
+
+        if (e instanceof TCSeqEnumExpression)
+        {
+            return ((TCSeqEnumExpression)e).members.isEmpty();
+        }
+
+        if (e instanceof TCSetEnumExpression)
+        {
+            return ((TCSetEnumExpression)e).members.isEmpty();
+        }
+
+        return false;
+    }
+
+    private boolean sameCarrier(TCType expected, TCExpression branch)
+    {
+        LeanType a = expected.apply(new LeanTypeVisitor(), null);
+        LeanType b = branch.getType().apply(new LeanTypeVisitor(), null);
+
+        if (a instanceof Unsupported || b instanceof Unsupported)
+        {
+            return false;
+        }
+
+        return a.toString().equals(b.toString());
     }
 
     @Override

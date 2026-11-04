@@ -189,13 +189,10 @@ def MonthlyPlan (ledger : Ledger) (id : AccountId) (months : Int) : Rat :=
 def measure_Summarise (accounts : List Account) : Int :=
   Vdm.len accounts
 
-/- NOT TRANSLATED: body: a branch does not have the carrier of the conditional, and no test in scope narrows it
-   Summarise: seq of (Account) -> seq of (SummaryRow) 	Summarise(accounts) == (if (accounts = []) then [] else ([mk_SummaryRow(((hd accounts).fullName), ((hd accounts).balance), (card ((hd accounts).cards)))] ^ Summarise((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 105:5] -/
-
 -- Summarise: seq of (Account) -> seq of (SummaryRow) 	Summarise(accounts) == (if (accounts = []) then [] else ([mk_SummaryRow(((hd accounts).fullName), ((hd accounts).balance), (card ((hd accounts).cards)))] ^ Summarise((tl accounts)))) 	measure (len accounts)  [in 'Bank' (corpus/Bank.vdmsl) at line 105:5]
-def Summarise (_accounts : List Account) : List SummaryRow :=
-  sorry
-termination_by (measure_Summarise _accounts).toNat
+def Summarise (accounts : List Account) : List SummaryRow :=
+  if h1 : accounts = [] then [] else [⟨(Vdm.hd accounts h1).fullName, (Vdm.hd accounts h1).balance, Vdm.card (Vdm.hd accounts h1).cards⟩] ++ (Summarise (Vdm.tl accounts))
+termination_by (measure_Summarise accounts).toNat
 decreasing_by first | (simp_all only [vdm]) | sorry
 
 -- FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5]
@@ -381,20 +378,25 @@ theorem po26_measure_Summarise_total_function :
    | (intros; try simp_all only [vdm]; linarith))
   all_goals sorry
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise translated only as a stub, so nothing in the generated file requires the property
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34]
+  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise translated only as a stub, so nothing in the generated file requires the property
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 28, in 'Bank' (corpus/Bank.vdmsl) at line 110:34] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 28, in 'Bank' (corpus/Bank.vdmsl) at line 110:34]
+  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise translated only as a stub, so nothing in the generated file requires the property
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 29, in 'Bank' (corpus/Bank.vdmsl) at line 111:39] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 29, in 'Bank' (corpus/Bank.vdmsl) at line 111:39]
+  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
 
-/- NOT TRANSLATED: FUNC_RECURSIVE -- would be absorbed, but Summarise translated only as a stub, so nothing in the generated file requires the property
-   (forall accounts:seq of Account &   (not (accounts = []) =>     measure_Summarise(accounts) > measure_Summarise(tl accounts)))  [PO 30, in 'Bank' (corpus/Bank.vdmsl) at line 111:60] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     measure_Summarise(accounts) > measure_Summarise(tl accounts)))  [PO 30, in 'Bank' (corpus/Bank.vdmsl) at line 111:60]
+  FUNC_RECURSIVE -- absorbed: Lean will not accept the recursive definition without a termination argument, which is the decreasing_by goal -/
 
-/- NOT TRANSLATED: NON_EMPTY_SEQ -- would be absorbed, but Summarise translated only as a stub, so nothing in the generated file requires the property
-   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73] -/
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73]
+  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
 
 -- (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5]
 theorem po32_post_Rounded_func_post_condition :
