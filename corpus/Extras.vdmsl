@@ -25,6 +25,15 @@ functions
         let half : real = 1 / 2 in
         n * half;
 
+    Shuffle: seq of (seq of nat) -> seq of nat
+    Shuffle(ss) == reverse (conc ss);
+
+    SmallSet: nat1 -> set of nat
+    SmallSet(n) == {1, ..., n} union {0};
+
+    Subsets: set of nat -> set of (set of nat)
+    Subsets(s) == power s;
+
 values
     MAX : nat1 = 100;
 

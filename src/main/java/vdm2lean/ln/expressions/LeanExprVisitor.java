@@ -14,6 +14,7 @@ import com.fujitsu.vdmj.tc.expressions.TCCardinalityExpression;
 import com.fujitsu.vdmj.tc.expressions.TCCaseAlternative;
 import com.fujitsu.vdmj.tc.expressions.TCCasesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCCharLiteralExpression;
+import com.fujitsu.vdmj.tc.expressions.TCDistConcatExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDistUnionExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivExpression;
 import com.fujitsu.vdmj.tc.expressions.TCDivideExpression;
@@ -50,16 +51,20 @@ import com.fujitsu.vdmj.tc.expressions.TCNotExpression;
 import com.fujitsu.vdmj.tc.expressions.TCNotInSetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCOrExpression;
 import com.fujitsu.vdmj.tc.expressions.TCPlusExpression;
+import com.fujitsu.vdmj.tc.expressions.TCPowerSetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCProperSubsetExpression;
 import com.fujitsu.vdmj.tc.expressions.TCQuoteLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRealLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCRecordModifier;
 import com.fujitsu.vdmj.tc.expressions.TCRemExpression;
+import com.fujitsu.vdmj.tc.expressions.TCReverseExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSeqConcatExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSeqEnumExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetCompExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetDifferenceExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSetEnumExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetIntersectExpression;
+import com.fujitsu.vdmj.tc.expressions.TCSetRangeExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSetUnionExpression;
 import com.fujitsu.vdmj.tc.expressions.TCStringLiteralExpression;
 import com.fujitsu.vdmj.tc.expressions.TCSubsetExpression;
@@ -101,6 +106,7 @@ import vdm2lean.lean.LeanQuantifier;
 import vdm2lean.lean.LeanQuote;
 import vdm2lean.lean.LeanRatLit;
 import vdm2lean.lean.LeanSeqLit;
+import vdm2lean.lean.LeanSetLit;
 import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanType;
 import vdm2lean.lean.LeanTypeConst;
@@ -969,5 +975,45 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         }
 
         return result;
+    }
+
+    @Override
+    public LeanExpr caseSetEnumExpression(TCSetEnumExpression node, Object arg)
+    {
+        List<LeanExpr> members = new ArrayList<LeanExpr>();
+
+        for (TCExpression member: node.members)
+        {
+            members.add(member.apply(this, arg));
+        }
+
+        return new LeanSetLit(members);
+    }
+
+    @Override
+    public LeanExpr caseSetRangeExpression(TCSetRangeExpression node, Object arg)
+    {
+        return new LeanApp(
+            "Finset.Icc",
+            node.first.apply(this, arg), node.last.apply(this, arg)
+        );
+    }
+
+    @Override
+    public LeanExpr casePowerSetExpression(TCPowerSetExpression node, Object arg)
+    {
+        return new LeanApp("Finset.powerset", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseDistConcatExpression(TCDistConcatExpression node, Object arg)
+    {
+        return new LeanApp("Vdm.conc", node.exp.apply(this, arg));
+    }
+
+    @Override
+    public LeanExpr caseReverseExpression(TCReverseExpression node, Object arg)
+    {
+        return new LeanField(node.exp.apply(this, arg), "reverse");
     }
 }

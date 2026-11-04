@@ -88,4 +88,6 @@ attribute [vdm] lt_add_iff_pos_right
 @[simp, vdm] theorem len_eq_zero {α : Type} (s : List α) : len s = 0 ↔ s = [] := by
   simp [len]
 
+abbrev conc {α : Type} (ss: List (List α)) : List α := ss.flatten
+
 end Vdm

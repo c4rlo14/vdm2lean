@@ -44,7 +44,22 @@ def Doubled (n : Int) : Rat :=
   let half : Rat := (1 : Rat) / (2 : Rat)
   (n : Rat) * half
 
--- MAX:nat1 = 100  [in 'Extras' (corpus/Extras.vdmsl) at line 29:5]
+-- Shuffle: seq of (seq of (nat)) -> seq of (nat) 	Shuffle(ss) == (reverse (conc ss))  [in 'Extras' (corpus/Extras.vdmsl) at line 28:5]
+@[vdm]
+def Shuffle (ss : List (List Int)) : List Int :=
+  (Vdm.conc ss).reverse
+
+-- SmallSet: nat1 -> set of (nat) 	SmallSet(n) == ({1, ..., n} union {0})  [in 'Extras' (corpus/Extras.vdmsl) at line 31:5]
+@[vdm]
+def SmallSet (n : Int) : Finset Int :=
+  (Finset.Icc 1 n) ∪ {0}
+
+-- Subsets: set of (nat) -> set of (set of (nat)) 	Subsets(s) == (power s)  [in 'Extras' (corpus/Extras.vdmsl) at line 34:5]
+@[vdm]
+def Subsets (s : Finset Int) : Finset (Finset Int) :=
+  Finset.powerset s
+
+-- MAX:nat1 = 100  [in 'Extras' (corpus/Extras.vdmsl) at line 38:5]
 @[vdm]
 def MAX : Int :=
   100
