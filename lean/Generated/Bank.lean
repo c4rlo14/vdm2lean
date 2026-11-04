@@ -140,12 +140,10 @@ def Fee (s : CardStatus) : Rat :=
   | .BLOCKED => 0
   | .EXPIRED => 0
 
-/- NOT TRANSLATED: body: a branch does not have the carrier of the conditional
-   LimitOf: Overdraft -> real 	LimitOf(o) == (if (o = nil) then 0 else o)  [in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
-
 -- LimitOf: Overdraft -> real 	LimitOf(o) == (if (o = nil) then 0 else o)  [in 'Bank' (corpus/Bank.vdmsl) at line 79:5]
-def LimitOf (_o : Overdraft) : Rat :=
-  sorry
+@[vdm]
+def LimitOf (o : Overdraft) : Rat :=
+  if h1 : o = .none then 0 else Vdm.the o h1
 
 -- NameLength: Account -> nat1 	NameLength(a) == (len (a.fullName))  [in 'Bank' (corpus/Bank.vdmsl) at line 83:5]
 @[vdm]
@@ -303,8 +301,14 @@ theorem po16_ValidCard_map_apply :
   (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9]
   CASES_EXHAUSTIVE -- absorbed: match is checked for exhaustiveness by Lean's elaborator -/
 
-/- NOT TRANSLATED: SUB_TYPE -- provable, but the statement did not translate: a branch does not have the carrier of the conditional
-   (forall o:Overdraft &   is_real((if (o = nil) then 0 else o)))  [PO 18, in 'Bank' (corpus/Bank.vdmsl) at line 79:5] -/
+-- (forall o:Overdraft &   is_real((if (o = nil) then 0 else o)))  [PO 18, in 'Bank' (corpus/Bank.vdmsl) at line 79:5]
+theorem po18_LimitOf_sub_type :
+  ∀ o : Overdraft, (inv_Overdraft o) → True := by
+  try (first
+   | (intros; simp_all only [vdm]; done)
+   | (intros; try simp_all only [vdm]; omega)
+   | (intros; try simp_all only [vdm]; linarith))
+  all_goals sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall accounts:seq of Account &   is_(pre_AverageBalance(accounts), bool))  [PO 19, in 'Bank' (corpus/Bank.vdmsl) at line 89:18]
@@ -390,4 +394,3 @@ theorem po32_post_Rounded_func_post_condition :
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall x:real, r:int &   is_(post_Rounded(x, r), bool))  [PO 33, in 'Bank' (corpus/Bank.vdmsl) at line 119:17]
   TOTAL_FUNCTION -- is_(p(x), bool) asks whether a predicate is defined everywhere. Every Lean function into Prop is total by construction, so the question degenerates -/
-

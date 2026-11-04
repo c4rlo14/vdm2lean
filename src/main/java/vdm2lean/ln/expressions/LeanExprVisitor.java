@@ -30,6 +30,7 @@ import com.fujitsu.vdmj.tc.expressions.TCFloorExpression;
 import com.fujitsu.vdmj.tc.expressions.TCForAllExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterEqualExpression;
 import com.fujitsu.vdmj.tc.expressions.TCGreaterExpression;
+import com.fujitsu.vdmj.tc.expressions.TCHeadExpression;
 import com.fujitsu.vdmj.tc.expressions.TCIfExpression;
 import com.fujitsu.vdmj.tc.expressions.TCImpliesExpression;
 import com.fujitsu.vdmj.tc.expressions.TCInSetExpression;
@@ -126,6 +127,17 @@ import vdm2lean.ln.types.LeanTypeVisitor;
 public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
 {
     public final List<Unsupported> problems = new ArrayList<Unsupported>();
+    private int hypotheses = 0;
+
+    private String freshHypothesis()
+    {
+        return "h" + (++hypotheses);
+    }
+
+    private Facts facts(Object arg)
+    {
+        return (arg instanceof Facts) ? (Facts)arg : Facts.NONE;
+    }    
     
     /**
      * The node's own type is bool, which is not a numeric carrier,
@@ -350,6 +362,80 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
         LeanType b = branch.getType().apply(new LeanTypeVisitor(), null);
 
         return !a.toString().equals(b.toString());
+    }
+
+    private Facts.Kind elseKind(TCExpression test)
+    {
+        if (!(test instanceof TCEqualsExpression))
+        {
+            return null;
+        }
+
+        return emptinessKind(((TCEqualsExpression)test).right);
+    }
+
+    private Facts.Kind thenKind(TCExpression test)
+    {
+        if (!(test instanceof TCNotEqualExpression))
+        {
+            return null;
+        }
+
+        return emptinessKind(((TCNotEqualExpression)test).right);
+    }
+
+    private Facts.Kind emptinessKind(TCExpression right)
+    {
+        if (right instanceof TCSeqEnumExpression
+            && ((TCSeqEnumExpression)right).members.isEmpty())
+        {
+            return Facts.Kind.NON_EMPTY;
+        }
+
+        if (right instanceof TCNilExpression)
+        {
+            return Facts.Kind.PRESENT;
+        }
+
+        return null;
+    }
+
+    private TCExpression subjectOf(TCExpression test)
+    {
+        return (test instanceof TCEqualsExpression)
+            ? ((TCEqualsExpression)test).left
+            : ((TCNotEqualExpression)test).left;
+    }
+
+    private LeanExpr branch(TCExpression branch, TCType expected, Facts known, TCExpression node)
+    {
+        if (!mismatched(expected, branch))
+        {
+            return branch.apply(this, known);
+        }
+
+        String h = known.find(Facts.Kind.PRESENT, branch);
+
+        if (h != null)
+        {
+            return new LeanApp("Vdm.the", branch.apply(this, known), new LeanVar(h));
+        }
+        
+        if (isLiteral(branch))
+        {
+            return branch.apply(this, known);
+        }
+
+        TCType actual = branch.getType();
+
+        if (expected.isNumeric(node.location) && actual.isNumeric(node.location))
+        {
+            return operand(branch, isRational(expected), isRational(actual), false, known);
+        }
+
+
+        return unsupported("a branch does not have the carrier of the conditional, "
+            + "and no test in scope narrows it", node);
     }
 
     @Override
@@ -787,29 +873,59 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     @Override
     public LeanExpr caseIfExpression(TCIfExpression node, Object arg)
     {
-        LeanExpr result = node.elseExp.apply(this, arg);
+        Facts outer = facts(arg);
+        Facts.Kind forThen = thenKind(node.ifExp);
+        Facts.Kind forElse = elseKind(node.ifExp);
 
-        if (mismatched(node.getType(), node.thenExp)
-            || mismatched(node.getType(), node.elseExp))
+        String hypothesis = null;
+        Facts thenFacts = outer;
+        Facts elseFacts = outer;
+
+        if (forThen != null || forElse != null)
         {
-            return unsupported("a branch does not have the carrier of the "
-                + "conditional", node);
+            hypothesis = freshHypothesis();
+            TCExpression subject = subjectOf(node.ifExp);
+
+            if (forThen != null)
+            {
+                thenFacts = outer.with(forThen, subject, hypothesis);
+            }
+            else
+            {
+                elseFacts = outer.with(forElse, subject, hypothesis);
+            }
+        }
+
+        LeanExpr elseResult = branch(node.elseExp, node.getType(), elseFacts, node);
+
+        if (elseResult instanceof Unsupported)
+        {
+            return elseResult;
         }
 
         for (int i = node.elseList.size() - 1; i >= 0; i--)
         {
             TCElseIfExpression elseIf = node.elseList.get(i);
+            LeanExpr inner = branch(elseIf.thenExp, node.getType(), outer, node);
 
-            result = new LeanIf(
-                elseIf.elseIfExp.apply(this, arg), 
-                elseIf.thenExp.apply(this, arg), 
-                result);
+            if (inner instanceof Unsupported)
+            {
+                return inner;
+            }
+
+            elseResult = new LeanIf(null, 
+                elseIf.elseIfExp.apply(this, outer), inner, elseResult);
         }
 
-        return new LeanIf(
-            node.ifExp.apply(this, arg),
-            node.thenExp.apply(this, arg),
-            result);
+        LeanExpr thenResult = branch(node.thenExp, node.getType(), thenFacts, node);
+
+        if (thenResult instanceof Unsupported)
+        {
+            return thenResult;
+        }
+
+        return new LeanIf(hypothesis, node.ifExp.apply(this, outer), 
+            thenResult, elseResult);
     }
 
     @Override
@@ -1015,5 +1131,19 @@ public class LeanExprVisitor extends TCExpressionVisitor<LeanExpr, Object>
     public LeanExpr caseReverseExpression(TCReverseExpression node, Object arg)
     {
         return new LeanField(node.exp.apply(this, arg), "reverse");
+    }
+
+    @Override
+    public LeanExpr caseHeadExpression(TCHeadExpression node, Object arg)
+    {
+        String h = facts(arg).find(Facts.Kind.NON_EMPTY, node.exp);
+
+        if (h == null)
+        {
+            return unsupported("hd needs a proof that the sequence is not empty, "
+                + "and no test in scope provides one", node);
+        }
+
+        return new LeanApp("Vdm.hd", node.exp.apply(this, arg), new LeanVar(h));
     }
 }

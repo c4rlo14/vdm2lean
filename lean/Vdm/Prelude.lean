@@ -90,4 +90,10 @@ attribute [vdm] lt_add_iff_pos_right
 
 abbrev conc {α : Type} (ss: List (List α)) : List α := ss.flatten
 
+-- The value inside an optional, given a proof that there is one.
+def the {α : Type} (o : Option α) (h : o ≠ none) : α :=
+  match o, h with
+  | some a, _ => a
+  | none, h => absurd rfl h
+
 end Vdm
