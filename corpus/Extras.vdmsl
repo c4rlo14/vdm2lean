@@ -34,6 +34,10 @@ functions
     Subsets: set of nat -> set of (set of nat)
     Subsets(s) == power s;
 
+    Count(s : seq of nat) r : nat
+    == if s = [] then 0 else 1 + Count(tl s)
+    measure len s;
+
 values
     MAX : nat1 = 100;
 

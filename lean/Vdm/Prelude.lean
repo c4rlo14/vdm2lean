@@ -96,4 +96,10 @@ def the {α : Type} (o : Option α) (h : o ≠ none) : α :=
   | some a, _ => a
   | none, h => absurd rfl h
 
+@[simp, vdm] theorem len_tl_lt {α : Type} (s: List α) (h : s ≠ []) :
+    (len (tl s)).toNat < (len s).toNat := by
+  cases s with
+  | nil => exact absurd rfl h
+  | cons a t => simp [len, tl]
+
 end Vdm

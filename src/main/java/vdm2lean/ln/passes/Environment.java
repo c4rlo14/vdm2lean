@@ -29,7 +29,7 @@ public class Environment {
                 continue;
             }
 
-            if (d instanceof LeanDef && !((LeanDef)d).attributes.contains("vdm"))
+            if (d instanceof LeanDef && !((LeanDef)d).faithful)
             {
                 stubbed.add(name);
             }

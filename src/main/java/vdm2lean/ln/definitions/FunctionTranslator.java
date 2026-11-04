@@ -46,7 +46,8 @@ public class FunctionTranslator
         TCExpression precondition,
         TCExpression body,
         TCExpression postcondition,
-        String source
+        String source,
+        String measureName
     )
     {
         List <LeanDecl> result = new ArrayList<LeanDecl>();
@@ -91,11 +92,25 @@ public class FunctionTranslator
             }
 
             LeanDef def = new LeanDef(fname, resultType, translated, source);
+
+            if (measureName != null)
+            {
+                def.measureName = measureName;
+                def.decreasingBy = "first | (simp_all only [vdm]) | sorry";
+            }
+
             def.params.addAll(used(params, translated));
 
             if (visitor.problems.isEmpty())
             {
-                def.attributes.add("vdm");
+                if (measureName == null)
+                {
+                    def.attributes.add("vdm");
+                }
+            }
+            else
+            {
+                def.faithful = false;
             }
 
             result.add(def);

@@ -13,6 +13,9 @@ public class LeanDef extends LeanDecl
     public final LeanType resultType;
     public final LeanExpr body;
     public final String comment;
+    public String measureName = null;
+    public String decreasingBy = null;
+    public boolean faithful = true;
     
     public LeanDef(String name, LeanType resultType, LeanExpr body, String comment)
     {
@@ -52,6 +55,22 @@ public class LeanDef extends LeanDecl
         tab(sb, level + 1);
         body.print(sb, level + 1);
         sb.append("\n");
+
+        if (measureName != null)
+        {
+            tab(sb, level);
+            sb.append("termination_by (").append(measureName);
+
+            for (LeanBinder p: params)
+            {
+                sb.append(" ").append(p.name);
+            }
+
+            sb.append(").toNat\n");
+
+            tab(sb, level);
+            sb.append("decreasing_by ").append(decreasingBy).append("\n");
+        }
     }
 
     @Override
@@ -67,6 +86,11 @@ public class LeanDef extends LeanDecl
 
         resultType.references(into, inner);
         body.references(into, inner);
+
+        if (measureName != null)
+        {
+            into.add(measureName);
+        }
     }
 
     @Override public String declaredName() { return name; }

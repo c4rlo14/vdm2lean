@@ -156,14 +156,26 @@ public class LNExplicitFunctionDefinition extends LNDefinition
             result.addAll(measure(fname, params));
         }
 
-        if (vdm.recursive || vdm.measureExp != null)
+        if (vdm.recursive && vdm.measureExp == null)
         {
-            result.add(new LeanUnsupportedDecl("recursive function " + fname, source()));
+            result.add(new LeanUnsupportedDecl("recursive function without a measure: " + fname, source()));
 
             return result;
         }
 
-        return FunctionTranslator.toLean(fname, params, resultType, "RESULT", vdm.precondition, vdm.body, vdm.postcondition, source());
+        result.addAll(FunctionTranslator.toLean(
+            fname,
+            params,
+            resultType,
+            "RESULT",
+            vdm.precondition,
+            vdm.body,
+            vdm.postcondition,
+            source(),
+            vdm.measureExp != null ? "measure_" + fname : null
+        ));
+
+        return result;
     }
 
     private String source()

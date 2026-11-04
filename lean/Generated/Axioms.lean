@@ -13,3 +13,5 @@ import Generated.Bank
 #print axioms po25_MonthlyPlan_func_apply
 #print axioms po26_measure_Summarise_total_function
 #print axioms po32_post_Rounded_func_post_condition
+#print axioms TotalBalance
+#print axioms Summarise
