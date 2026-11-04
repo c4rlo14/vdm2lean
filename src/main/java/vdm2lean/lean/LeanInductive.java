@@ -42,6 +42,6 @@ public class LeanInductive extends LeanDecl
         }
 
         tab(sb, level + 1);
-        sb.append("deriving DecidableEq");
+        sb.append("deriving DecidableEq\n");
     }
 }

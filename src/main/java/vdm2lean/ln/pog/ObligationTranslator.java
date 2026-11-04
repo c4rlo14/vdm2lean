@@ -8,6 +8,7 @@ import vdm2lean.lean.LeanDecl;
 import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanInexpressibleDecl;
 import vdm2lean.lean.LeanTheorem;
+import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanUnsupportedDecl;
 import vdm2lean.ln.expressions.LeanExprVisitor;
 import vdm2lean.ln.passes.Environment;
@@ -64,6 +65,14 @@ public class ObligationTranslator
                     return new LeanUnsupportedDecl(ob.kind.name()
                         + " -- provable, but the statement did not translate: "
                         + ev.problems.get(0).reason(), src);
+                }
+
+                if (statement instanceof LeanTrue)
+                {
+                    return new LeanAbsorbedDecl(ob.kind.name()
+                        + " -- absorbed by the carrier: the statement degenerates to "
+                        + "True, because the type the translation gives the expression "
+                        + "already guarantees the property", src);
                 }
 
                 return new LeanTheorem(name(ob), statement, PROOF, src);

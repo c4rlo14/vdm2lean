@@ -95,10 +95,10 @@ public final class Buckets
                 switch (ob.kind)
                 {
                     case NON_EMPTY_SEQ:
-                        return "absorbed where the accessor is dependent (hd, index), "
-                            + "because Lean takes the non-emptiness proof as an argument; "
-                            + "meaningless where it is not (tl), because Vdm.tl is total on the "
-                            + "empty sequence."; 
+                        return "no separate theorem is needed: a dependent accessor (hd, index) "
+                            + "takes the non-emptiness proof as an argument, and a "
+                            + "total one (tl) requires nothing because Vdm.tl is "
+                            + "defined on the empty sequence";
 
                     case FUNC_RECURSIVE:
                         return "absorbed: Lean will not accept the "

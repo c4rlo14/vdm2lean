@@ -24,6 +24,7 @@ inductive CardStatus where
   | BLOCKED
   | EXPIRED
   deriving DecidableEq
+
 @[vdm]
 def inv_CardStatus (_t : CardStatus) : Prop :=
   True
@@ -280,7 +281,7 @@ theorem po11_measure_TotalBalance_total_function :
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 12, in 'Bank' (corpus/Bank.vdmsl) at line 59:18]
-  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
+  NON_EMPTY_SEQ -- no separate theorem is needed: a dependent accessor (hd, index) takes the non-emptiness proof as an argument, and a total one (tl) requires nothing because Vdm.tl is defined on the empty sequence -/
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     measure_TotalBalance(accounts) > measure_TotalBalance(tl accounts)))  [PO 13, in 'Bank' (corpus/Bank.vdmsl) at line 59:38]
@@ -288,7 +289,7 @@ theorem po11_measure_TotalBalance_total_function :
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 14, in 'Bank' (corpus/Bank.vdmsl) at line 59:54]
-  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
+  NON_EMPTY_SEQ -- no separate theorem is needed: a dependent accessor (hd, index) takes the non-emptiness proof as an argument, and a total one (tl) requires nothing because Vdm.tl is defined on the empty sequence -/
 
 -- (forall ledger:Ledger &   (forall id in set (dom ledger) &     id in set dom ledger))  [PO 15, in 'Bank' (corpus/Bank.vdmsl) at line 64:39]
 theorem po15_Overdrawn_map_apply :
@@ -380,15 +381,15 @@ theorem po26_measure_Summarise_total_function :
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 27, in 'Bank' (corpus/Bank.vdmsl) at line 109:34]
-  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
+  NON_EMPTY_SEQ -- no separate theorem is needed: a dependent accessor (hd, index) takes the non-emptiness proof as an argument, and a total one (tl) requires nothing because Vdm.tl is defined on the empty sequence -/
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 28, in 'Bank' (corpus/Bank.vdmsl) at line 110:34]
-  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
+  NON_EMPTY_SEQ -- no separate theorem is needed: a dependent accessor (hd, index) takes the non-emptiness proof as an argument, and a total one (tl) requires nothing because Vdm.tl is defined on the empty sequence -/
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 29, in 'Bank' (corpus/Bank.vdmsl) at line 111:39]
-  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
+  NON_EMPTY_SEQ -- no separate theorem is needed: a dependent accessor (hd, index) takes the non-emptiness proof as an argument, and a total one (tl) requires nothing because Vdm.tl is defined on the empty sequence -/
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     measure_Summarise(accounts) > measure_Summarise(tl accounts)))  [PO 30, in 'Bank' (corpus/Bank.vdmsl) at line 111:60]
@@ -396,7 +397,7 @@ theorem po26_measure_Summarise_total_function :
 
 /- ABSORBED BY LEAN'S OWN CHECKER
   (forall accounts:seq of Account &   (not (accounts = []) =>     accounts <> []))  [PO 31, in 'Bank' (corpus/Bank.vdmsl) at line 111:73]
-  NON_EMPTY_SEQ -- absorbed where the accessor is dependent (hd, index), because Lean takes the non-emptiness proof as an argument; meaningless where it is not (tl), because Vdm.tl is total on the empty sequence. -/
+  NON_EMPTY_SEQ -- no separate theorem is needed: a dependent accessor (hd, index) takes the non-emptiness proof as an argument, and a total one (tl) requires nothing because Vdm.tl is defined on the empty sequence -/
 
 -- (forall x:real &   post_Rounded(x, (floor x)))  [PO 32, in 'Bank' (corpus/Bank.vdmsl) at line 118:5]
 theorem po32_post_Rounded_func_post_condition :
