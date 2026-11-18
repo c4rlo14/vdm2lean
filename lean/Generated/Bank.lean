@@ -313,14 +313,9 @@ theorem po16_ValidCard_map_apply :
   (forall s:CardStatus &   s = <ACTIVE> or s = <BLOCKED> or s = <EXPIRED>)  [PO 17, in 'Bank' (corpus/Bank.vdmsl) at line 73:9]
   CASES_EXHAUSTIVE -- absorbed: match is checked for exhaustiveness by Lean's elaborator -/
 
--- (forall o:Overdraft &   is_real((if (o = nil) then 0 else o)))  [PO 18, in 'Bank' (corpus/Bank.vdmsl) at line 79:5]
-theorem po18_LimitOf_sub_type :
-  ∀ o : Overdraft, (inv_Overdraft o) → True := by
-  try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
-  all_goals sorry
+/- ABSORBED BY LEAN'S OWN CHECKER
+  (forall o:Overdraft &   is_real((if (o = nil) then 0 else o)))  [PO 18, in 'Bank' (corpus/Bank.vdmsl) at line 79:5]
+  SUB_TYPE -- absorbed by the carrier: the statement degenerates to True, because the type the translation gives the expression already guarantees the property -/
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
   (forall accounts:seq of Account &   is_(pre_AverageBalance(accounts), bool))  [PO 19, in 'Bank' (corpus/Bank.vdmsl) at line 89:18]

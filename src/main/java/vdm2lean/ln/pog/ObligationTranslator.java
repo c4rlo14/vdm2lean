@@ -4,9 +4,12 @@ import com.fujitsu.vdmj.pog.ProofObligation;
 import com.fujitsu.vdmj.tc.expressions.TCExpression;
 
 import vdm2lean.lean.LeanAbsorbedDecl;
+import vdm2lean.lean.LeanBinary;
+import vdm2lean.lean.LeanBoundedQuantifier;
 import vdm2lean.lean.LeanDecl;
 import vdm2lean.lean.LeanExpr;
 import vdm2lean.lean.LeanInexpressibleDecl;
+import vdm2lean.lean.LeanQuantifier;
 import vdm2lean.lean.LeanTheorem;
 import vdm2lean.lean.LeanTrue;
 import vdm2lean.lean.LeanUnsupportedDecl;
@@ -67,7 +70,7 @@ public class ObligationTranslator
                         + ev.problems.get(0).reason(), src);
                 }
 
-                if (statement instanceof LeanTrue)
+                if (vacuous(statement))
                 {
                     return new LeanAbsorbedDecl(ob.kind.name()
                         + " -- absorbed by the carrier: the statement degenerates to "
@@ -94,6 +97,37 @@ public class ObligationTranslator
     {
         return ("po" + ob.number + "_" + owner(ob) + "_" + ob.kind.name().toLowerCase())
             .replaceAll("[^A-Za-z0-9_]", "_");
+    }
+
+    private static boolean vacuous(LeanExpr e)
+    {
+        if (e instanceof LeanTrue)
+        {
+            return true;
+        }
+
+        if (e instanceof LeanQuantifier)
+        {
+            LeanQuantifier q = (LeanQuantifier)e;
+
+            return q.kind.equals("\u2200") && vacuous(q.body);
+        }
+
+        if (e instanceof LeanBoundedQuantifier)
+        {
+            LeanBoundedQuantifier q = (LeanBoundedQuantifier)e;
+
+            return q.symbol.equals("\u2200") && vacuous(q.body);
+        }
+
+        if (e instanceof LeanBinary)
+        {
+            LeanBinary b = (LeanBinary)e;
+
+            return b.op.equals("\u2192") && vacuous(b.right);
+        }
+
+        return false;
     }
 
     private ObligationTranslator() {}
