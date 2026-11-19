@@ -14,7 +14,7 @@ import vdm2lean.LeanTranslator;
 
 public class TranslateCommand extends AnalysisCommand
 {
-    public final static String CMD = "translate";
+    public final static String CMD = "lean";
     public final static String USAGE = "Usage: " + CMD + " [<directory>]";
     public final static String HELP = CMD + " [<directory>] - translate the specification into a Lean project";
 

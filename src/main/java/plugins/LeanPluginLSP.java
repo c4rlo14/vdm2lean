@@ -123,7 +123,7 @@ public class LeanPluginLSP extends AnalysisPlugin implements EventListener
 	{
 		String[] argv = line.split("\\s+");
 
-		if (argv[0].equals("translate"))
+		if (argv[0].equals("lean"))
 		{
 			return new TranslateCommandLSP(line);
 		}

@@ -17,7 +17,7 @@ import com.fujitsu.vdmj.tc.expressions.TCExpression;
  */
 public class LeanCommand extends AnalysisCommand
 {
-	private final static String CMD = "lean";
+	private final static String CMD = "podump";
 	private final static String DEFAULT_FILE = "obligations.txt";
 	private final static String SEPARATOR =
 		"=========================================================";

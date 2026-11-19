@@ -35,7 +35,7 @@ public class LeanPluginVDMJ extends AnalysisPlugin
 
 		if (argv[0].equals("lean"))
 		{
-			return new LeanCommand(line);
+			return new TranslateCommand(line);
 		}
 
 		if (argv[0].equals("tree"))
@@ -43,9 +43,9 @@ public class LeanPluginVDMJ extends AnalysisPlugin
 			return new TreeCommand(line);
 		}
 
-		if (argv[0].equals("translate"))
+		if (argv[0].equals("podump"))
 		{
-			return new TranslateCommand(line);
+			return new LeanCommand(line);
 		}
 
 		return null;
