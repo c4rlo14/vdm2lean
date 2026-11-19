@@ -16,7 +16,7 @@ public class TranslateCommand extends AnalysisCommand
 {
     public final static String CMD = "translate";
     public final static String USAGE = "Usage: " + CMD + " [<directory>]";
-    public final static String HELP = CMD + " [<directory>] - translate the specification to Lean";
+    public final static String HELP = CMD + " [<directory>] - translate the specification into a Lean project";
 
     public TranslateCommand(String line)
     {
@@ -38,7 +38,7 @@ public class TranslateCommand extends AnalysisCommand
                 return "translate only supports VDM-SL (the subset has no classes or objects)";
             }
 
-            File outdir = new File(argv.length > 1 ? argv[1] : "lean/Generated");
+            File outdir = new File(argv.length > 1 ? argv[1] : "lean");
 
             TCPlugin tc = registry.getPlugin("TC");
             TCModuleList modules = tc.getTC();

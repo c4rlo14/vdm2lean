@@ -32,6 +32,27 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>lean/Vdm</directory>
+                <targetPath>vdm</targetPath>
+                <includes>
+                    <include>Attr.lean</include>
+                    <include>Prelude.lean</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>lean</directory>
+                <targetPath>vdm</targetPath>
+                <includes>
+                    <include>lean-toolchain</include>
+                    <include>lake-manifest.json</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

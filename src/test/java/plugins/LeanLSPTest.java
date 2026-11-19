@@ -89,7 +89,7 @@ public class LeanLSPTest extends LSPTest
 			assertNull("an error came back", message.get("error"));
 		}
 
-		File slice0 = new File(out, "Slice0.lean");
+		File slice0 = new File(out, "Generated/Slice0.lean");
 		assertTrue("Slice0.lean was not written", slice0.isFile());
 
 		deleteAll(out);
@@ -129,13 +129,24 @@ public class LeanLSPTest extends LSPTest
 		assertEquals("saveUri echoed", out.toURI().toString(),
 			response.get(0).getPath("result.uri"));
 
-		File slice0 = new File(out, "Slice0.lean");
+		File slice0 = new File(out, "Generated/Slice0.lean");
 		assertTrue("Slice0.lean was not written", slice0.isFile());
 
 		String text = Files.readString(slice0.toPath());
 		assertTrue("no abbrev in output:\n" + text, text.contains("abbrev T := Int"));
 		assertTrue("no inv_T in output:\n" + text, text.contains("def inv_T"));
 		assertTrue("no obligation theorem in output:\n" + text, text.contains("theorem po"));
+
+		for (String path: new String[] {
+			"lakefile.toml", "lean-toolchain", "lake-manifest.json",
+			"Vdm.lean", "Vdm/Attr.lean", "Vdm/Prelude.lean", "README.md" })
+		{
+			assertTrue(path + " was not scaffolded", new File(out, path).isFile());
+		}
+
+		String prelude = Files.readString(new File(out, "Vdm/Prelude.lean").toPath());
+		assertTrue("the scaffolded prelude is not the library:\n" + prelude,
+			prelude.contains("def hd") && prelude.contains("structure VMap"));
 
 		deleteAll(out);
 	}
@@ -164,7 +175,7 @@ public class LeanLSPTest extends LSPTest
 		dump(response.get(0));
 		assertNull("handler returned an error", response.get(0).get("error"));
 
-		File slice0 = new File(out, "Slice0.lean");
+		File slice0 = new File(out, "Generated/Slice0.lean");
 		assertTrue("Slice0.lean was not written", slice0.isFile());
 
 		String text = Files.readString(slice0.toPath());
@@ -175,6 +186,46 @@ public class LeanLSPTest extends LSPTest
 		String report = response.get(0).getPath("result.report");
 		assertTrue("the degraded mode was not reported: " + report,
 			report.contains("not available"));
+
+		deleteAll(out);
+		deleteAll(ws);
+	}
+
+	@Test
+	public void testScaffoldDoesNotOverwrite() throws Exception
+	{
+		System.setProperty("lspx.plugins", "plugins.LeanPluginLSP");
+		setupWorkspace(Dialect.VDM_SL);
+
+		File ws = workspaceWith("Slice0.vdmsl");
+		initialize(ws, new JSONObject(
+			"experimental", new JSONObject("translate", true)));
+
+		File out = Files.createTempDirectory("vdm2lean-lsp").toFile();
+
+		File lakefile = new File(out, "lakefile.toml");
+		Files.writeString(lakefile.toPath(), "name = \"mine\"\n");
+
+		File prelude = new File(out, "Vdm/Prelude.lean");
+		prelude.getParentFile().mkdirs();
+		Files.writeString(prelude.toPath(), "-- mine\n");
+
+		RPCRequest request = RPCRequest.create(126L, "slsp/v2lean",
+			new JSONObject(
+				"uri", null,
+				"languageId", "lean",
+				"saveUri", out.toURI().toString()));
+
+		RPCMessageList response = new LeanHandler().request(request);
+		assertNull("handler returned an error", response.get(0).get("error"));
+
+		assertEquals("the lakefile was overwritten",
+			"name = \"mine\"\n", Files.readString(lakefile.toPath()));
+		assertEquals("the support library was overwritten",
+			"-- mine\n", Files.readString(prelude.toPath()));
+
+		assertTrue("the module was not written",
+			new File(out, "Generated/Slice0.lean").isFile());
 
 		deleteAll(out);
 		deleteAll(ws);

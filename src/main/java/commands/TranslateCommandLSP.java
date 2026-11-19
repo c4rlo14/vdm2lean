@@ -20,7 +20,7 @@ public class TranslateCommandLSP extends AnalysisCommand
 {
     public final static String CMD = "translate";
     public final static String USAGE = "Usage: " + CMD + " [<directory>]";
-    public final static String HELP = CMD + " [<directory>] - translate the specification to Lean";
+    public final static String HELP = CMD + " [<directory>] - translate the specification into a Lean project";
 
     public TranslateCommandLSP(String line)
     {
@@ -43,7 +43,7 @@ public class TranslateCommandLSP extends AnalysisCommand
                     "translate only supports VDM-SL (the subset has no classes or objects)", null);
             }
 
-            File outdir = new File(argv.length > 1 ? argv[1] : "lean/Generated");
+            File outdir = new File(argv.length > 1 ? argv[1] : "lean");
 
             PluginRegistry reg = PluginRegistry.getInstance();
 
