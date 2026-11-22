@@ -220,7 +220,7 @@ public class LNTypeDefinition extends LNDefinition
 
         LeanStructure structure = new LeanStructure(typeName, fields, source());
 
-        if (!hasPropField(fields))
+        if (!hasPropField(fields) && !hasMapField(rec))
         {
             structure.deriving.add("DecidableEq");
         }
@@ -230,6 +230,19 @@ public class LNTypeDefinition extends LNDefinition
         emitInvariant(result, typeName, var, induced);
 
         return result;
+    }
+
+    private boolean hasMapField(TCRecordType rec)
+    {
+        for (TCField field: rec.fields)
+        {
+            if (field.type.isMap(field.tagname.getLocation()))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private String invariantVariable()
