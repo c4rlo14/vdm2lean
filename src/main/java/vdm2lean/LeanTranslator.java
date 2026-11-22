@@ -172,6 +172,23 @@ public class LeanTranslator
 			}
 		}
 
+		StringBuilder root = new StringBuilder();
+
+		for (File f: written)
+		{
+			root.append("import Generated.")
+				.append(f.getName().replaceFirst("\\.lean$", ""))
+				.append("\n");
+		}
+
+		File rootFile = new File(outdir, "Generated.lean");
+
+		PrintWriter rootOut = new PrintWriter(new FileWriter(rootFile));
+		rootOut.print(root);
+		rootOut.close();
+
+		sb.append("Wrote ").append(rootFile).append("\n");
+
 		return sb.toString();
 	}
 
