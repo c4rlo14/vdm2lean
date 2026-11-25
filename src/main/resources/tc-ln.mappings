@@ -21,17 +21,17 @@ package com.fujitsu.vdmj.tc.modules to vdm2lean.ln.modules;
 #############################################################################
 
 map TCModuleList{} to LNModuleList(this);
-map TCModule{name, defs} to LNModule(this, name, defs);
+map TCModule{name, defs} to LNModule(name, defs);
 
 #############################################################################
 package com.fujitsu.vdmj.tc.definitions to vdm2lean.ln.definitions;
 #############################################################################
 
 map TCDefinitionList{} to LNDefinitionList(this);
-map TCTypeDefinition{name} to LNTypeDefinition(this, name);
-map TCValueDefinition{} to LNValueDefinition(this);
-map TCExplicitFunctionDefinition{name} to LNExplicitFunctionDefinition(this, name);
-map TCImplicitFunctionDefinition{name} to LNImplicitFunctionDefinition(this, name);
+map TCTypeDefinition{name} to LNTypeDefinition(name);
+map TCValueDefinition{} to LNValueDefinition();
+map TCExplicitFunctionDefinition{name} to LNExplicitFunctionDefinition(name);
+map TCImplicitFunctionDefinition{name} to LNImplicitFunctionDefinition(name);
 
 #############################################################################
 # Unmapped classes

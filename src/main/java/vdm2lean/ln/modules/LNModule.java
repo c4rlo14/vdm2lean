@@ -12,13 +12,12 @@ import vdm2lean.ln.definitions.LNDefinitionList;
 public class LNModule extends LNNode
 {
 	/** The source node */
-	public final TCModule vdm;
+	public TCModule mappedFrom = null;
 	public final TCIdentifierToken name;
 	public final LNDefinitionList defs;
 
-	public LNModule(TCModule vdm, TCIdentifierToken name, LNDefinitionList defs)
+	public LNModule(TCIdentifierToken name, LNDefinitionList defs)
 	{
-		this.vdm = vdm;
 		this.name = name;
 		this.defs = defs;
 	}

@@ -18,19 +18,16 @@ import vdm2lean.ln.types.LeanTypeVisitor;
 
 public class LNValueDefinition extends LNDefinition
 {
-    public final TCValueDefinition vdm;
+    public TCValueDefinition mappedFrom = null;
     
-    public LNValueDefinition(TCValueDefinition vdm)
-    {
-        this.vdm = vdm;
-    }
+    public LNValueDefinition() {}
 
     @Override
     public List<LeanDecl> toLean()
     {
         List<LeanDecl> result = new ArrayList<LeanDecl>();
 
-        TCPattern pattern = vdm.pattern;
+        TCPattern pattern = mappedFrom.pattern;
         String vname = pattern.apply(new LeanPatternVisitor(), null);
 
         if (vname == null || vname.equals("_"))
@@ -41,7 +38,7 @@ public class LNValueDefinition extends LNDefinition
             return result;
         }
 
-        LeanType type = vdm.type.apply(new LeanTypeVisitor(), null);
+        LeanType type = mappedFrom.type.apply(new LeanTypeVisitor(), null);
 
         if (type instanceof Unsupported)
         {
@@ -52,7 +49,7 @@ public class LNValueDefinition extends LNDefinition
         }
 
         LeanExprVisitor ev = new LeanExprVisitor();
-        LeanExpr body = vdm.exp.apply(ev, null);
+        LeanExpr body = mappedFrom.exp.apply(ev, null);
 
         if (!ev.problems.isEmpty())
         {
@@ -71,12 +68,12 @@ public class LNValueDefinition extends LNDefinition
 
     private String source()
     {
-        return vdm.toString().replace('\n', ' ').trim() + "  [" + vdm.location + "]";
+        return mappedFrom.toString().replace('\n', ' ').trim() + "  [" + mappedFrom.location + "]";
     }
 
     @Override
     public String toString()
     {
-        return "LNValueDefinition(" + vdm.pattern + " : " + vdm.type + ")";
+        return "LNValueDefinition(" + mappedFrom.pattern + " : " + mappedFrom.type + ")";
     }
 }

@@ -37,32 +37,31 @@ import vdm2lean.ln.types.LeanTypeVisitor;
 
 public class LNTypeDefinition extends LNDefinition
 {
-    public final TCTypeDefinition vdm;
+    public TCTypeDefinition mappedFrom = null;
     public final TCNameToken name;
     
-    public LNTypeDefinition(TCTypeDefinition vdm, TCNameToken name)
+    public LNTypeDefinition(TCNameToken name)
     {
-        this.vdm = vdm;
         this.name = name;
     }
 
     @Override
     public List<LeanDecl> toLean()
     {
-        if (vdm.type instanceof TCNamedType)
+        if (mappedFrom.type instanceof TCNamedType)
         {
-            return synonym((TCNamedType)vdm.type);
+            return synonym((TCNamedType)mappedFrom.type);
         }
 
-        if (vdm.type instanceof TCRecordType)
+        if (mappedFrom.type instanceof TCRecordType)
         {
-            return record((TCRecordType)vdm.type);
+            return record((TCRecordType)mappedFrom.type);
         }
 
         List<LeanDecl> result = new ArrayList<LeanDecl>();
 
         result.add(new LeanUnsupportedDecl(
-            vdm.type.getClass().getSimpleName() + " type definition", source()));
+            mappedFrom.type.getClass().getSimpleName() + " type definition", source()));
 
         return result;
     }
@@ -247,9 +246,9 @@ public class LNTypeDefinition extends LNDefinition
 
     private String invariantVariable()
     {
-        if (vdm.invExpression != null && vdm.invPattern instanceof TCIdentifierPattern)
+        if (mappedFrom.invExpression != null && mappedFrom.invPattern instanceof TCIdentifierPattern)
         {
-            return LeanName.of(((TCIdentifierPattern)vdm.invPattern).name.getName());
+            return LeanName.of(((TCIdentifierPattern)mappedFrom.invPattern).name.getName());
         }
 
         return "t";
@@ -259,18 +258,18 @@ public class LNTypeDefinition extends LNDefinition
     {
         LeanExpr declared = null;
 
-        if (vdm.invExpression != null)
+        if (mappedFrom.invExpression != null)
         {
-            if (!(vdm.invPattern instanceof TCIdentifierPattern))
+            if (!(mappedFrom.invPattern instanceof TCIdentifierPattern))
             {
                 result.add(new LeanUnsupportedDecl(
-                    "inv pattern: " + vdm.invPattern.getClass().getSimpleName(), source()));
+                    "inv pattern: " + mappedFrom.invPattern.getClass().getSimpleName(), source()));
 
                 return;
             }
 
             LeanExprVisitor ev = new LeanExprVisitor();
-            declared = vdm.invExpression.apply(ev, null);
+            declared = mappedFrom.invExpression.apply(ev, null);
 
             if (!ev.problems.isEmpty())
             {
@@ -318,12 +317,12 @@ public class LNTypeDefinition extends LNDefinition
 
     private String source()
     {
-        return vdm.toString().replace('\n', ' ').trim() + "  [" + vdm.location + "]";
+        return mappedFrom.toString().replace('\n', ' ').trim() + "  [" + mappedFrom.location + "]";
     }
 
     @Override
     public String toString()
     {
-        return "LNTypeDefinition(" + name + " : " + vdm.type + ")";
+        return "LNTypeDefinition(" + name + " : " + mappedFrom.type + ")";
     }
 }

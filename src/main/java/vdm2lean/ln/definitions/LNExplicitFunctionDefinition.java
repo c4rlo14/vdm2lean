@@ -23,12 +23,11 @@ import vdm2lean.ln.types.LeanTypeVisitor;
 
 public class LNExplicitFunctionDefinition extends LNDefinition
 {
-    public final TCExplicitFunctionDefinition vdm;
+    public TCExplicitFunctionDefinition mappedFrom = null;
     public final TCNameToken name;
     
-    public LNExplicitFunctionDefinition(TCExplicitFunctionDefinition vdm, TCNameToken name)
+    public LNExplicitFunctionDefinition(TCNameToken name)
     {
-        this.vdm = vdm;
         this.name = name;
     }
 
@@ -36,7 +35,7 @@ public class LNExplicitFunctionDefinition extends LNDefinition
     {
         List<LeanDecl> result = new ArrayList<LeanDecl>();
 
-        LeanType mtype = vdm.measureExp.getType().apply(new LeanTypeVisitor(), null);
+        LeanType mtype = mappedFrom.measureExp.getType().apply(new LeanTypeVisitor(), null);
 
         if (!(mtype instanceof LeanTypeConst)
             || !((LeanTypeConst)mtype).name.equals("Int"))
@@ -48,7 +47,7 @@ public class LNExplicitFunctionDefinition extends LNDefinition
         }
 
         LeanExprVisitor ev = new LeanExprVisitor();
-        LeanExpr body = vdm.measureExp.apply(ev, null);
+        LeanExpr body = mappedFrom.measureExp.apply(ev, null);
 
         if (!ev.problems.isEmpty())
         {
@@ -72,12 +71,12 @@ public class LNExplicitFunctionDefinition extends LNDefinition
         List<LeanDecl> result = new ArrayList<LeanDecl>();
         String fname = name.getName();
 
-        if (vdm.isTypeInvariant)
+        if (mappedFrom.isTypeInvariant)
         {
             return result;
         }
 
-        if (vdm.typeParams != null && !vdm.typeParams.isEmpty())
+        if (mappedFrom.typeParams != null && !mappedFrom.typeParams.isEmpty())
         {
             result.add(new LeanUnsupportedDecl("polymorphic function" + fname, source()));
 
@@ -85,12 +84,12 @@ public class LNExplicitFunctionDefinition extends LNDefinition
         }
 
         List<LeanBinder> params = new ArrayList<LeanBinder>();
-        TCFunctionType ftype = vdm.type;
-        int groups = vdm.paramPatternList.size();
+        TCFunctionType ftype = mappedFrom.type;
+        int groups = mappedFrom.paramPatternList.size();
 
         for (int g = 0; g < groups; g++)
         {
-            TCPatternList group = vdm.paramPatternList.get(g);
+            TCPatternList group = mappedFrom.paramPatternList.get(g);
 
             if (group.size() != ftype.parameters.size())
             {
@@ -151,12 +150,12 @@ public class LNExplicitFunctionDefinition extends LNDefinition
             return result;
         }
 
-        if (vdm.measureExp != null)
+        if (mappedFrom.measureExp != null)
         {
             result.addAll(measure(fname, params));
         }
 
-        if (vdm.recursive && vdm.measureExp == null)
+        if (mappedFrom.recursive && mappedFrom.measureExp == null)
         {
             result.add(new LeanUnsupportedDecl("recursive function without a measure: " + fname, source()));
 
@@ -168,11 +167,11 @@ public class LNExplicitFunctionDefinition extends LNDefinition
             params,
             resultType,
             "RESULT",
-            vdm.precondition,
-            vdm.body,
-            vdm.postcondition,
+            mappedFrom.precondition,
+            mappedFrom.body,
+            mappedFrom.postcondition,
             source(),
-            vdm.measureExp != null ? "measure_" + fname : null
+            mappedFrom.measureExp != null ? "measure_" + fname : null
         ));
 
         return result;
@@ -180,12 +179,12 @@ public class LNExplicitFunctionDefinition extends LNDefinition
 
     private String source()
     {
-        return vdm.toString().replace('\n', ' ').trim() + "  [" + vdm.location + "]";
+        return mappedFrom.toString().replace('\n', ' ').trim() + "  [" + mappedFrom.location + "]";
     }
 
     @Override
     public String toString()
     {
-        return "LNExplicitFunctionDefinition(" + name + " : " + vdm.type + ")";
+        return "LNExplicitFunctionDefinition(" + name + " : " + mappedFrom.type + ")";
     }
 }

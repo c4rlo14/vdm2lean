@@ -27,12 +27,11 @@ import vdm2lean.ln.types.LeanTypeVisitor;
  */
 public class LNImplicitFunctionDefinition extends LNDefinition
 {
-    public final TCImplicitFunctionDefinition vdm;
+    public TCImplicitFunctionDefinition mappedFrom = null;
     public final TCNameToken name;
     
-    public LNImplicitFunctionDefinition(TCImplicitFunctionDefinition vdm, TCNameToken name)
+    public LNImplicitFunctionDefinition(TCNameToken name)
     {
-        this.vdm = vdm;
         this.name = name;
     }
 
@@ -40,7 +39,7 @@ public class LNImplicitFunctionDefinition extends LNDefinition
     {
         List<LeanDecl> result = new ArrayList<LeanDecl>();
 
-        LeanType mtype = vdm.measureExp.getType().apply(new LeanTypeVisitor(), null);
+        LeanType mtype = mappedFrom.measureExp.getType().apply(new LeanTypeVisitor(), null);
 
         if (!(mtype instanceof LeanTypeConst)
             || !((LeanTypeConst)mtype).name.equals("Int"))
@@ -52,7 +51,7 @@ public class LNImplicitFunctionDefinition extends LNDefinition
         }
 
         LeanExprVisitor ev = new LeanExprVisitor();
-        LeanExpr body = vdm.measureExp.apply(ev, null);
+        LeanExpr body = mappedFrom.measureExp.apply(ev, null);
 
         if (!ev.problems.isEmpty())
         {
@@ -76,7 +75,7 @@ public class LNImplicitFunctionDefinition extends LNDefinition
         List<LeanDecl> result = new ArrayList<LeanDecl>();
         String fname = name.getName();
 
-        if (vdm.typeParams != null && !vdm.typeParams.isEmpty())
+        if (mappedFrom.typeParams != null && !mappedFrom.typeParams.isEmpty())
         {
             result.add(new LeanUnsupportedDecl("polymorphic function " + fname, source()));
 
@@ -85,7 +84,7 @@ public class LNImplicitFunctionDefinition extends LNDefinition
 
         List<LeanBinder> params = new ArrayList<LeanBinder>();
 
-        for (TCPatternListTypePair pair: vdm.parameterPatterns)
+        for (TCPatternListTypePair pair: mappedFrom.parameterPatterns)
         {
             LeanType ptype = pair.type.apply(new LeanTypeVisitor(), null);
 
@@ -114,7 +113,7 @@ public class LNImplicitFunctionDefinition extends LNDefinition
             }
         }
 
-        LeanType resultType = vdm.result.type.apply(new LeanTypeVisitor(), null);
+        LeanType resultType = mappedFrom.result.type.apply(new LeanTypeVisitor(), null);
 
         if (resultType instanceof Unsupported)
         {
@@ -124,22 +123,22 @@ public class LNImplicitFunctionDefinition extends LNDefinition
             return result;
         }
 
-        String resultBinder = vdm.result.pattern.apply(new LeanPatternVisitor(), null);
+        String resultBinder = mappedFrom.result.pattern.apply(new LeanPatternVisitor(), null);
 
         if (resultBinder == null)
         {
             result.add(new LeanUnsupportedDecl(
-                "result patter " + vdm.result.pattern.getClass().getSimpleName(), source()));
+                "result patter " + mappedFrom.result.pattern.getClass().getSimpleName(), source()));
 
             return result;
         }
 
-        if (vdm.measureExp != null)
+        if (mappedFrom.measureExp != null)
         {
             result.addAll(measure(fname, params));
         }
 
-        if (vdm.recursive && vdm.measureExp == null)
+        if (mappedFrom.recursive && mappedFrom.measureExp == null)
         {
             result.add(new LeanUnsupportedDecl(
                 "recursive function without a measure: " + fname, source()));
@@ -150,23 +149,23 @@ public class LNImplicitFunctionDefinition extends LNDefinition
             params,
             resultType,
             resultBinder,
-            vdm.precondition,
-            vdm.body,
-            vdm.postcondition,
+            mappedFrom.precondition,
+            mappedFrom.body,
+            mappedFrom.postcondition,
             source(),
-            vdm.measureExp != null ? "measure_" + fname : null));
+            mappedFrom.measureExp != null ? "measure_" + fname : null));
 
         return result;
     }
 
     private String source()
     {
-        return vdm.toString().replace('\n', ' ').trim() + "  [" + vdm.location + "]";
+        return mappedFrom.toString().replace('\n', ' ').trim() + "  [" + mappedFrom.location + "]";
     }
 
     @Override
     public String toString()
     {
-        return "LNImplicitFunctionDefinition(" + name + " : " + vdm.type + ")";
+        return "LNImplicitFunctionDefinition(" + name + " : " + mappedFrom.type + ")";
     }
 }
