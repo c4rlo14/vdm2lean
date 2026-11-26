@@ -13,6 +13,7 @@ import json.JSONArray;
 import json.JSONObject;
 import lsp.Utils;
 import rpc.RPCErrors;
+import rpc.RPCHandler;
 import rpc.RPCMessageList;
 import rpc.RPCRequest;
 import vdm2lean.LeanTranslator;
@@ -46,7 +47,16 @@ public class LeanPluginLSP extends AnalysisPlugin implements EventListener
 	public void init()
 	{
 		eventhub.register(UnknownTranslationEvent.class, this);
-		lspDispatcher.register(new LeanHandler(), "slsp/v2lean");
+
+		RPCHandler previous = lspDispatcher.getHandler(
+			RPCRequest.notification("slsp/TR/translate", null));
+
+		if (!(previous instanceof LeanHandler))
+		{
+			lspDispatcher.register(new LeanHandler(previous), "slsp/TR/translate");
+		}
+
+		lspDispatcher.register(new LeanHandler(null), "slsp/v2lean");
 	}
 
 	@Override

@@ -18,8 +18,11 @@ import com.fujitsu.vdmj.lex.Dialect;
 import json.JSONArray;
 import json.JSONObject;
 import lsp.lspx.TranslateHandler;
+import rpc.RPCDispatcher;
+import rpc.RPCHandler;
 import rpc.RPCMessageList;
 import rpc.RPCRequest;
+import rpc.RPCResponse;
 
 public class LeanLSPTest extends LSPTest
 {
@@ -79,9 +82,9 @@ public class LeanLSPTest extends LSPTest
 			)
 		);
 
-		RPCMessageList response = new TranslateHandler().request(request);
+		RPCMessageList response = RPCDispatcher.getInstance().dispatch(request);
 
-		assertFalse("empty response means TranslateHandler found no handler", response.isEmpty());
+		assertFalse("the dispatcher found no handler for slsp/TR/translate", response.isEmpty());
 
 		for (JSONObject message: response)
 		{
@@ -121,7 +124,7 @@ public class LeanLSPTest extends LSPTest
 				"languageId", "lean",
 				"saveUri", out.toURI().toString()));
 
-		RPCMessageList response = new LeanHandler().request(request);
+		RPCMessageList response = new LeanHandler(null).request(request);
 
 		assertEquals("one response expected", 1, response.size());
 		dump(response.get(0));
@@ -169,7 +172,7 @@ public class LeanLSPTest extends LSPTest
 				"languageId", "lean",
 				"saveUri", out.toURI().toString()));
 
-		RPCMessageList response = new LeanHandler().request(request);
+		RPCMessageList response = new LeanHandler(null).request(request);
 
 		assertEquals("one response expected", 1, response.size());
 		dump(response.get(0));
@@ -216,7 +219,7 @@ public class LeanLSPTest extends LSPTest
 				"languageId", "lean",
 				"saveUri", out.toURI().toString()));
 
-		RPCMessageList response = new LeanHandler().request(request);
+		RPCMessageList response = new LeanHandler(null).request(request);
 		assertNull("handler returned an error", response.get(0).get("error"));
 
 		assertEquals("the lakefile was overwritten",
@@ -228,6 +231,108 @@ public class LeanLSPTest extends LSPTest
 			new File(out, "Generated/Slice0.lean").isFile());
 
 		deleteAll(out);
+		deleteAll(ws);
+	}
+
+	@Test
+	public void testEventFallbackStillWorks() throws Exception
+	{
+		System.setProperty("lspx.plugins", "plugins.LeanPluginLSP");
+		setupWorkspace(Dialect.VDM_SL);
+
+		File ws = workspaceWith("Slice0.vdmsl");
+		initialize(ws, new JSONObject(
+			"experimental", new JSONObject(
+				"translateProvider", true,
+				"proofObligationGeneration", true)));
+
+		File out = Files.createTempDirectory("vdm2lean-lsp").toFile();
+		File source = new File(ws, "Slice0.vdmsl");
+
+		RPCRequest request = RPCRequest.create(128L, "slsp/TR/translate",
+			new JSONObject(
+				"uri", source.toURI().toString(),
+				"languageId", "lean",
+				"saveUri", out.toURI().toString()));
+
+		RPCMessageList response = new TranslateHandler().request(request);
+
+		assertFalse("the event was not handled", response.isEmpty());
+
+		for (JSONObject message: response)
+		{
+			assertNull("an error came back", message.get("error"));
+		}
+
+		assertTrue("Slice0.lean was not written",
+			new File(out, "Generated/Slice0.lean").isFile());
+
+		deleteAll(out);
+		deleteAll(ws);
+	}
+
+	@Test
+	public void testNonLeanIsDelegated() throws Exception
+	{
+		final RPCRequest[] delegated = { null };
+
+		RPCHandler spy = new RPCHandler()
+		{
+			@Override
+			public RPCMessageList request(RPCRequest request)
+			{
+				delegated[0] = request;
+				return new RPCMessageList();
+			}
+
+			@Override
+			public void response(RPCResponse message)
+			{
+				// Not used by this test
+			}
+		};
+
+		File out = Files.createTempDirectory("vdm2lean-lsp").toFile();
+
+		RPCRequest request = RPCRequest.create(127L, "slsp/TR/translate",
+			new JSONObject(
+				"uri", null,
+				"languageId", "latex",
+				"saveUri", out.toURI().toString()));
+
+		RPCMessageList response = new LeanHandler(spy).request(request);
+
+		assertTrue("latex did not reach the previous handler", delegated[0] == request);
+		assertTrue("a response was invented instead of delegated", response.isEmpty());
+		assertFalse("something was written for a language that is not lean",
+			new File(out, "Generated").exists());
+
+		deleteAll(out);
+	}
+
+	@Test
+	public void testHandlerDoesNotChainOntoItself() throws Exception
+	{
+		System.setProperty("lspx.plugins", "plugins.LeanPluginLSP");
+		setupWorkspace(Dialect.VDM_SL);
+
+		File ws = workspaceWith("Slice0.vdmsl");
+		initialize(ws, new JSONObject("experimental", new JSONObject("translate", true)));
+
+		// A second server lifecycle in the same JVM. TRPlugin re-registers its own handler
+		// first, so ours is rebuilt, and it must wrap that one rather than our previous self.
+		setupWorkspace(Dialect.VDM_SL);
+		initialize(ws, new JSONObject("experimental", new JSONObject("translate", true)));
+
+		RPCHandler registered = RPCDispatcher.getInstance().getHandler(
+				RPCRequest.notification("slsp/TR/translate", null));
+
+		assertTrue("lean does not hold the translate method: " + registered,
+			registered instanceof LeanHandler);
+
+		assertFalse("the handler chain grew on re-initialisation",
+			((LeanHandler)registered).previous instanceof LeanHandler);
+
 		deleteAll(ws);
 	}
 }
