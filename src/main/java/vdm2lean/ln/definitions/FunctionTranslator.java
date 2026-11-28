@@ -96,7 +96,7 @@ public class FunctionTranslator
             if (measureName != null)
             {
                 def.measureName = measureName;
-                def.decreasingBy = "first | (simp_all only [vdm]) | sorry";
+                def.decreasingBy = "first | (simp_all [vdm]; done) | (apply Vdm.len_tl_lt; assumption) | sorry";;
             }
 
             def.params.addAll(used(params, translated));

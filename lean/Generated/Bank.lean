@@ -124,7 +124,7 @@ def measure_TotalBalance (accounts : List Account) : Int :=
 def TotalBalance (accounts : List Account) : Rat :=
   if h1 : accounts = [] then 0 else (Vdm.hd accounts h1).balance + (TotalBalance (Vdm.tl accounts))
 termination_by (measure_TotalBalance accounts).toNat
-decreasing_by first | (simp_all only [vdm]) | sorry
+decreasing_by first | (simp_all [vdm]; done) | (apply Vdm.len_tl_lt; assumption) | sorry
 
 -- Overdrawn: Ledger -> set of (AccountId) 	Overdrawn(ledger) == {id | id in set (dom ledger) & ((ledger(id).balance) < 0)}  [in 'Bank' (corpus/Bank.vdmsl) at line 62:5]
 @[vdm]
@@ -194,7 +194,7 @@ def measure_Summarise (accounts : List Account) : Int :=
 def Summarise (accounts : List Account) : List SummaryRow :=
   if h1 : accounts = [] then [] else [⟨(Vdm.hd accounts h1).fullName, (Vdm.hd accounts h1).balance, Vdm.card (Vdm.hd accounts h1).cards⟩] ++ (Summarise (Vdm.tl accounts))
 termination_by (measure_Summarise accounts).toNat
-decreasing_by first | (simp_all only [vdm]) | sorry
+decreasing_by first | (simp_all [vdm]; done) | (apply Vdm.len_tl_lt; assumption) | sorry
 
 -- FeeFor: CardStatus -> (nat1 -> real) 	FeeFor(s)(months) == (Fee(s) * months)  [in 'Bank' (corpus/Bank.vdmsl) at line 114:5]
 @[vdm]
@@ -218,9 +218,9 @@ def post_Rounded (x : Rat) (r : Int) : Prop :=
 theorem po2_Account_inv_satisfiability :
   ∃ a : Account, (inv_Account a) ∧ (a.balance ≥ (-1000)) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
@@ -231,9 +231,9 @@ theorem po2_Account_inv_satisfiability :
 theorem po4_Instalment_non_zero :
   ∀ amount : Rat, ∀ months : Int, (Vdm.inv_nat months) → ((pre_Instalment amount months) → (months ≠ 0)) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
@@ -244,9 +244,9 @@ theorem po4_Instalment_non_zero :
 theorem po6_BalanceOf_map_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → ((pre_BalanceOf ledger id) → (id ∈ ledger.dom))) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
@@ -261,9 +261,9 @@ theorem po6_BalanceOf_map_apply :
 theorem po9_post_Deposit_func_post_condition :
   ∀ a : Account, (inv_Account a) → (∀ amount : Rat, (pre_Deposit a amount) → (post_Deposit a amount { a with balance := a.balance + amount })) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
@@ -274,9 +274,9 @@ theorem po9_post_Deposit_func_post_condition :
 theorem po11_measure_TotalBalance_total_function :
   ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → (Vdm.inv_nat (measure_TotalBalance accounts)) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- ABSORBED BY LEAN'S OWN CHECKER
@@ -295,18 +295,18 @@ theorem po11_measure_TotalBalance_total_function :
 theorem po15_Overdrawn_map_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id ∈ ledger.dom, id ∈ ledger.dom) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 -- (forall c:Card, ledger:Ledger &   (((c.ownerId) in set (dom ledger)) =>     (c.ownerId) in set dom ledger))  [PO 16, in 'Bank' (corpus/Bank.vdmsl) at line 69:25]
 theorem po16_ValidCard_map_apply :
   ∀ c : Card, (inv_Card c) → (∀ ledger : Ledger, (inv_Ledger ledger) → ((c.ownerId ∈ ledger.dom) → (c.ownerId ∈ ledger.dom))) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- ABSORBED BY LEAN'S OWN CHECKER
@@ -325,9 +325,9 @@ theorem po16_ValidCard_map_apply :
 theorem po20_AverageBalance_non_zero :
   ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → ((pre_AverageBalance accounts) → ((Vdm.len accounts) ≠ 0)) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC
@@ -342,36 +342,36 @@ theorem po20_AverageBalance_non_zero :
 theorem po23_pre_MonthlyPlan_func_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((id ∈ ledger.dom) → (pre_BalanceOf ledger id)))) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 -- (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_Instalment(BalanceOf(ledger, id), months))  [PO 24, in 'Bank' (corpus/Bank.vdmsl) at line 102:9]
 theorem po24_MonthlyPlan_func_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((pre_MonthlyPlan ledger id months) → (pre_Instalment (BalanceOf ledger id) months)))) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 -- (forall ledger:Ledger, id:AccountId, months:nat1 & pre_MonthlyPlan(ledger, id, months) =>   pre_BalanceOf(ledger, id))  [PO 25, in 'Bank' (corpus/Bank.vdmsl) at line 102:20]
 theorem po25_MonthlyPlan_func_apply :
   ∀ ledger : Ledger, (inv_Ledger ledger) → (∀ id : AccountId, (inv_AccountId id) → (∀ months : Int, (Vdm.inv_nat1 months) → ((pre_MonthlyPlan ledger id months) → (pre_BalanceOf ledger id)))) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 -- (forall accounts:seq of Account &   is_(measure_Summarise(accounts), nat))  [PO 26, in 'Bank' (corpus/Bank.vdmsl) at line 112:13]
 theorem po26_measure_Summarise_total_function :
   ∀ accounts : List Account, (∀ accounts1 ∈ accounts, inv_Account accounts1) → (Vdm.inv_nat (measure_Summarise accounts)) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- ABSORBED BY LEAN'S OWN CHECKER
@@ -398,9 +398,9 @@ theorem po26_measure_Summarise_total_function :
 theorem po32_post_Rounded_func_post_condition :
   ∀ x : Rat, post_Rounded x (Int.floor x) := by
   try (first
-   | (intros; simp_all only [vdm]; done)
-   | (intros; try simp_all only [vdm]; omega)
-   | (intros; try simp_all only [vdm]; linarith))
+   | (intros; simp_all [vdm]; done)
+   | (intros; try simp_all [vdm]; omega)
+   | (intros; try simp_all [vdm]; linarith))
   all_goals sorry
 
 /- INEXPRESSIBLE IN A TOTAL LOGIC

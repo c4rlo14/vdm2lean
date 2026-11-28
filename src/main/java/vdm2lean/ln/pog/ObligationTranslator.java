@@ -20,9 +20,9 @@ public class ObligationTranslator
 {
     private static final String PROOF =
         "try (first\n"
-            + " | (intros; simp_all only [vdm]; done)\n"
-            + " | (intros; try simp_all only [vdm]; omega)\n"
-            + " | (intros; try simp_all only [vdm]; linarith))\n"
+            + " | (intros; simp_all [vdm]; done)\n"
+            + " | (intros; try simp_all [vdm]; omega)\n"
+            + " | (intros; try simp_all [vdm]; linarith))\n"
       + "all_goals sorry";
     
     public static LeanDecl toLean(ProofObligation ob, Environment env)
