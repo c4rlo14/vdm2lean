@@ -194,7 +194,7 @@ def post_Deposit (acc : Account) (_am : Rat) (RESULT : Account) : Prop :=
 @[vdm]
 def Fee : CardStatus -> Rat
   | .ACTIVE  => 2
-  | .BLOCKED => 0
+  | .BLOCKED => 1
   | .EXPIRED => 0
 
 -- Bank.vdmsl : LimitOf

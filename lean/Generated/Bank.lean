@@ -136,12 +136,12 @@ def Overdrawn (ledger : Ledger) : Finset AccountId :=
 def ValidCard (c : Card) (ledger : Ledger) : Prop :=
   (c.ownerId ∈ ledger.dom) ∧ (c.number ∈ (ledger.get c.ownerId).cards)
 
--- Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 0, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5]
+-- Fee: CardStatus -> real 	Fee(s) == (cases s : <ACTIVE> -> 2, <BLOCKED> -> 1, <EXPIRED> -> 0 end)  [in 'Bank' (corpus/Bank.vdmsl) at line 71:5]
 @[vdm]
 def Fee (s : CardStatus) : Rat :=
   match s with
   | .ACTIVE => 2
-  | .BLOCKED => 0
+  | .BLOCKED => 1
   | .EXPIRED => 0
 
 -- LimitOf: Overdraft -> real 	LimitOf(o) == (if (o = nil) then 0 else o)  [in 'Bank' (corpus/Bank.vdmsl) at line 79:5]

@@ -72,7 +72,7 @@ functions
     Fee(s) ==
         cases s:
             <ACTIVE>  -> 2,
-            <BLOCKED> -> 0,
+            <BLOCKED> -> 1,
             <EXPIRED> -> 0
         end;
 
